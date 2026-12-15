@@ -1,12 +1,15 @@
 extends RefCounted
 const Text=preload("res://ui/spell_presentation.gd")
 const ExternalText=preload("res://domain/resources/external_content.gd")
+static func combat_player_id(engine) -> int:
+	if int(engine.state.get("human_right",-1))==0 and engine.state.get("human_opponent_ghost",{}).is_empty():return 0
+	return int(engine.state.get("human_left",0))
 static func target(engine) -> Dictionary:
 	if engine.state.phase=="combat":
 		var ghost=engine.state.get("human_opponent_ghost",{})
 		if not ghost.is_empty():return {"player":ghost,"ghost":true}
 		if not engine.state.has("human_left"):return {}
-		var pid=int(engine.state.human_right if int(engine.state.human_left)==0 else engine.state.human_left)
+		var pid=int(engine.state.human_right if int(engine.state.human_left)==combat_player_id(engine) else engine.state.human_left)
 		return {"player":engine.state.players[pid],"ghost":false}
 	var human=engine.state.players[0]
 	if not human.alive:return {}

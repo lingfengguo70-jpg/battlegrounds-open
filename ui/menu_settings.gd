@@ -51,7 +51,7 @@ func _input(event: InputEvent) -> void:
 		# Defer so every underlying _input sees the shield for this entire event.
 		call_deferred("close_overlay")
 func _process(_delta: float) -> void:
-	gear.visible=host.in_match and not blocking()
+	gear.visible=host.in_match and host.game.state.phase in ["recruit","combat"] and not blocking()
 	if settings_visible:
 		settings_clock.text=stage_text()
 		var busy=preferences_busy()
@@ -84,7 +84,7 @@ func home() -> void:
 	var center=CenterContainer.new();column.add_child(center)
 	var card=host.panel(center);card.custom_minimum_size.x=460
 	card.add_child(host.button("开始游戏",show_modes,"StartGame"))
-	card.add_child(host.button("继续存档",host.load_game,"Load",not FileAccess.file_exists("user://open_save.json")))
+	card.add_child(host.button("继续存档",host.load_game,"Load",not host.has_saved_game()))
 	card.add_child(host.button("设置",open_settings,"MainSettings"))
 	card.add_child(host.button("结束游戏",request_quit,"QuitGame"))
 	var links=HFlowContainer.new();column.add_child(links)
@@ -102,11 +102,39 @@ func show_modes() -> void:
 	ensure_preparation();route="modes"
 	var column=page("开始游戏","选择英雄方式；两种模式使用本局同一合法英雄池。")
 	column.add_child(host.button("全英雄手选",func():show_heroes("all"),"ModeAll"))
-	column.add_child(wrapped("查看本局全部合法英雄，自由选择；原有英雄说明与开局流程保留。"))
+	column.add_child(wrapped("你选择英雄并操作自己的酒馆，其余 7 个席位由 AI 自动招募和战斗。查看全部合法英雄后自由选择。"))
 	column.add_child(host.button("英雄三选一",func():show_heroes("three"),"ModeThree"))
-	column.add_child(wrapped("从本局合法池均匀抽取最多3位互异英雄，由你选定后开始。"))
+	column.add_child(wrapped("从本局合法池抽取最多 3 位不同英雄，由你选定；你操作自己的酒馆，其余 7 个席位由 AI 自动招募和战斗。"))
+	column.add_child(host.button("AI 对战 · 八人自动战斗",show_ai_heroes,"ModeAI"))
+	column.add_child(wrapped("选择 0 号席英雄，其余七席自动补齐；八个席位都由 AI 经营并自动战斗，不写入普通单人存档。"))
 	column.add_child(host.button("设置",open_settings,"PreparationSettings"))
 	column.add_child(host.button("返回主菜单",home,"BackHome"))
+func show_ai_heroes() -> void:
+	ensure_preparation();mode="ai";route="heroes"
+	var column=page("AI 对战 · 八人自动战斗")
+	hero_scroll=column.get_parent()
+	column.add_child(wrapped("种子 %d · 本局登场：%s" % [preparation.seed_value,"、".join(host.ExternalText.terms_list(preparation.tribes))],18))
+	var bar=HFlowContainer.new();column.add_child(bar)
+	bar.add_child(host.button("返回模式选择",func():remember_scroll();show_modes(),"BackModes"))
+	bar.add_child(host.button("设置",func():remember_scroll();open_settings(),"HeroSettings"))
+	bar.add_child(host.button("重抽新局",reroll,"NewMatchRoll"))
+	var ids=preparation.legal
+	if ids.is_empty():
+		column.add_child(wrapped("本局没有合法英雄，请返回或重抽新局。",18))
+		return
+	var grid=GridContainer.new();grid.columns=clampi(int((host.size.x-40)/300),1,4);grid.add_theme_constant_override("h_separation",12);grid.add_theme_constant_override("v_separation",12);column.add_child(grid)
+	var token=preparation.epoch
+	for id in ids:
+		var d=host.registry.get_def(id)
+		var b=host.button("",func():choose_hero(id,token),"Hero_"+id)
+		b.custom_minimum_size=Vector2(280,270);b.size_flags_horizontal=Control.SIZE_EXPAND_FILL;host.UISkin.button(b,"option_card");b.tooltip_text=d.text
+		var v=VBoxContainer.new();v.mouse_filter=Control.MOUSE_FILTER_IGNORE;b.add_child(v);v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);v.offset_left=18;v.offset_right=-18;v.offset_top=18;v.offset_bottom=-18
+		v.add_child(host.framed_portrait(id,Vector2(110,105)))
+		v.add_child(wrapped(d.name,21));v.add_child(wrapped(d.text,14));v.add_child(host.label("生命 %d   护甲 %d" % [d.health,d.armor],14,host.MUTED))
+		grid.add_child(b)
+		var fit=func():b.custom_minimum_size.y=maxf(270,v.get_combined_minimum_size().y+36)
+		v.minimum_size_changed.connect(fit);fit.call()
+	if scroll_positions.has(mode):hero_scroll.set_deferred("scroll_vertical",int(scroll_positions[mode]))
 func remember_scroll() -> void:
 	if is_instance_valid(hero_scroll):scroll_positions[mode]=hero_scroll.scroll_vertical
 func reroll() -> void:
@@ -148,8 +176,9 @@ func choose_hero(id: String,token: int) -> void:
 	var commit=func():
 		if not preparation.accepts(id,token) or host.in_match:return
 		preparation.committed=true
-		host.start_match(id)
-	if FileAccess.file_exists("user://open_save.json"):
+		if mode=="ai":host.start_ai_battle(id)
+		else:host.start_match(id)
+	if mode!="ai" and host.has_saved_game():
 		confirm_dialog("开始新局？","现有单一存档将在新局开局选择完成后被覆盖。未选英雄的准备不会写盘。",commit,"确认开始新局")
 	else:commit.call()
 func open_settings() -> void:
@@ -182,7 +211,10 @@ func open_settings() -> void:
 	reduced.toggled.connect(func(value):host.set_reduced_motion(value);preference_status.text=host.preference_message)
 	v.add_child(wrapped("简化轮盘、关键词及吞噬表现；待选饰品改用常亮边框和文字。跨启动保留，并应用于新局与读档。",15))
 	v.add_child(host.label("操作帮助",22,host.GOLD))
-	v.add_child(wrapped("保存：每回合开头强制选择完成后自动存一次；中途可手动保存，包括待选界面。继续存档恢复最近保存进度。\n撤销：最近3个完整招募操作，使用次数不限，不跨回合或读档。\n暂停在招募现场切换；战斗倍速与跳过留在战斗现场。隐藏选择不代表完成。\n资源包只在主菜单管理；数值不同的包不能继续原档。",15))
+	if host.ai_battle:
+		v.add_child(wrapped("AI 观战：八个席位自动经营、自动战斗并自动推进；暂停仅影响观战动画。返回主菜单会结束本次观战，不涉及普通单人存档。",15))
+	else:
+		v.add_child(wrapped("保存：每回合开头强制选择完成后自动存一次；中途可手动保存，包括待选界面。继续存档恢复最近保存进度。\n撤销：最近3个完整招募操作，使用次数不限，不跨回合或读档。\n暂停在招募现场切换；战斗倍速与跳过留在战斗现场。隐藏选择不代表完成。\n资源包只在主菜单管理；数值不同的包不能继续原档。",15))
 	preference_status=wrapped(host.preference_message,15);preference_status.name="PreferenceStatus";v.add_child(preference_status)
 	var back=ui_button("返回游戏" if host.in_match else "返回英雄准备" if route=="heroes" else "返回模式选择" if route=="modes" else "返回主菜单",close_overlay,"SettingsBack");overlay_footer.add_child(back)
 	if host.in_match:
@@ -217,7 +249,10 @@ func close_overlay() -> void:
 		var focus=focus_before.get_ref()
 		if is_instance_valid(focus) and focus.is_inside_tree() and focus.is_visible_in_tree():focus.grab_focus()
 	focus_before=null
-	if host.in_match and get_viewport().gui_get_focus_owner()==null:gear.grab_focus()
+	if host.in_match and get_viewport().gui_get_focus_owner()==null:
+		var target=host.find_child("ResultSettings",true,false)
+		if target:target.grab_focus()
+		else:gear.grab_focus()
 	elif not host.in_match and get_viewport().gui_get_focus_owner()==null:
 		var target=host.find_child("HeroSettings" if route=="heroes" else "PreparationSettings" if route=="modes" else "MainSettings",true,false)
 		if target:target.grab_focus()
@@ -236,9 +271,15 @@ func confirm_dialog(title: String,message: String,callback: Callable,accept_text
 func request_menu() -> void:
 	if blocking():return
 	if not host.in_match:host.menu();return
-	confirm_dialog("离开当前对局？","只保留最近存点；本轮尚未保存的操作会丢失。可先手动保存，或确认放弃未保存进度。",host.menu,"放弃未保存进度并返回菜单",true)
+	if host.ai_battle:
+		confirm_dialog("结束本次 AI 观战？","返回主菜单会结束当前自动对局，不会读取、覆盖或删除普通单人存档。",host.menu,"结束观战并返回菜单",false)
+	else:
+		confirm_dialog("离开当前对局？","只保留最近存点；本轮尚未保存的操作会丢失。可先手动保存，或确认放弃未保存进度。",host.menu,"放弃未保存进度并返回菜单",true)
 func request_quit() -> void:
 	if settings_visible:close_overlay()
 	if dialog_visible:return
 	if not host.in_match:get_tree().quit();return
-	confirm_dialog("结束游戏？","只保留最近存点；本轮尚未保存的操作会丢失。可先手动保存，或确认放弃未保存进度。",func():get_tree().quit(),"放弃未保存进度并退出",true)
+	if host.ai_battle:
+		confirm_dialog("结束游戏？","当前 AI 观战不会影响普通单人存档。",func():get_tree().quit(),"退出游戏",false)
+	else:
+		confirm_dialog("结束游戏？","只保留最近存点；本轮尚未保存的操作会丢失。可先手动保存，或确认放弃未保存进度。",func():get_tree().quit(),"放弃未保存进度并退出",true)

@@ -1,6 +1,28 @@
 {
   "rows": [
     {
+      "content_id": "KW_TW_POWER_OF_SYLVANAS",
+      "asset_key": "KW_TW_POWER_OF_SYLVANAS:icon:normal:neutral",
+      "hero_ids": [],
+      "root_skill_id": "KW_TW_POWER_OF_SYLVANAS",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
       "content_id": "BG20_HERO_101p",
       "asset_key": "BG20_HERO_101p:icon:normal:neutral",
       "hero_ids": [
@@ -704,6 +726,102 @@
       ],
       "root_skill_id": "BG34_HERO_001p",
       "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG34_HERO_000p",
+      "asset_key": "BG34_HERO_000p:icon:normal:neutral",
+      "hero_ids": [
+        "BG34_HERO_000"
+      ],
+      "root_skill_id": "BG34_HERO_000p",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG34_HERO_004p",
+      "asset_key": "BG34_HERO_004p:icon:normal:neutral",
+      "hero_ids": [
+        "BG34_HERO_004"
+      ],
+      "root_skill_id": "BG34_HERO_004p",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "KW_HERO_VANESSA_P",
+      "asset_key": "KW_HERO_VANESSA_P:icon:normal:neutral",
+      "hero_ids": [
+        "KW_HERO_VANESSA"
+      ],
+      "root_skill_id": "KW_HERO_VANESSA_P",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "KW_HERO_ETERNUS_P",
+      "asset_key": "KW_HERO_ETERNUS_P:icon:normal:neutral",
+      "hero_ids": [
+        "KW_HERO_ETERNUS"
+      ],
+      "root_skill_id": "KW_HERO_ETERNUS_P",
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1515,7 +1633,9 @@
     {
       "content_id": "BG20_HERO_201p",
       "asset_key": "BG20_HERO_201p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG20_HERO_201"
+      ],
       "root_skill_id": "BG20_HERO_201p",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -1537,9 +1657,11 @@
     {
       "content_id": "BG20_HERO_280p5",
       "asset_key": "BG20_HERO_280p5:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG20_HERO_280"
+      ],
       "root_skill_id": "BG20_HERO_280p5",
-      "passive_hint_from_text": false,
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1559,9 +1681,11 @@
     {
       "content_id": "BG20_HERO_282p",
       "asset_key": "BG20_HERO_282p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG20_HERO_282"
+      ],
       "root_skill_id": "BG20_HERO_282p",
-      "passive_hint_from_text": false,
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1647,7 +1771,9 @@
     {
       "content_id": "BG20_HERO_301p",
       "asset_key": "BG20_HERO_301p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG20_HERO_301"
+      ],
       "root_skill_id": "BG20_HERO_301p",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -1669,7 +1795,9 @@
     {
       "content_id": "BG22_HERO_001p",
       "asset_key": "BG22_HERO_001p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG22_HERO_001"
+      ],
       "root_skill_id": "BG22_HERO_001p",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -1779,9 +1907,11 @@
     {
       "content_id": "BG22_HERO_002p",
       "asset_key": "BG22_HERO_002p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG22_HERO_002"
+      ],
       "root_skill_id": "BG22_HERO_002p",
-      "passive_hint_from_text": false,
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1801,9 +1931,11 @@
     {
       "content_id": "BG22_HERO_003p",
       "asset_key": "BG22_HERO_003p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG22_HERO_003"
+      ],
       "root_skill_id": "BG22_HERO_003p",
-      "passive_hint_from_text": false,
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1823,9 +1955,11 @@
     {
       "content_id": "BG22_HERO_004p",
       "asset_key": "BG22_HERO_004p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG22_HERO_004"
+      ],
       "root_skill_id": "BG22_HERO_004p",
-      "passive_hint_from_text": false,
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1867,9 +2001,11 @@
     {
       "content_id": "BG22_HERO_200p",
       "asset_key": "BG22_HERO_200p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG22_HERO_200"
+      ],
       "root_skill_id": "BG22_HERO_200p",
-      "passive_hint_from_text": false,
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1933,7 +2069,9 @@
     {
       "content_id": "BG31_HERO_003p",
       "asset_key": "BG31_HERO_003p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG31_HERO_003"
+      ],
       "root_skill_id": "BG31_HERO_003p",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -1955,9 +2093,11 @@
     {
       "content_id": "BG34_HERO_002p",
       "asset_key": "BG34_HERO_002p:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "BG34_HERO_002"
+      ],
       "root_skill_id": "BG34_HERO_002p",
-      "passive_hint_from_text": false,
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",
@@ -1977,7 +2117,9 @@
     {
       "content_id": "TB_BaconShop_HP_010",
       "asset_key": "TB_BaconShop_HP_010:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "TB_BaconShop_HERO_15"
+      ],
       "root_skill_id": "TB_BaconShop_HP_010",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -1999,7 +2141,9 @@
     {
       "content_id": "TB_BaconShop_HP_014",
       "asset_key": "TB_BaconShop_HP_014:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "TB_BaconShop_HERO_27"
+      ],
       "root_skill_id": "TB_BaconShop_HP_014",
       "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -2021,7 +2165,9 @@
     {
       "content_id": "TB_BaconShop_HP_015",
       "asset_key": "TB_BaconShop_HP_015:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "TB_BaconShop_HERO_17"
+      ],
       "root_skill_id": "TB_BaconShop_HP_015",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -2043,7 +2189,9 @@
     {
       "content_id": "TB_BaconShop_HP_022",
       "asset_key": "TB_BaconShop_HP_022:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "TB_BaconShop_HERO_23"
+      ],
       "root_skill_id": "TB_BaconShop_HP_022",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -2307,7 +2455,9 @@
     {
       "content_id": "TB_BaconShop_HP_047",
       "asset_key": "TB_BaconShop_HP_047:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "TB_BaconShop_HERO_42"
+      ],
       "root_skill_id": "TB_BaconShop_HP_047",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -2329,7 +2479,9 @@
     {
       "content_id": "TB_BaconShop_HP_102",
       "asset_key": "TB_BaconShop_HP_102:icon:normal:neutral",
-      "hero_ids": [],
+      "hero_ids": [
+        "TB_BaconShop_HERO_91"
+      ],
       "root_skill_id": "TB_BaconShop_HP_102",
       "passive_hint_from_text": false,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
@@ -2376,6 +2528,914 @@
       "hero_ids": [],
       "root_skill_id": "TB_BaconShop_HP_107",
       "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "KW_HERO_DREST_P",
+      "asset_key": "KW_HERO_DREST_P:icon:normal:neutral",
+      "hero_ids": [
+        "KW_HERO_DREST"
+      ],
+      "root_skill_id": "KW_HERO_DREST_P",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "KW_HERO_KITHIX_P",
+      "asset_key": "KW_HERO_KITHIX_P:icon:normal:neutral",
+      "hero_ids": [
+        "KW_HERO_KITHIX"
+      ],
+      "root_skill_id": "KW_HERO_KITHIX_P",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "KW_HERO_MUKLA_P",
+      "asset_key": "KW_HERO_MUKLA_P:icon:normal:neutral",
+      "hero_ids": [
+        "KW_HERO_MUKLA"
+      ],
+      "root_skill_id": "KW_HERO_MUKLA_P",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG25_HERO_100p",
+      "asset_key": "BG25_HERO_100p:icon:normal:neutral",
+      "hero_ids": [
+        "BG25_HERO_100"
+      ],
+      "root_skill_id": "BG25_HERO_100p",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_054",
+      "asset_key": "TB_BaconShop_HP_054:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_49"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_054",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_063",
+      "asset_key": "TB_BaconShop_HP_063:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_57"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_063",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_061",
+      "asset_key": "TB_BaconShop_HP_061:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_52"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_061",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_062",
+      "asset_key": "TB_BaconShop_HP_062:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_53"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_062",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_066",
+      "asset_key": "TB_BaconShop_HP_066:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_60"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_066",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_104",
+      "asset_key": "TB_BaconShop_HP_104:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_29"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_104",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_049",
+      "asset_key": "TB_BaconShop_HP_049:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_25"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_049",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_040",
+      "asset_key": "TB_BaconShop_HP_040:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_39"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_040",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_072",
+      "asset_key": "TB_BaconShop_HP_072:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_18"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_072",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG20_HERO_103p",
+      "asset_key": "BG20_HERO_103p:icon:normal:neutral",
+      "hero_ids": [
+        "BG20_HERO_103"
+      ],
+      "root_skill_id": "BG20_HERO_103p",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_001",
+      "asset_key": "TB_BaconShop_HP_001:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_01"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_001",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_011",
+      "asset_key": "TB_BaconShop_HP_011:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_02"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_011",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_702t",
+      "asset_key": "TB_BaconShop_HP_702t:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_702"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_702t",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG20_HERO_100p",
+      "asset_key": "BG20_HERO_100p:icon:normal:neutral",
+      "hero_ids": [
+        "BG20_HERO_100"
+      ],
+      "root_skill_id": "BG20_HERO_100p",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_087",
+      "asset_key": "TB_BaconShop_HP_087:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_11"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_087",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_037a",
+      "asset_key": "TB_BaconShop_HP_037a:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_14"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_037a",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_042",
+      "asset_key": "TB_BaconShop_HP_042:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_36"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_042",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_065",
+      "asset_key": "TB_BaconShop_HP_065:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_59"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_065",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_081",
+      "asset_key": "TB_BaconShop_HP_081:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_72"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_081",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_085t",
+      "asset_key": "TB_BaconShop_HP_085t:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_75"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_085t",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_103",
+      "asset_key": "TB_BaconShop_HP_103:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_92"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_103",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_105",
+      "asset_key": "TB_BaconShop_HP_105:icon:normal:neutral",
+      "hero_ids": [
+        "TB_BaconShop_HERO_93"
+      ],
+      "root_skill_id": "TB_BaconShop_HP_105",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG20_HERO_102p",
+      "asset_key": "BG20_HERO_102p:icon:normal:neutral",
+      "hero_ids": [
+        "BG20_HERO_102"
+      ],
+      "root_skill_id": "BG20_HERO_102p",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG23_HERO_201p",
+      "asset_key": "BG23_HERO_201p:icon:normal:neutral",
+      "hero_ids": [
+        "BG23_HERO_201"
+      ],
+      "root_skill_id": "BG23_HERO_201p",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG23_HERO_303p2",
+      "asset_key": "BG23_HERO_303p2:icon:normal:neutral",
+      "hero_ids": [
+        "BG23_HERO_303"
+      ],
+      "root_skill_id": "BG23_HERO_303p2",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG33_HERO_001p_ALT",
+      "asset_key": "BG33_HERO_001p_ALT:icon:normal:neutral",
+      "hero_ids": [
+        "BG33_HERO_001"
+      ],
+      "root_skill_id": "BG33_HERO_001p_ALT",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_087t",
+      "asset_key": "TB_BaconShop_HP_087t:icon:normal:neutral",
+      "hero_ids": [],
+      "root_skill_id": "TB_BaconShop_HP_087",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "TB_BaconShop_HP_065t2",
+      "asset_key": "TB_BaconShop_HP_065t2:icon:normal:neutral",
+      "hero_ids": [],
+      "root_skill_id": "TB_BaconShop_HP_065",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG25_HERO_105p",
+      "asset_key": "BG25_HERO_105p:icon:normal:neutral",
+      "hero_ids": [
+        "BG25_HERO_105"
+      ],
+      "root_skill_id": "BG25_HERO_105p",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG31_HERO_802p",
+      "asset_key": "BG31_HERO_802p:icon:normal:neutral",
+      "hero_ids": [
+        "BG31_HERO_802"
+      ],
+      "root_skill_id": "BG31_HERO_802p",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG31_HERO_811p",
+      "asset_key": "BG31_HERO_811p:icon:normal:neutral",
+      "hero_ids": [
+        "BG31_HERO_811"
+      ],
+      "root_skill_id": "BG31_HERO_811p",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG31_HERO_811p2",
+      "asset_key": "BG31_HERO_811p2:icon:normal:neutral",
+      "hero_ids": [
+        "BG31_HERO_811"
+      ],
+      "root_skill_id": "BG31_HERO_811p",
+      "passive_hint_from_text": false,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG31_HERO_811p3",
+      "asset_key": "BG31_HERO_811p3:icon:normal:neutral",
+      "hero_ids": [
+        "BG31_HERO_811"
+      ],
+      "root_skill_id": "BG31_HERO_811p",
+      "passive_hint_from_text": true,
+      "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
+      "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
+      "available_layer": "ui:available_glow_circle:texture:normal:neutral",
+      "used_layer": "ui:hero_power_used_overlay:texture:normal:neutral",
+      "unavailable_layer": "ui:hero_power_unavailable_overlay:texture:normal:neutral",
+      "content_display_px": [
+        48,
+        64,
+        80
+      ],
+      "native_size": [
+        93,
+        93
+      ],
+      "file_status": "verified_file"
+    },
+    {
+      "content_id": "BG31_HERO_801p",
+      "asset_key": "BG31_HERO_801p:icon:normal:neutral",
+      "hero_ids": [
+        "BG31_HERO_801"
+      ],
+      "root_skill_id": "BG31_HERO_801p",
+      "passive_hint_from_text": true,
       "normal_frame": "ui:hero_power_frame:texture:normal:neutral",
       "passive_frame": "ui:hero_power_passive_frame:texture:normal:neutral",
       "available_layer": "ui:available_glow_circle:texture:normal:neutral",

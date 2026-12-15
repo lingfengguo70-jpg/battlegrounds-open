@@ -12,3 +12,11 @@ builds/
 __pycache__/
 open_save*
 open_preferences.json
+
+.artwork/
+assets/cards/
+images/
+A-s15/
+S15_美术资源包_仅本地/
+pack.json
+*.save

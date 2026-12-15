@@ -1,7 +1,7 @@
 extends RefCounted
 const RNG=preload("res://domain/rules/deterministic_rng.gd")
 const U=preload("res://domain/rules/undead_rules.gd")
-const OPS=["hand_scout","random_minion","hurt_hand","hand_summon","family","cost_spells","hand_grow","give","repeat_battlecry","left_hand","give_venom","highest_attack","parents","fish_spell","fish_discover","chorus","teach","low_play","conch","deep","suppress","special_shop","flippers","blessing","stir","brann","brann_type","collage","conch_portrait","warcry_free","book","typewriter","reflect","sinstone","memory","morgl","learned","flurgl","sneed","barov","guff"]
+const OPS=["hand_scout","random_minion","hurt_hand","hand_summon","family","cost_spells","hand_grow","give","repeat_battlecry","left_hand","give_venom","random_bonus_keywords","warband_keyword_buff","highest_attack","parents","fish_spell","fish_discover","chorus","teach","low_play","conch","deep","suppress","special_shop","flippers","blessing","stir","brann","brann_type","collage","conch_portrait","warcry_free","book","typewriter","reflect","sinstone","memory","morgl","learned","flurgl","sneed","barov","guff"]
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
 	return e.get("handler","")=="round11" and e.get("op","") in OPS+["murky"]
 static func specs(engine,c: Dictionary,op: String) -> Array:
@@ -11,7 +11,7 @@ static func has(engine,p: Dictionary,op: String) -> bool:
 static func pick(engine,a: Array) -> Variant:
 	return null if a.is_empty() else a[RNG.next(engine.state.streams,"effects",a.size())]
 static func hand(engine,p: Dictionary,tribe: String="") -> Array:
-	return p.hand.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and (tribe=="" or U.tribe(engine,c,tribe)))
+	return p.hand.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and (tribe=="" or U.tribe(engine,c,tribe)))
 static func left(engine,p: Dictionary,a: int,h: int,tribe: String="") -> void:
 	var cards=hand(engine,p,tribe)
 	if not cards.is_empty():engine.buff(cards[0],a,h)
@@ -27,10 +27,12 @@ static func use_quota(engine,c: Dictionary,key: String) -> void:
 static func copy(engine,p: Dictionary,c: Dictionary,original: bool=false) -> Dictionary:
 	var d=engine.content.get_def(c.def_id)
 	if original:
+		if c.has("creation_parts"):return engine.Creation.fresh(engine,c,int(p.id))
 		var id=engine.R13Items.original_id(engine,c)
 		if engine.content.get_def(id).get("acquisition_policy","")=="structural_alias":id=c.def_id
 		return engine.make_card(id,int(p.id))
 	var result=c.duplicate(true);result.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1
+	if result.erase("automaton_counted") and not result.has("keywords"):engine.printed_stats(result)
 	result.pool_copies=0;result["attached_pool"]=[];result.erase("shop_price");result.erase("shop_price_source")
 	engine.qualify_gold_copy(result,"murloc_copy")
 	return result
@@ -61,7 +63,7 @@ static func bought(engine,p: Dictionary,c: Dictionary) -> void:
 		p["guff_progress"]=int(p.get("guff_progress",0))+int(d.get("tier",0))
 		while int(p.guff_progress)>=20:
 			p.guff_progress-=20
-			var reward=engine.make_card("BG_TRIPLE_REWARD_R92",int(p.id));reward["reward_tier"]=mini(int(p.tier)+1,6)
+			var reward=engine.make_card("BG_TRIPLE_REWARD_R92",int(p.id));reward["reward_tier"]=mini(int(p.tier)+1,engine.max_tavern_tier(p))
 			p["guff_rewards"]=int(p.get("guff_rewards",0))+1;reward["reward_key"]="guff:%d:%d" % [int(p.id),int(p.guff_rewards)]
 			reward["reward_source"]={"def_id":p.hero_id,"owner":p.id};engine.receive_card(p,reward,engine.content.get_def(p.hero_id))
 	if d.kind=="minion":
@@ -76,15 +78,19 @@ static func bought(engine,p: Dictionary,c: Dictionary) -> void:
 				use_quota(engine,source,"teach")
 				var apprentice=engine.make_card("BG33_890t",int(p.id));apprentice["learned_spell"]=d.id
 				engine.receive_card(p,apprentice,engine.Acquisition.context(engine,source,"apprentice"))
-static func purchase_cost(engine,p: Dictionary,c: Dictionary,normal: int) -> int:
-	var d=engine.content.get_def(c.def_id)
-	if d.kind=="minion" and p.get("r134",{}).get("buy_two",false) and normal>0:normal=2
-	if d.kind=="minion" and d.effects.any(func(e):return e.get("trigger","")=="battlecry"):
+static func purchase_quote(engine,p: Dictionary,c: Dictionary,normal: int) -> Dictionary:
+	var d=engine.content.get_def(c.get("def_id",""))
+	if d.get("kind","")=="minion" and p.get("r134",{}).get("buy_two",false) and normal>0:normal=2
+	if d.get("kind","")=="minion" and d.get("effects",[]).any(func(e):return e.get("trigger","")=="battlecry"):
 		for item in p.trinkets:
-			if not specs(engine,item,"warcry_free").is_empty() and quota(engine,item,"warcry",2)>0:return 0
+			if not specs(engine,item,"warcry_free").is_empty() and quota(engine,item,"warcry",2)>0:return {"cost":0,"uses_shop_discount":false}
 	var result=0 if normal==0 else int(c.get("shop_price",normal))
+	if d.get("kind","")=="minion" and int(p.get("battlecry_discount_purchases",0))>0 and engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="battlecry"):
+		result=maxi(0,result-1)
 	if d.get("is_tavern_spell",false):result=maxi(0,result-int(p.get("r134",{}).get("discount",0)))
-	return result
+	# R16 Activate (the rogue bank clerk) cheapens every shop card while its pile lasts.
+	var discount=maxi(0,int(p.get("shop_discount",0)))
+	return {"cost":maxi(0,result-discount),"uses_shop_discount":discount>0}
 static func leave_shop(c: Dictionary) -> void:
 	c.erase("shop_price");c.erase("shop_price_source")
 static func sold(engine,p: Dictionary) -> void:
@@ -96,6 +102,18 @@ static func discovered(engine,p: Dictionary,c: Dictionary) -> void:
 	for item in p.trinkets:
 		if not specs(engine,item,"sinstone").is_empty() and quota(engine,item,"sinstone",2)>0:
 			use_quota(engine,item,"sinstone");engine.receive_card(p,copy(engine,p,c),item)
+static func resolve_teaching(engine,p: Dictionary,choice: Dictionary,index: int) -> String:
+	var selected=choice.options[index]
+	if selected.def_id not in engine.R135.spells(engine,p):return "INVALID_TAVERN_SPELL"
+	var source=engine.Acquisition.context(engine,{"def_id":choice.source_id,"instance_id":choice.source_instance},"apprentice")
+	var apprentice=engine.make_card("BG33_890t",int(p.id))
+	apprentice["learned_spell"]=selected.def_id
+	p.choices.pop_front()
+	engine.receive_card(p,apprentice,source)
+	engine.R135.discovered(engine,p,selected,choice.kind,choice.session_id)
+	engine.Pirates.discovered(engine,p)
+	engine.emit("ChoiceResolved",int(p.id),{"kind":choice.kind,"id":selected.def_id})
+	return ""
 static func initialize(engine,p: Dictionary) -> void:
 	if engine.has_power(p,"BG21_HERO_030p") and not p.get("sneed_initialized",false):
 		p["sneed_initialized"]=true;p.board.append(engine.make_card("BG21_HERO_030t",int(p.id)))
@@ -103,17 +121,17 @@ static func availability(engine,p: Dictionary) -> Dictionary:
 	if engine.hero_handler(p) not in ["guff","sneed","flurgl","barov"]:return {}
 	if engine.hero_handler(p)!="barov":return {"available":false,"reason":"PASSIVE_POWER","targets":[]}
 	var targets=p.board.filter(func(c):return not engine.content.get_def(c.def_id).golden).map(func(c):return c.instance_id)
-	var shop=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion")
+	var shop=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion")
 	var reason="POWER_ALREADY_USED" if engine.power_used(p) else "NO_LEGAL_TARGET" if targets.is_empty() or shop.is_empty() else ""
 	return {"available":reason=="","reason":reason,"targets":targets,"handler":"barov","cost":0}
 static func power(engine,p: Dictionary,args: Dictionary) -> String:
 	var q=availability(engine,p);var id=int(args.get("target_id",-1))
 	if not q.available:return q.reason
 	if id not in q.targets:return "NON_GOLDEN_FRIENDLY_REQUIRED"
-	var options=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion")
+	var options=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion")
 	var incoming=pick(engine,options);var si=engine.find_index(p.shop,int(incoming.instance_id));var bi=engine.find_index(p.board,id)
 	var outgoing=p.board[bi];leave_shop(incoming);leave_shop(outgoing)
-	p.board[bi]=incoming;p.shop[si]=outgoing;engine.consume_power(p)
+	p.board[bi]=incoming;p.shop[si]=outgoing;engine.consume_power(p,false,outgoing)
 	engine.Naga.recruit_entered(engine,p,incoming)
 	engine.emit("HeroPowerUsed",int(p.id),{"hero":p.hero_id,"outgoing":outgoing.instance_id,"incoming":incoming.instance_id})
 	return ""
@@ -261,20 +279,34 @@ static func forager_one(engine) -> Dictionary:
 		return {"kind":"summon","instance_id":clone.instance_id,"def_id":clone.def_id,"source":task.source.instance_id,"hand_source_instance":held.instance_id,"origin":"forager","task":task.id}
 	return {}
 static func summon_hand(engine,p: Dictionary,c: Dictionary,e: Dictionary) -> Array:
-	var cards=ranked(engine,p,str(e.get("dimension","attack")),str(e.get("tribe","")),true).slice(0,int(e.get("amount",1)))
-	var board=U.board(engine,p);var side=engine.combat_context.players.find(p);var cap=int(engine.combat_context.capacities[side]);var result=[]
-	for held in cards:
-		if board.size()>=cap:break
+	var board=U.board(engine,p);var result=[]
+	var dimension=str(e.get("dimension","attack"))
+	var once=bool(e.get("once_per_combat",false))
+	var cards=ranked(engine,p,dimension,str(e.get("tribe","")),true)
+	if once:
+		var used=board.map(func(card):return int(card.get("hand_source_instance",-1)))
+		for death in engine.combat_context.get("deaths",[]):
+			if int(death.owner)==int(p.id):used.append(int(death.get("hand_source_instance",-1)))
+		cards=cards.filter(func(card):return int(card.instance_id) not in used)
+	if e.get("random",false):
+		cards=RNG.shuffle(cards,engine.state.streams,"combat")
+	elif e.get("random_ties",false):
+		cards=RNG.shuffle(cards,engine.state.streams,"combat")
+		cards.sort_custom(func(a,b):return engine.stats(a).y>engine.stats(b).y)
+	for held in cards.slice(0,int(e.get("amount",1))):
+		var gain=Vector2i(int(e.get("attack",0)),int(e.get("health",0)))
+		if gain!=Vector2i.ZERO:engine.buff(held,gain.x,gain.y)
+		if not U.summon_space(engine,p,held):continue
 		var clone=engine.Combat.unit(engine,held);clone.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1
 		clone.pool_copies=0;clone["attached_pool"]=[];clone.triple_receipt=false;clone["hand_source_instance"]=held.instance_id
 		var m=int(e.get("scale",1));clone.attack*=m;clone.health*=m;clone.max_health*=m
-		if e.get("shield",false):engine.add_keyword(clone,"DIVINE_SHIELD")
 		var source_index=engine.find_index(board,int(c.get("instance_id",-1)))
 		if e.has("summon_index"):board.insert(mini(int(e.summon_index)+result.size(),board.size()),clone)
 		elif e.get("trigger","")=="rally" and source_index>=0:board.insert(source_index+1+result.size(),clone)
 		else:board.append(clone)
+		if e.get("shield",false):engine.add_keyword(clone,"DIVINE_SHIELD")
 		result.append(clone.instance_id);U.summoned(engine,p,clone)
-		engine.emit("HandCombatCopy",int(p.id),{"source_instance":held.instance_id,"instance_id":clone.instance_id,"origin":c.get("def_id",""),"dimension":e.get("dimension","attack")})
+		engine.emit("HandCombatCopy",int(p.id),{"source_instance":held.instance_id,"instance_id":clone.instance_id,"origin":c.get("def_id",""),"dimension":dimension})
 	return result
 static func opening(engine,p: Dictionary) -> void:
 	var originals=U.board(engine,p).duplicate()
@@ -296,6 +328,20 @@ static func suppress(engine,p: Dictionary,enemy: Array) -> void:
 		var c=pick(engine,enemy.filter(func(v):return int(v.health)>0))
 		if c!=null:c.health=1;engine.emit("CombatHealthSet",int(p.id),{"target":c.instance_id,"health":1})
 	p["suppress_count"]=0
+static func on_minion_kill(engine,source: Dictionary) -> void:
+	var instance_id=int(source.get("instance_id",-1))
+	var owner=int(source.get("owner",-1))
+	if instance_id<0 or owner<0 or engine.combat_context.is_empty():return
+	var p=U.board_player(engine,owner)
+	if p.get("is_ghost",false):return
+	# Cleave and excess damage carry the source's identity instead of its card data.
+	if not source.has("def_id"):
+		var board=U.board(engine,p)
+		var index=engine.find_index(board,instance_id)
+		if index<0:return
+		source=board[index]
+	for e in specs(engine,source,"left_hand"):
+		if e.get("trigger","")=="kill":left(engine,p,int(e.attack),int(e.health))
 static func attack_kill(engine,p: Dictionary,c: Dictionary,victim: Dictionary) -> void:
 	if int(victim.health)>0:return
 	for e in specs(engine,c,"morgl"):
@@ -316,6 +362,22 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"give_venom":
 			var options=U.board(engine,p).filter(func(v):return int(v.instance_id)!=int(c.instance_id) and U.tribe(engine,v,"鱼人") and not v.get("venom",false))
 			for unused in mini(int(e.amount),options.size()):var target=pick(engine,options);options.erase(target);engine.add_keyword(target,"VENOMOUS")
+		"warband_keyword_buff":
+			var allies=U.board(engine,p).filter(func(v):return int(v.get("health",1))>0)
+			var words={}
+			for ally in allies:
+				for word in engine.R133.bonus_words(engine,ally):words[word]=true
+			for unused in 1+words.size():
+				for ally in allies:
+					if int(ally.instance_id)!=int(c.instance_id):engine.buff(ally,int(e.attack),int(e.health))
+		"random_bonus_keywords":
+			if e.has("attack") or e.has("health"):
+				engine.buff(c, int(e.get("attack", 0)), int(e.get("health", 0)))
+			for unused in int(e.amount):
+				var words=engine.R133.legal_words(engine,c)
+				var word=pick(engine,words)
+				if word==null:break
+				engine.add_keyword(c,str(word))
 		"parents":
 			var parents=["BG35_140","BG35_141"] if e.get("both",false) else [pick(engine,["BG35_140","BG35_141"])]
 			for id in parents:engine.receive_card(p,engine.make_card(id,int(p.id)),source)
@@ -331,7 +393,11 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"chorus":
 			var v=Vector2i.ZERO
 			for held in hand(engine,p):v+=engine.stats(held)
-			engine.buff(c,v.x*int(e.amount),v.y*int(e.amount))
+			var targets=[c]
+			if e.get("adjacent_murlocs",false):
+				targets=engine.Quilboar.neighbors(engine,p,c).filter(func(card):return U.tribe(engine,card,"鱼人"))
+			for target in targets:
+				engine.buff(target,v.x*int(e.amount),v.y*int(e.amount))
 		"conch":
 			var options=engine.generation_candidates(p,{"tribe":"鱼人"},source);var id=pick(engine,options)
 			if id!=null:
@@ -364,7 +430,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"memory":
 			var id=str(p.get("last_tavern_spell",""))
 			if id!="":
-				for unused in int(e.amount):engine.receive_card(p,engine.make_card(id,int(p.id)),source)
+				for unused in int(e.amount):engine.receive_card(p,engine.copy_tavern_spell(id,int(p.id)),source)
 		"learned":learn_cast(engine,p,c,e)
 		_:pass
 	return true

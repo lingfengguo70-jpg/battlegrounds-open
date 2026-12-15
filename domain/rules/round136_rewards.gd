@@ -3,6 +3,7 @@ extends RefCounted
 const EVIDENCE="BG24_Reward_363"
 const SCEPTER="BG27_Reward_812"
 const LOOP="BG33_Reward_020"
+const NORGANNON="BG33_Reward_010"
 const CONFLICTS=["BG30_MagicItem_973","BG30_MagicItem_423","BG30_MagicItem_841","BG30_MagicItem_998","BG32_MagicItem_366","BG35_MagicItem_930","BG35_MagicItem_755","BG36_MagicItem_830"]
 const GIFTS={"BG24_Reward_718":"BG24_Reward_718t","BG24_Reward_719":"BG24_Reward_719t","BG27_Reward_504":"BG27_Reward_504t"}
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
@@ -36,6 +37,10 @@ static func grant(engine,p: Dictionary,q: Dictionary) -> void:
 	if id in ["BG33_Reward_014","BG33_Reward_015"] and not r.has("opportunity"):
 		r["opportunity"]=engine.R136Slots.reward_opportunity(engine,p,q)
 	if id=="BG24_Reward_350":engine.check_triples(p)
+	if id==NORGANNON and not p.get("tavern_seven_unlocked",false):
+		p["tavern_seven_unlocked"]=true
+		p["norgannon_upgrade_round"]=int(q.granted_round)+1
+		if int(p.tier)==6:p.upgrade_cost=engine.next_upgrade_cost(p)
 static func extra_cast(engine,p: Dictionary,spell: Dictionary) -> int:
 	return engine.R135.active(engine,p,"BG28_Reward_501").size() if spell.get("played_from_hand",false) and spell.get("is_tavern_spell",false) and not spell.get("automatic",false) else 0
 static func aura(engine,p: Dictionary) -> Vector2i:
@@ -141,8 +146,9 @@ static func resolve(engine,p: Dictionary,c: Dictionary,index: int) -> String:
 		var source=c.options[index]
 		if c.options.size()>3 or not p.get("previous_recruit_board",[]).has(source) or engine.content.get_def(source.def_id).get("golden",false):return "INVALID_LOCKET_SNAPSHOT"
 		var copy=engine.R132.full_copy(engine,p,source)
-		engine.receive_card(p,copy,engine.R135.origin(engine,q));p.choices.pop_front()
-		engine.R135.discovered(engine,p,copy,"r136_locket",c.session_id)
+		var discovery_snapshot=copy.duplicate(true)
+		engine.receive_card(p,copy,engine.R135.origin(engine,q),true);p.choices.pop_front()
+		engine.R135.discovered(engine,p,discovery_snapshot,"r136_locket",c.session_id)
 	return ""
 static func after_battle(engine,p: Dictionary) -> void:
 	
@@ -163,14 +169,14 @@ static func shop_tribe(engine,p: Dictionary) -> String:
 	if p.get("candle_drawing",false):return ""
 	for q in engine.R135.active(engine,p,SCEPTER):
 		var tribe=str(q.bound)
-		var count=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and (tribe in engine.card_types(c) or "全部种族" in engine.card_types(c))).size()
+		var count=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and (tribe in engine.card_types(c) or "全部种族" in engine.card_types(c))).size()
 		if count<2:return tribe
 	return ""
 static func accelerator_pool(engine,p: Dictionary,c: Dictionary) -> Array:
 	if c.is_empty() or c not in p.board+p.shop:return []
 	var d=engine.content.get_def(c.def_id);var tier=int(d.get("tier",7))
 	if d.get("kind","")!="minion" or tier>=7:return []
-	return engine.Shop132.minions(engine,p,mini(6,tier+1),true).filter(func(id):return tier!=6 or engine.content.get_def(id).get("base_id",id)!=d.get("base_id",d.id))
+	return engine.Shop132.minions(engine,p,mini(engine.max_tavern_tier(p),tier+1),true).filter(func(id):return tier!=6 or engine.content.get_def(id).get("base_id",id)!=d.get("base_id",d.id))
 static func valid_target(engine,p: Dictionary,d: Dictionary,c: Dictionary) -> bool:
 	if d.get("effects",[]).is_empty() or d.effects[0].get("handler","")!="round136":return true
 	match str(d.effects[0].op):
@@ -207,7 +213,8 @@ static func revert(engine,p: Dictionary) -> void:
 		var r=c.temporary_gold
 		if int(r.expires_round)>int(engine.state.round):continue
 		if c.def_id==r.gold and int(c.get("form_revision",0))==int(r.form_revision):
-			c.def_id=r.original;engine.emit("TemporaryGoldReverted",int(p.id),{"instance_id":c.instance_id,"id":c.def_id})
+			c.def_id=r.original;engine.Kwnum.refresh_mission_reward(engine,c)
+			engine.emit("TemporaryGoldReverted",int(p.id),{"instance_id":c.instance_id,"id":c.def_id})
 		c.erase("temporary_gold")
 static func validate(engine,p: Dictionary,enabled: Array) -> String:
 	for q in views(engine,p):

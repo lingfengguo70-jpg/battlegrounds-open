@@ -4,7 +4,7 @@ extends RefCounted
 const ITEM_HANDLERS=["give","generate"]
 const ITEM_OPS=["give","globe","book","reflect","factory","lens","ball_portrait","bounty","lockbox","random_craft","random_choice","conch_portrait","seven_random","dagger","wind","parents","collage","gold_supply"]
 const QUEST_GIVERS=["BG24_Reward_134","BG28_Reward_515","BG33_Reward_011"]
-const MUKLA="TB_BaconShop_HP_038"
+const MUKLA=["TB_BaconShop_HP_038","KW_HERO_MUKLA_P"]
 const CAT="TB_BaconShop_HP_080"
 
 static func stamp(engine) -> int:
@@ -47,7 +47,7 @@ static func collect(engine,p: Dictionary) -> Array:
 		if not receiver.alive:continue
 		for slot in receiver.power_slots:
 			var id=str(slot.active_power_id)
-			if id==MUKLA or int(receiver.id)==int(p.id) and engine.R132.is_card_start(engine,p,slot):
+			if id in MUKLA or int(receiver.id)==int(p.id) and engine.R132.is_card_start(engine,p,slot):
 				var entry=power_receipt(slot)
 				entry.merge({"kind":"power","owner":int(receiver.id)})
 				jobs.append(entry)

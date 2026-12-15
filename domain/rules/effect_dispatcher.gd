@@ -5,8 +5,16 @@ const Attributes=preload("res://domain/rules/spell_attributes.gd")
 const Gain=preload("res://domain/rules/elemental_gain.gd")
 
 static func execute(engine, p: Dictionary, effect_spec: Dictionary, target: Dictionary) -> bool:
+	if engine.Buddies.execute(engine,p,effect_spec):return true
+	if engine.StarCraft.execute(engine,p,effect_spec,target):return true
+	if engine.Creation.execute(engine,p,effect_spec,target):return true
+	if preload("res://domain/rules/timewarp_spells.gd").execute(engine, p, effect_spec, target): return true
+	if preload("res://domain/rules/timewarp_minion_effects.gd").execute(engine, p, effect_spec, target): return true
 	if effect_spec.get("handler","")=="gift_deathrattle":
-		engine.Gifts.death(engine,p,target);return true
+		if effect_spec.has("copied_gifts"):
+			target=target.duplicate()
+			target["gifts"]=effect_spec.copied_gifts
+		engine.Gifts.death(engine,p,target,int(effect_spec.get("summon_index",-1)));return true
 	if effect_spec.get("handler","")=="round133" and effect_spec.get("op","")==engine.R133.TOKEN:
 		engine.R133.token_play(engine,p,engine.effect_source);return true
 	if engine.R136.execute(engine,p,effect_spec,target):return true
@@ -26,10 +34,18 @@ static func execute(engine, p: Dictionary, effect_spec: Dictionary, target: Dict
 	if preload("res://domain/rules/elemental_trinkets.gd").execute(engine,p,effect_spec,target): return true
 	if preload("res://domain/rules/elemental_rules.gd").execute(engine,p,effect_spec,target): return true
 	if preload("res://domain/rules/undead_rules.gd").execute(engine,p,effect_spec,target): return true
+	if preload("res://domain/rules/mech_rules.gd").execute(engine,p,effect_spec,target): return true
+	if preload("res://domain/rules/dragon_rules.gd").execute(engine,p,effect_spec,target): return true
+	if preload("res://domain/rules/kwnum_rules.gd").execute(engine,p,effect_spec,target): return true
+	if preload("res://domain/rules/aberration_rules.gd").execute(engine,p,effect_spec,target): return true
+	if preload("res://domain/rules/deity_rules.gd").execute(engine,p,effect_spec,target): return true
+	if preload("res://domain/rules/round16_effects.gd").execute(engine,p,effect_spec,target): return true
 	match str(effect_spec.get("handler","")):
 		"grow_self","buff":
 			if effect_spec.get("trigger","")=="battlecry" and effect_spec.get("target","") in ["minion","friendly_minion","friendly_undead"]: target=engine.effect_target
-			if target.is_empty(): return false
+			# No legal target left is a legal no-op, not a rules gap: report handled so
+			# one unfilled buff cannot derail the whole match.
+			if target.is_empty(): return true
 			var value=Attributes.value(engine.current_spell,effect_spec,p)
 			var duration="next_turn" if engine.current_spell.get("is_spellcraft",false) and not engine.current_spell.get("permanent_spellcraft",false) else "permanent"
 			var scale=int(engine.current_spell.get("spellcraft_scale",1))
@@ -45,6 +61,8 @@ static func execute(engine, p: Dictionary, effect_spec: Dictionary, target: Dict
 		"give":
 			if not engine.content.definitions.has(str(effect_spec.get("id",""))): return false
 			for i in int(effect_spec.amount): engine.receive_card(p,engine.make_card(str(effect_spec.id),int(p.id)),engine.effect_source)
+		"discover_missing_type":
+			discover_missing_type(engine,p,effect_spec)
 		"generate":
 			var options=engine.generation_candidates(p,effect_spec,engine.effect_source)
 			if options.is_empty(): return true
@@ -57,7 +75,7 @@ static func execute(engine, p: Dictionary, effect_spec: Dictionary, target: Dict
 					var gain=Gain.from_source(engine,p,Vector2i(int(effect_spec.get("attack",0)),int(effect_spec.get("health",0))),effect_spec);engine.buff(c,gain.x,gain.y)
 		"hand_left_buff":
 			for c in p.hand:
-				if engine.content.get_def(c.def_id).kind=="minion":
+				if str(engine.content.get_def(c.def_id).get("kind",""))=="minion":
 					engine.buff(c,int(effect_spec.get("attack",0)),int(effect_spec.get("health",0))); break
 		"shop_buff":
 			var value=Attributes.value(engine.current_spell,effect_spec,p)
@@ -66,7 +84,7 @@ static func execute(engine, p: Dictionary, effect_spec: Dictionary, target: Dict
 			var key="shop_all:"+str(p.id)+":"+str(engine.state.event_seq)
 			var targets=[]
 			for c in p.shop:
-				if engine.content.get_def(c.def_id).kind=="minion" and not engine.Beasts.immune(engine,c):
+				if str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not engine.Beasts.immune(engine,c):
 					engine.buff(c,value.x,value.y,duration,source)
 					c.modifiers[-1]["shop_scope_key"]=key
 					targets.append(int(c.instance_id))
@@ -75,3 +93,18 @@ static func execute(engine, p: Dictionary, effect_spec: Dictionary, target: Dict
 			preload("res://domain/rules/shop_bonus.gd").record(engine,p,targets,value,source,duration,key)
 		_: return false
 	return true
+
+static func discover_missing_type(engine,p: Dictionary,spec: Dictionary) -> void:
+	var source=engine.effect_source
+	var candidates=engine.discovery_candidates(p,{},source).filter(func(id):
+		return int(engine.state.pool.get(id,0))>0 and not engine.content.get_def(id).golden)
+	var controlled={}
+	for card in engine.Undead.board(engine,p):
+		for tribe in engine.card_types(card):controlled[tribe]=true
+	# An Amalgam contributes no specific type to this count. Once all actual
+	# types are controlled, the Discovery offers minions of the All type.
+	var missing=engine.state.enabled_tribes.filter(func(tribe):return not controlled.has(tribe))
+	var pool=candidates.filter(func(id):
+		var types=engine.content.get_def(id).card_types
+		return "全部种族" in types or engine.content.intersects(types,missing))
+	engine.resolve_discovery(p,pool,"reef_explorer",int(spec.amount),source,false,-1,true)

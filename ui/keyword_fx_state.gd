@@ -3,7 +3,14 @@ extends RefCounted
 # lazily initialize ledgers, effects, RNG, or the action dispatcher here.
 const Presentation=preload("res://ui/card_presentation.gd")
 const STATIC_FIVE=["BATTLECRY","RALLY","SELL_TRIGGER","COMBAT_START","IMMUNE_ATTACK"]
-const ALL=["TAUNT","DIVINE_SHIELD","REBORN","WINDFURY","DEATHRATTLE","ACTIVATE","TURN_START","TURN_END","AVENGE","VENOMOUS","POISONOUS","STEALTH","MAGNETIC","SPELLCRAFT","CHOOSE_ONE","CLEAVE","BATTLECRY","RALLY","SELL_TRIGGER","COMBAT_START","IMMUNE_ATTACK"]
+const ALL=["TAUNT","DIVINE_SHIELD","REBORN","WINDFURY","DEATHRATTLE","ACTIVATE","TURN_START","TURN_END","AVENGE","VENOMOUS","POISONOUS","STEALTH","RESILIENT","MISSION","DEITY","MAGNETIC","SPELLCRAFT","CHOOSE_ONE","CLEAVE","BATTLECRY","RALLY","SELL_TRIGGER","COMBAT_START","IMMUNE_ATTACK"]
+# Patch 37.2: Resilient joins the random Bonus Keyword pool and Stealth rotates out.
+# Stealth itself still works when explicitly applied (cards, Dark Gifts, effects).
+const BONUS_KEYWORDS=["TAUNT","REBORN","WINDFURY","DIVINE_SHIELD","RESILIENT","VENOMOUS"]
+static func bonus_pool() -> Array:return BONUS_KEYWORDS.duplicate()
+# The Bonus Keywords actually shown on a minion right now (Warband counting).
+static func bonus_on(engine,card: Dictionary) -> Array:
+	return keys(engine,card).filter(func(k):return k in BONUS_KEYWORDS)
 static func item(key: String,state: String="active",glow: bool=false,details: Array=[]) -> Dictionary:
 	return {"key":key,"state":state,"glow":glow,"details":details}
 static func alive(card: Dictionary) -> bool:return not card.has("health") or int(card.health)>0
@@ -18,14 +25,15 @@ static func end_ready(engine,p: Dictionary,source: Dictionary,e: Dictionary) -> 
 	var op=str(e.get("op",e.get("handler","")))
 	match op:
 		"gold_supply":return int(source.get("supply_remaining",3))<=engine.Triggers.times(engine,p,"turn_end")
-		"consume_shop","rendle":return p.shop.any(func(v):return engine.content.get_def(v.def_id).kind=="minion") if op=="consume_shop" else not p.shop.is_empty()
+		"consume_shop","rendle":return p.shop.any(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion") if op=="consume_shop" else not p.shop.is_empty()
 		"last_spell","memory":return str(p.get("last_tavern_spell",""))!=""
-		"future":return p.hand.any(func(v):return engine.content.get_def(v.def_id).kind=="minion")
+		"future":return p.hand.any(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion")
 		"whisper","neighbors_gold":return p.board.size()>1
 		"hammer","shakers","murky":return not p.board.is_empty()
 		"left_deathrattles":return p.board.any(func(v):return engine.Triggers.has_deathrattle(engine,v))
 		"rallies":return p.board.any(func(v):return engine.Triggers.effects(engine,v).any(func(x):return x.get("trigger","")=="rally"))
 		"upgrade_effect":return int(source.get(str(e.get("field","discovery_tier")),e.get("initial",1)))<int(e.get("maximum",6))
+		"senior_scout_improve":return int(source.get("discovery_tier",e.initial))<engine.max_tavern_tier(p)
 		"tier_growth":return int(source.get("strategic_tier",1))<6
 		"coin_cap":return int(p.get("cap_bonus",0))<int(engine.content.rules.get("coin_cap_limit",1000000))
 	return op in ["self_buff","give","cost_spells","spell_strength","parents","undead_attack"]
@@ -73,11 +81,16 @@ static func card(engine,card_value: Dictionary,zone: String,cutoff: int=-1) -> D
 	if d.get("kind","")!="minion" or not alive(card_value):return result
 	var effects=engine.Triggers.effects(engine,card_value);var effective=keys(engine,card_value)
 	var p=engine.state.players[int(card_value.get("owner",0))]
-	for key in ["TAUNT","DIVINE_SHIELD","REBORN","WINDFURY","STEALTH"]:
+	for key in ["TAUNT","DIVINE_SHIELD","REBORN","WINDFURY","STEALTH","RESILIENT"]:
 		if key in effective:result.body.append(key)
 	for key in ["VENOMOUS","POISONOUS"]:
 		if key in effective:result.markers.append(item(key))
 	if engine.Triggers.has_deathrattle(engine,card_value):result.markers.append(item("DEATHRATTLE"))
+	if effective.has("MISSION") or effects.any(func(e):return e.get("handler","")=="kwnum" and e.get("op","")=="mission"):
+		var mprogress=preload("res://domain/rules/kwnum_rules.gd").progress(engine,card_value)
+		var mdue=mprogress.get("complete",false)
+		result.markers.append(item("MISSION","used" if mdue else "active",not mdue,mprogress.get("lines",[])))
+	if effective.has("DEITY") or d.get("deity",false):result.markers.append(item("DEITY"))
 	var native=effects.any(func(e):return e.get("trigger","")=="activate")
 	if native or card_value.get("gold_route","")=="恶魔":
 		var q=engine.activate_availability(int(p.id),int(card_value.instance_id),"native" if native else "gold")

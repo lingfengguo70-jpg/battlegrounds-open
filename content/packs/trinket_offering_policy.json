@@ -1,6 +1,32 @@
 {
   "schema_version": 1,
-  "policy_revision": "14.4.1",
+  "policy_revision": "37.2",
+  "rotation": {
+    "source": "https://hs.blizzard.cn/news/24316976/index.html",
+    "card_index": "https://api.hearthstonejson.com/v1/258741/zhCN/cards.json",
+    "excluded_paid_offer_ids": [
+      "BG30_MagicItem_301",
+      "BG30_MagicItem_406",
+      "BG30_MagicItem_943",
+      "BG32_MagicItem_170",
+      "BG32_MagicItem_283",
+      "BG32_MagicItem_860",
+      "BG32_MagicItem_860t",
+      "BG35_MagicItem_740",
+      "BG36_MagicItem_201",
+      "BG36_MagicItem_216",
+      "BG36_MagicItem_303",
+      "BG36_MagicItem_303t",
+      "BG36_MagicItem_308",
+      "BG36_MagicItem_363",
+      "BG36_MagicItem_402",
+      "BG36_MagicItem_423",
+      "BG36_MagicItem_423t",
+      "BG36_MagicItem_430",
+      "BG36_MagicItem_450",
+      "BG36_MagicItem_600"
+    ]
+  },
   "membership_threshold": {
     "lesser": 2,
     "greater": 3
@@ -162,6 +188,14 @@
       "offer_mode": "neutral",
       "sample_weight": 2,
       "classification_source": "Project conservative adaptation: explicit catalog affinity; typed synergy requires membership unless audited pivot exception. Not an official complete hidden tag table."
+    },
+    "BG32_MagicItem_803": {
+      "types": [
+        "野兽"
+      ],
+      "offer_mode": "pivot",
+      "sample_weight": 2,
+      "classification_source": "37.2 client Beast affinity and 35.2 official preview table (pivot): https://bbs.nga.cn/read.php?tid=46522427. 37.2 server tag not published."
     },
     "BG32_MagicItem_817": {
       "types": [],
@@ -1534,6 +1568,14 @@
       "offer_mode": "requires_in",
       "sample_weight": 2,
       "classification_source": "Project conservative adaptation: explicit catalog affinity; typed synergy requires membership unless audited pivot exception. Not an official complete hidden tag table."
+    },
+    "BG36_MagicItem_602": {
+      "types": [
+        "畸变怪"
+      ],
+      "offer_mode": "requires_in",
+      "sample_weight": 2,
+      "classification_source": "Aberration tag from CardDefs. Uses the existing Greater species requirement and project weight; card-specific eligibility and weight are not public."
     },
     "PROJECT_R15_POCKET_FACTORY_6": {
       "types": [],

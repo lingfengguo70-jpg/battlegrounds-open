@@ -1,7 +1,7 @@
 extends RefCounted
 const U=preload("res://domain/rules/undead_rules.gd")
 const RNG=preload("res://domain/rules/deterministic_rng.gd")
-const OPS=["summon","beast_aura","beetle_growth","raptor","lobster","others","banana","random_beast","attack_aura","behemoth","rally_deathrattle","fishbait","shark","bait_reward","boon","mug","give","rivendare","babyfood","all_deathrattles","beetle_ring","duster","anklet","anklet_grow","left_deathrattles","cat","horn","lion_portrait","target_buff","trigger_deathrattle","sprout","onyxia","sylvanas","teron","snake"]
+const OPS=["summon","beast_aura","beast_game_aura","beetle_growth","raptor","lobster","others","banana","random_beast","random_deathrattle_summon","attack_aura","behemoth","rally_deathrattle","rally_left_deathrattle","fishbait","shark","bait_reward","boon","mug","give","rivendare","babyfood","all_deathrattles","beetle_ring","duster","anklet","anklet_grow","left_deathrattles","cat","horn","lion_portrait","macaw_portrait","target_buff","trigger_deathrattle","sprout","onyxia","sylvanas","teron","snake"]
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
 	return e.get("handler","")=="round12" and e.get("op","") in OPS
 static func specs(engine,c: Dictionary,op: String) -> Array:
@@ -20,7 +20,7 @@ static func battlefield(engine,p: Dictionary,c: Dictionary,purpose: String) -> b
 	if purpose=="combat_entry":return true
 	var id=int(c.get("instance_id",-1))
 	if engine.find_index(p.hand,id)>=0 or engine.find_index(p.shop,id)>=0:return false
-	return engine.find_index(U.board(engine,p),id)>=0 or (U.is_combat(engine) and c.has("derived_attack"))
+	return engine.find_index(U.board(engine,p),id)>=0 or (U.is_combat(engine) and c.has("max_health"))
 static func goldrinn_aura(engine,p: Dictionary,c: Dictionary,purpose: String="current") -> Vector2i:
 	if not beast(engine,c) or int(p.get("goldrinn_expires",-1))<=int(engine.state.round):return Vector2i.ZERO
 	
@@ -31,12 +31,15 @@ static func derived(engine,p: Dictionary,c: Dictionary,purpose: String="current"
 	var v=Vector2i.ZERO
 	if beetle(engine,c):v+=Vector2i(int(p.get("beetle_attack",0)),int(p.get("beetle_health",0)))
 	if beast(engine,c):
+		v+=Vector2i(int(p.get("beast_game_attack",0)),int(p.get("beast_game_health",0)))
 		v+=goldrinn_aura(engine,p,c,purpose)
 		if U.is_combat(engine) and battlefield(engine,p,c,purpose):v+=Vector2i(int(p.get("beast_combat_attack",0)),int(p.get("beast_combat_health",0)))
 	return v
-static func global_growth(engine,p: Dictionary,a: int,h: int,shared: bool) -> void:
+static func global_growth(engine,p: Dictionary,a: int,h: int,shared: bool,for_game: bool=false) -> void:
 	var ak="beetle_attack" if shared else "beast_combat_attack"
 	var hk="beetle_health" if shared else "beast_combat_health"
+	if for_game:
+		ak="beast_game_attack";hk="beast_game_health"
 	p[ak]=int(p.get(ak,0))+a;p[hk]=int(p.get(hk,0))+h
 	if U.is_combat(engine):
 		for c in U.board(engine,p):
@@ -44,36 +47,45 @@ static func global_growth(engine,p: Dictionary,a: int,h: int,shared: bool) -> vo
 				c.attack+=a;c.health+=h;c.max_health+=h
 				c.derived_attack+=a;c.derived_health+=h
 				engine.R135.stat_gain(engine,c,a,h)
-	engine.emit("BeastSharedGrowth",int(p.id),{"beetle":shared,"attack":a,"health":h,"total_attack":p[ak],"total_health":p[hk]})
+	var payload={"beetle":shared,"attack":a,"health":h,"total_attack":p[ak],"total_health":p[hk]}
+	if for_game:
+		engine.reprint_stats(p)
+		payload["for_game"]=true
+	engine.emit("BeastSharedGrowth",int(p.id),payload)
 static func increment(engine,p: Dictionary,c: Dictionary,key: String,amount: int=1) -> void:
 	c[key]=int(c.get(key,0))+amount
-	if U.is_combat(engine) and not p.get("is_ghost",false):
+	if U.is_combat(engine) and not p.get("is_ghost",false) and not c.get("timewarp_chameleon_form",false):
 		var i=engine.find_index(p.board,int(c.get("instance_id",-1)))
 		if i>=0:p.board[i][key]=c[key]
 static func summon(engine,p: Dictionary,id: String,index: int=-1,taunt: bool=false,saved: Dictionary={},fixed_stats: int=-1) -> Dictionary:
 	var board=U.board(engine,p)
-	var cap=engine.capacity(board)
-	if U.is_combat(engine):cap=int(engine.combat_context.capacities[engine.combat_context.players.find(p)])
-	if board.size()>=cap:
-		if "野兽" in engine.content.get_def(id).get("card_types",[]):anklet_growth(engine,p)
-		engine.emit("SummonUnavailable",int(p.id),{"id":id,"reason":"BOARD_FULL"})
+	var attempted=saved if not saved.is_empty() else {"def_id":id}
+	if not U.summon_space(engine,p,attempted):
 		return {}
 	var c=engine.make_card(id,int(p.id)) if saved.is_empty() else saved.duplicate(true)
 	if fixed_stats>=0:c["base_override"]={"attack":fixed_stats,"health":fixed_stats}
 	if not saved.is_empty():
 		c.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1
 		if U.is_combat(engine):
-			var now=engine.stats(c,"combat_entry");c.attack+=now.x-int(c.derived_attack);c.max_health+=now.y-int(c.derived_health);c.health+=now.y-int(c.derived_health)
-			c.derived_attack=now.x;c.derived_health=now.y
+			if not c.has("max_health"):
+				c=engine.Combat.unit(engine,c)
+			else:
+				var now=engine.stats(c,"combat_entry");c.attack+=now.x-int(c.derived_attack);c.max_health+=now.y-int(c.derived_health);c.health+=now.y-int(c.derived_health)
+				c.derived_attack=now.x;c.derived_health=now.y
 	elif U.is_combat(engine):c=engine.Combat.unit(engine,c)
 	c.pool_copies=0
 	if not c.get("r13_keep_route",false):c.gold_route=""
 	c.erase("r13_keep_route");c.triple_receipt=false;c.erase("triple_reward_key")
-	if taunt:engine.add_keyword(c,"TAUNT")
 	if index<0:board.append(c)
 	else:board.insert(mini(index,board.size()),c)
+	if taunt:engine.add_keyword(c,"TAUNT")
 	if U.is_combat(engine):U.summoned(engine,p,c)
-	else:summoned(engine,p,c)
+	else:
+		U.summon_stats(engine,p,c)
+		engine.automaton_summoned(p,c)
+		summoned(engine,p,c)
+		engine.Kwnum.assign_from_definition(engine,p,c)
+		engine.Kwnum.on_board_full(engine,p)
 	engine.Naga.recruit_entered(engine,p,c)
 	engine.emit("MinionSummoned",int(p.id),{"instance_id":c.instance_id,"id":c.def_id,"origin":"round12"})
 	return c
@@ -94,7 +106,7 @@ static func summoned(engine,p: Dictionary,c: Dictionary) -> void:
 		if not specs(engine,item,"duster").is_empty():
 			item["duster_count"]=int(item.get("duster_count",0))+1
 			if int(item.duster_count)>=6:item.duster_count-=6;random_beast(engine,p,1,item)
-	anklet_growth(engine,p)
+	if U.is_combat(engine):anklet_growth(engine,p)
 static func anklet_growth(engine,p: Dictionary) -> void:
 	for item in p.trinkets:
 		if not specs(engine,item,"anklet_grow").is_empty():
@@ -105,7 +117,7 @@ static func random_beast(engine,p: Dictionary,n: int,source: Dictionary={}) -> v
 static func mug_count(engine,p: Dictionary) -> int:
 	return p.trinkets.filter(func(c):return not specs(engine,c,"mug").is_empty()).size()
 static func draw_mug(engine,p: Dictionary) -> Dictionary:
-	var tier=mini(6,int(p.tier)+1);var candidates=[]
+	var tier=mini(engine.max_tavern_tier(p),int(p.tier)+1);var candidates=[]
 	for id in engine.state.pool:
 		if int(engine.content.get_def(id).tier)==tier:
 			for unused in int(engine.state.pool[id]):candidates.append(id)
@@ -136,19 +148,26 @@ static func after_attack(engine,p: Dictionary,c: Dictionary) -> void:
 				var candidates=U.board(engine,p).filter(func(v):return int(v.get("health",1))>0 and engine.Triggers.has_deathrattle(engine,v))
 				if not candidates.is_empty():
 					for unused in int(e.amount):trigger_deathrattle(engine,p,candidates[0])
-static func trigger_deathrattle(engine,p: Dictionary,c: Dictionary) -> void:
+static func trigger_deathrattle(engine,p: Dictionary,c: Dictionary,feedback: Array=[],recruit_anchor: Dictionary={}) -> void:
 	var es=engine.Triggers.expanded(engine,p,c,"deathrattle")
 	if es.is_empty():return
-	engine.count_trigger(p,"deathrattle",engine.Triggers.times(engine,p,"deathrattle"))
 	if U.is_combat(engine):
 		var side=engine.combat_context.players.find(p)
-		engine.Combat.resolve_deathrattles(engine,p,c,engine.combat_context.boards,side,engine.combat_context.capacities,U.board(engine,p).find(c)+1,es,[],true)
+		engine.Combat.resolve_deathrattles(engine,p,c,engine.combat_context.boards,side,engine.combat_context.capacities,U.board(engine,p).find(c)+1,es,feedback,true)
 	else:
+		var creation_offset=0
 		for e in es:
 			engine.emit("DeathrattleTriggered",int(p.id),{"instance_id":c.instance_id,"destroyed":false})
+			var position=p.board.find(c if recruit_anchor.is_empty() else recruit_anchor)+1
 			if e.get("handler","")=="summon":
-				for i in int(e.amount):summon(engine,p,e.id,U.board(engine,p).find(c)+1+i)
-			else:engine.effect(p,e,c,c)
+				for i in int(e.amount):summon(engine,p,e.id,position+i)
+			else:
+				var creation_summon=e.get("handler", "")==engine.Creation.HANDLER
+				var before=p.board.size()
+				if not recruit_anchor.is_empty() or creation_summon:e["summon_index"]=position+(creation_offset if creation_summon else 0)
+				engine.effect(p,e,c,c)
+				if creation_summon:creation_offset+=maxi(0,p.board.size()-before)
+			if e.get("handler","")!="gift_deathrattle":preload("res://domain/rules/timewarp_minion_effects.gd").on_deathrattle_resolved(engine,p)
 static func death(engine,p: Dictionary,c: Dictionary) -> void:
 	for item in p.trinkets:
 		if not specs(engine,item,"cat").is_empty():
@@ -210,7 +229,7 @@ static func power(engine,p: Dictionary,args: Dictionary) -> String:
 	var q=availability(engine,p)
 	if not q.available:return q.reason
 	if q.handler=="teron" and int(args.get("target_id",-1)) not in q.targets:return "TARGET_REQUIRED"
-	p.coins-=int(q.cost);engine.consume_power(p);engine.Elementals.spent(engine,p,int(q.cost))
+	p.coins-=int(q.cost);engine.consume_power(p,false,engine.find_target(p,int(args.get("target_id",-1))) if q.handler=="teron" else {});engine.Elementals.spent(engine,p,int(q.cost))
 	match q.handler:
 		"snake":
 			var n=1+RNG.next(engine.state.streams,"effects",6)
@@ -238,15 +257,16 @@ static func recruit_attack(engine,p: Dictionary,bait: Dictionary) -> void:
 	var c=candidates[0]
 	if engine.stats(c).x<=0:return
 	attack(engine,p,c)
+	engine.Quilboar.rally_attack(engine,p,c)
 	engine.run_effects(p,c,"rally");engine.Gifts.rally(engine,p,c)
 	var damage=engine.stats(c).x
 	if damage>0:
 		var bait_slot=p.shop.find(bait)
 		p.shop.erase(bait);engine.emit("MinionDied",int(p.id),{"instance_id":bait.instance_id,"id":bait.def_id,"faction":"shop","phase":"recruit"})
-		engine.count_trigger(p,"deathrattle",engine.Triggers.times(engine,p,"deathrattle"))
 		for unused in engine.Triggers.times(engine,p,"deathrattle"):
 			engine.buff(c,10 if engine.content.get_def(bait.def_id).golden else 5,10 if engine.content.get_def(bait.def_id).golden else 5)
 			engine.emit("DeathrattleTriggered",int(p.id),{"instance_id":bait.instance_id,"faction":"shop"})
+			preload("res://domain/rules/timewarp_minion_effects.gd").on_deathrattle_resolved(engine,p)
 		engine.Pirates.damaged(engine,c,damage);engine.Demons.damage_fact(engine,c,damage)
 		var origin=str(bait.get("fishbait_origin","legacy_unknown"))
 		if origin=="legacy_unknown":engine.emit("FishbaitOriginUnknown",int(p.id),{"instance_id":bait.instance_id,"policy":"retain_legacy_replacement"})
@@ -267,13 +287,30 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 	match str(e.op):
 		"summon":
 			for i in int(e.amount):summon(engine,p,e.id,int(e.get("summon_index",U.board(engine,p).find(source)+1))+i)
-		"beetle_growth":global_growth(engine,p,int(e.attack),int(e.health),true)
+		"random_deathrattle_summon":
+			var pool=engine.content.pool("minion",engine.state.enabled_tribes).filter(func(id):
+				var d=engine.content.get_def(id)
+				return not d.golden and int(d.tier)<=int(p.tier) and d.base_id!="BGS_008" and d.effects.any(func(spec):return spec.get("trigger","")=="deathrattle"))
+			if pool.is_empty():return true
+			var stream="combat" if U.is_combat(engine) else "effects"
+			var index=int(e.get("summon_index",U.board(engine,p).find(source)+1))
+			for offset in int(e.amount):
+				var id=pool[RNG.next(engine.state.streams,stream,pool.size())]
+				summon(engine,p,id,index+offset)
+		"beetle_growth":
+			global_growth(engine,p,int(e.attack),int(e.health),true)
+			if e.has("beetle_summon"):
+				var position=int(e.get("summon_index",U.board(engine,p).find(source)+1))
+				for offset in int(e.beetle_summon.amount):
+					summon(engine,p,e.beetle_summon.id,position+offset)
 		"beast_aura":
 			if U.is_combat(engine):global_growth(engine,p,int(e.attack),int(e.health),false)
 			else:
 				p["goldrinn_attack"]=int(p.get("goldrinn_attack",0))+int(e.attack);p["goldrinn_health"]=int(p.get("goldrinn_health",0))+int(e.health)
 				p["goldrinn_expires"]=int(engine.state.round)+1
 				engine.emit("RecruitBeastAura",int(p.id),{"attack":p.goldrinn_attack,"health":p.goldrinn_health,"expires":p.goldrinn_expires})
+		"beast_game_aura":
+			global_growth(engine,p,int(e.attack),int(e.health),false,true)
 		"lobster":
 			var n=1+int(p.get("lobster_count",0));p["lobster_count"]=n
 			var target=pick(engine,U.board(engine,p).filter(func(v):return beast(engine,v) and int(v.get("health",1))>0))
@@ -298,7 +335,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 			p.beetle_boons.append(int(e.amount))
 		"shark":
 			engine.refill_shop(p,false)
-			var normal=p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion" and not v.get("bait",false) and not v.get("mug",false))
+			var normal=p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion" and not v.get("bait",false) and not v.get("mug",false))
 			var bait=engine.make_card("BG36_205_G" if e.golden else "BG36_205",int(p.id))
 			bait["fishbait_origin"]="shark"
 			if not normal.is_empty():var i=p.shop.find(normal[0]);engine.return_pool(normal[0]);p.shop[i]=bait
@@ -312,13 +349,26 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 			var duration="next_turn" if engine.current_spell.get("is_spellcraft",false) and not engine.current_spell.get("permanent_spellcraft",false) else "permanent"
 			engine.buff(c,amount.x,amount.y,duration);engine.add_keyword(c,e.keyword,duration)
 		"trigger_deathrattle":trigger_deathrattle(engine,p,c)
+		"rally_left_deathrattle":
+			for target in U.board(engine,p):
+				if int(target.instance_id)==int(source.instance_id) or int(target.get("health",1))<=0 or not engine.Triggers.has_deathrattle(engine,target):continue
+				for unused in int(e.amount):trigger_deathrattle(engine,p,target)
+				break
+			if has(engine,p,"macaw_portrait"):
+				for target in U.board(engine,p):
+					if int(target.get("health",1))<=0 or not engine.Triggers.has_battlecry(engine,target):continue
+					engine.repeat_battlecry(p,target,int(e.amount))
+					break
 		"beetle_ring":
 			for unused in int(e.amount):summon(engine,p,"BG28_603t",-1,true)
 		"rivendare":
 			for target in U.board(engine,p):
 				if engine.content.get_def(target.def_id).get("base_id","")=="BG25_354":engine.buff(target,0,int(target.max_health))
 		"all_deathrattles":
-			for target in U.board(engine,p).duplicate():trigger_deathrattle(engine,p,target)
+			var targets=U.board(engine,p).filter(func(v):return engine.Triggers.has_deathrattle(engine,v))
+			for unused in int(e.get("amount",1)):
+				for target in targets:
+					if int(target.get("health",1))>0 and target in U.board(engine,p):trigger_deathrattle(engine,p,target)
 		"left_deathrattles":
 			var targets=U.board(engine,p).filter(func(v):return engine.Triggers.has_deathrattle(engine,v)).slice(0,int(e.amount))
 			for target in targets:trigger_deathrattle(engine,p,target)

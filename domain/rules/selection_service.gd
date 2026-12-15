@@ -42,7 +42,9 @@ static func gift_readiness(engine,p: Dictionary) -> Dictionary:
 	return {"source":"regular_button","used":int(p.gifts_bought),"limit":GIFT_PURCHASE_LIMIT,"turn":int(engine.state.round),"allowed_tiers":tiers,"candidate_count":candidates.size(),"candidates_by_tier":by_tier,"options_locked":p.sessions.has("gift") and not p.sessions.gift.resolved,"locked_count":p.sessions.gift.options.size() if p.sessions.has("gift") and not p.sessions.gift.resolved else 0,"openable":candidates.size()>=3}
 static func command(engine,p: Dictionary,kind: String,args: Dictionary) -> String:
 	var category=str(args.get("category",""))
-	if category!="gift":return engine.R13Items.command(engine,p,kind,args)
+	if category!="gift":
+		# S15 disabled match-wide Trinkets; route through R13Items which honours matchwide().
+		return engine.R13Items.command(engine,p,kind,args)
 	if category not in ["lesser","greater","gift"]: return "INVALID_CHOICE_CATEGORY"
 	if kind=="open_choice":
 		if p.sessions.has(category) and not p.sessions[category].resolved:

@@ -141,13 +141,13 @@ func draw_stats(stats: Vector2i,geometry: Dictionary) -> void:
 		draw_string(font,fit.baseline,fit.text,HORIZONTAL_ALIGNMENT_CENTER,value_area.size.x,fit.font,Color("ffe9a0") if i==0 else Color("ffddd6"))
 func refresh_spell_body() -> void:
 	if not is_instance_valid(spell_body): return
-	var text=host.elemental_card_body(card) if host.registry.get_def(card.def_id).kind=="minion" else host.spell_description(card,true)
-	if host.registry.get_def(card.def_id).kind=="special":text=ExternalText.ui("ui_tavern_card.refresh_spell_body.f0f69fac9130", "无法手用")
+	var text=host.elemental_card_body(card) if host.registry.get_def(card.def_id).get("kind","")=="minion" else host.spell_description(card,true)
+	if host.registry.get_def(card.def_id).get("kind","")=="special":text=ExternalText.ui("ui_tavern_card.refresh_spell_body.f0f69fac9130", "无法手用")
 	if text!=last_spell_body: spell_body.text=text; last_spell_body=text
-	spell_body.visible=host.registry.get_def(card.def_id).kind!="minion" and size.x>=80 and (hovered or card.def_id=="BG_TRIPLE_REWARD_R92" or host.registry.get_def(card.def_id).get("is_darkmoon_prize",false) or card.def_id=="BG35_MagicItem_812t")
+	spell_body.visible=host.registry.get_def(card.def_id).get("kind","")!="minion" and size.x>=80 and (hovered or card.def_id=="BG_TRIPLE_REWARD_R92" or host.registry.get_def(card.def_id).get("is_darkmoon_prize",false) or card.def_id=="BG35_MagicItem_812t")
 	var extent=canvas_size();var ratio=visual_ratio();spell_body.scale=Vector2.ONE*ratio
 	spell_body.position=Vector2(6,extent.y*0.35)*ratio; spell_body.size=Vector2(extent.x-12,extent.y*0.36)
-	if host.registry.get_def(card.def_id).kind!="minion":spell_body.position=Vector2(5,extent.y*0.62)*ratio;spell_body.size=Vector2(extent.x-10,extent.y*0.30)
+	if host.registry.get_def(card.def_id).get("kind","")!="minion":spell_body.position=Vector2(5,extent.y*0.62)*ratio;spell_body.size=Vector2(extent.x-10,extent.y*0.30)
 func _draw() -> void:
 	if host==null: return
 	
@@ -166,7 +166,7 @@ func _draw() -> void:
 	var selected=int(card.instance_id)==host.selected_spell or int(card.instance_id)==host.selected_board
 	if hovered or selected:
 		draw_texture_rect(BTheme.texture("state_selected" if selected else "state_hover"),Rect2(Vector2(-3,-3),size+Vector2(6,6)),false)
-	var art=texture(host.registry.art_path(d.id))
+	var art=texture(host.registry.art_path(host.game.Creation.art_id(card)))
 	if hand:
 		draw_style_box(host.box(BTheme.PANEL,edge,10),Rect2(Vector2.ZERO,size))
 		KeywordFX.back(self,fx_view)
@@ -193,7 +193,7 @@ func _draw() -> void:
 	KeywordFX.front(self,fx_view)
 	if d.kind=="minion" and not hand:
 		draw_texture_rect(BTheme.texture("tier_star"),Rect2(size.x*0.5-18,-12,18,18),false)
-		line(str(int(d.tier)),Rect2(size.x*0.5,-9,20,18),14,BTheme.GOLD)
+		line(str(int(card.get("damage_star",d.tier))),Rect2(size.x*0.5,-9,20,18),14,BTheme.GOLD)
 	if d.kind=="minion":
 		var name_area: Rect2=minion_geometry().title
 		if golden:draw_style_box(BTheme.style("golden_nameplate"),name_area)

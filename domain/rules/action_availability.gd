@@ -9,6 +9,7 @@ static func power(engine, player: Dictionary,slot_id: int=0) -> Dictionary:
 static func selected_power(engine, player: Dictionary) -> Dictionary:
 	if player.is_empty(): return {"available":false,"reason":"INVALID_PLAYER","targets":[]}
 	if engine.state.phase!="recruit" or not player.alive: return {"available":false,"reason":"WRONG_PHASE","targets":[]}
+	if engine.Timewarp.tavern_open(player): return {"available":false,"reason":"TIME_WARP_OPEN","targets":[]}
 	if not player.choices.is_empty(): return {"available":false,"reason":"MANDATORY_CHOICE","targets":[]}
 	if engine.power_definition(player).get("id","")=="BG30_HERO_304p":return {"available":engine.R13Items.available(engine,player,"marin"),"reason":"" if engine.R13Items.available(engine,player,"marin") else "POWER_NOT_READY","targets":[],"cost":0}
 	var op=engine.R136Slots.power_op(engine,player,int(engine.Powers.selected(engine,player).get("slot_id",0)))
@@ -16,6 +17,7 @@ static func selected_power(engine, player: Dictionary) -> Dictionary:
 	var h=engine.power_definition(player)
 	var handler=engine.hero_handler(player)
 	if h.get("id","") in [engine.R134.POWER,engine.R135.POWER]:return {"available":false,"reason":"PASSIVE_POWER","targets":[],"cost":0}
+	if h.get("id","")==engine.Creation.POWER:return engine.Creation.availability(engine,player)
 	var r133=engine.R133.query(engine,player)
 	if not r133.is_empty():return r133
 	var r132=engine.R132.query(engine,player)
@@ -30,6 +32,14 @@ static func selected_power(engine, player: Dictionary) -> Dictionary:
 	if not round9.is_empty():return round9
 	var round7=engine.Heroes7.availability(engine,player)
 	if not round7.is_empty():return round7
+	var tribe_power=preload("res://domain/rules/tribe_hero_powers.gd").availability(engine,player)
+	if not tribe_power.is_empty():return tribe_power
+	var dragon_power=preload("res://domain/rules/dragon_rules.gd").hero_availability(engine,player)
+	if not dragon_power.is_empty():return dragon_power
+	var abn_power=preload("res://domain/rules/aberration_rules.gd").hero_availability(engine,player)
+	if not abn_power.is_empty():return abn_power
+	var s15_power=preload("res://domain/rules/s15_heroes.gd").availability(engine,player)
+	if not s15_power.is_empty():return s15_power
 	if handler in ["patchwerk","upgrade_coins","alakir"]: return {"available":false,"reason":"PASSIVE_POWER","targets":[]}
 	if engine.power_used(player) or (handler=="golden" and engine.power_used(player,true)): return {"available":false,"reason":"POWER_ALREADY_USED","targets":[]}
 	if int(player.coins)<engine.power_cost(player): return {"available":false,"reason":"NOT_ENOUGH_COINS","targets":[]}
@@ -41,12 +51,12 @@ static func selected_power(engine, player: Dictionary) -> Dictionary:
 		"reborn":
 			
 			targets=_minion_ids(engine,player.board)+_minion_ids(engine,player.shop)
-		"golden": targets=_minion_ids(engine,player.board)
+		"golden": targets=_golden_minion_ids(engine,player.board)
 		"coin_cap","random_spell": pass
 		_: return {"available":false,"reason":"POWER_NOT_IMPLEMENTED","targets":[]}
 	if handler in ["xyrella","reborn","golden"] and targets.is_empty():
 		return {"available":false,"reason":"NO_LEGAL_TARGET","targets":[]}
-	if handler=="random_spell" and engine.random_power_spells(player).is_empty():
+	if handler=="random_spell" and engine.tavern_spell_pool(player).is_empty():
 		return {"available":false,"reason":"NO_LEGAL_CANDIDATE","targets":[]}
 	return {"available":true,"reason":"","targets":targets,"handler":handler,"cost":engine.power_cost(player)}
 
@@ -54,6 +64,15 @@ static func _minion_ids(engine, cards: Array) -> Array:
 	var result=[]
 	for card in cards:
 		if engine.content.get_def(str(card.get("def_id",""))).get("kind","")=="minion": result.append(int(card.instance_id))
+	return result
+
+static func _golden_minion_ids(engine, cards: Array) -> Array:
+	var result=[]
+	for card in cards:
+		var definition=engine.content.get_def(str(card.get("def_id","")))
+		var golden_id=str(definition.get("golden_id",""))
+		if definition.get("kind","")=="minion" and not definition.get("golden",false) and golden_id!="" and golden_id!=str(card.get("def_id","")):
+			result.append(int(card.instance_id))
 	return result
 
 static func legal_power_target(engine, player: Dictionary, target_id: int, handler: String="") -> bool:

@@ -5,7 +5,10 @@ static func steal_targets(engine,p: Dictionary) -> Array:
 const U=preload("res://domain/rules/undead_rules.gd")
 const RNG=preload("res://domain/rules/deterministic_rng.gd")
 const A=preload("res://domain/rules/spell_attributes.gd")
-const OPS=["give","gem","gem_power","gem_aura","gem_neighbors","self_gems","attack_gem","choice","quota","choice_gems","random_choice","random_tribe","cap","free_refresh","board_gems","auto_barrage","bristles","fel","target_buff","board_buff","time_delay","discover_exact","discover_choice","steal","coins","transfer","barrage","random_buff","bread","ink","piggy","golem","jar","earring","rallies","double_choice","felblade"]
+const KEYWORD_GEMS={"BG20_GEM_DivineShield":"DIVINE_SHIELD","BG20_GEM_Taunt":"TAUNT","BG20_GEM_Reborn":"REBORN"}
+const OPS=["give","gem","gem_power","gem_aura","gem_neighbors","gem_on_other","self_gems","attack_gem","choice","quota","choice_gems","random_choice","random_tribe","cap","free_refresh","board_gems","auto_barrage","bristles","fel","target_buff","board_buff","time_delay","discover_exact","discover_choice","steal","coins","transfer","barrage","random_buff","bread","ink","piggy","golem","jar","earring","rallies","double_choice","felblade"]
+static func is_blood_gem(id: String) -> bool:
+ return id=="BG20_GEM" or KEYWORD_GEMS.has(id)
 static func supports(d: Dictionary,e: Dictionary) -> bool:
  return d.kind in ["minion","spell","trinket"] and e.get("handler","")=="round8" and e.get("op","") in OPS
 static func choice(d: Dictionary) -> bool:
@@ -60,7 +63,7 @@ static func neighbors(engine,p: Dictionary,c: Dictionary) -> Array:
 static func transfer_neighbors(engine,p: Dictionary,c: Dictionary) -> Array:
  var cards=U.board(engine,p)
  if engine.find_index(cards,int(c.get("instance_id",-1)))<0 and not U.is_combat(engine):cards=p.shop
- var minions=cards.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion")
+ var minions=cards.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion")
  var i=engine.find_index(minions,int(c.get("instance_id",-1)));var result=[]
  for j in [i-1,i+1]:
   if i>=0 and j>=0 and j<minions.size():result.append(minions[j])
@@ -136,19 +139,22 @@ static func begin_hand(engine,p: Dictionary,card: Dictionary,args: Dictionary) -
 static func open_choice(engine,p: Dictionary,d: Dictionary,e: Dictionary,target: Dictionary,source: Dictionary,from_hand: bool=false) -> void:
  d=d.duplicate(true)
  if source.get("double_choose",false):d["double_choose"]=true
- if d.kind=="minion" and not from_hand and engine.resolution_phase!="turn_end":
+ var in_combat=U.is_combat(engine)
+ if d.kind=="minion" and not from_hand and engine.resolution_phase!="turn_end" and not in_combat:
   for existing in p.choices:
    if existing.get("round8",false) and existing.get("root",{}).get("id","")==d.id and int(existing.get("source",{}).get("instance_id",-1))==int(source.get("instance_id",-2)):
     existing["branch_repetitions"]=int(existing.get("branch_repetitions",1))+1;return
  var ds=double_source(engine,p,d)
  var session={"kind":"choose_one","round8":true,"options":[],"root":d.duplicate(true),"source":source.duplicate(true),"target_instance":target.get("instance_id",-1),"from_hand":from_hand,"double":ds.double,"quota_instance":ds.get("quota_instance",-1),"resolution_phase":engine.resolution_phase}
  for id in e.ids:session.options.append(engine.make_card(id,int(p.id)))
- if engine.resolution_phase=="turn_end" or d.get("automatic",false):
+ if engine.resolution_phase=="turn_end" or in_combat or d.get("automatic",false):
   var indices=range(session.options.size()) if ds.double else [RNG.next(engine.state.streams,"effects",session.options.size())]
   for i in indices:
    var branch=engine.content.get_def(session.options[i].def_id)
    var chosen=target
-   if requires_target(branch) and chosen.is_empty():chosen=engine.Naga.pick(engine,U.board(engine,p))
+   if requires_target(branch) and chosen.is_empty():
+    var candidates=engine.battlecry_candidates(p,source,branch.effects[0]) if in_combat else U.board(engine,p)
+    chosen=engine.Naga.pick(engine,candidates)
    if chosen==null:chosen={}
    if requires_target(branch) and not engine.Naga.valid_target(engine,p,branch,chosen):continue
    for spec in branch.effects:engine.effect(p,spec,chosen,source)
@@ -156,7 +162,7 @@ static func open_choice(engine,p: Dictionary,d: Dictionary,e: Dictionary,target:
  if ds.double:
   session["selected_indices"]=range(session.options.size())
   if not need_target(engine,p,session,target):commit(engine,p,session,target);return
-  session.kind="choose_target";session.options=(p.board+p.shop).filter(func(v):return engine.content.get_def(v.def_id).kind=="minion" and not need_target(engine,p,session,v))
+  session.kind="choose_target";session.options=(p.board+p.shop).filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion" and not need_target(engine,p,session,v))
  engine.enqueue_choice(p,session)
 static func requires_target(d: Dictionary) -> bool:
  return d.get("effects",[]).any(func(e):return e.get("target","none") in ["minion","friendly_minion","friendly_undead"])
@@ -182,7 +188,7 @@ static func resolve_choice(engine,p: Dictionary,session: Dictionary,args: Dictio
   target=engine.find_target(p,int(args.target_id)) if args.has("target_id") else engine.find_target(p,int(session.options[index].instance_id))
   if target.is_empty() or need_target(engine,p,session,target):return "INVALID_SPELL_TARGET"
  if need_target(engine,p,session,target):
-  var candidates=(p.board+p.shop).filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and not need_target(engine,p,session,c))
+  var candidates=(p.board+p.shop).filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not need_target(engine,p,session,c))
   if candidates.is_empty():return "NO_LEGAL_TARGET"
   session.kind="choose_target";session.options=candidates;session["revision"]=int(session.get("revision",0))+1;engine.Choices.refresh(session)
   return ""
@@ -233,8 +239,9 @@ static func inherited(material: Dictionary,merged: Dictionary) -> void:
    merged[field].append_array(material[field].filter(func(e):return field!="gem_contributions" or e.get("permanent",true)).duplicate(true))
  if material.get("double_choose",false):merged["double_choose"]=true
 static func refresh(engine,p: Dictionary) -> void:
+ if p.get("gem_barrages",[]).is_empty():return
  for v in p.shop:
-  if engine.content.get_def(v.def_id).kind!="minion":continue
+  if engine.content.get_def(str(v.get("def_id",""))).get("kind","")!="minion":continue
   for saved in p.get("gem_barrages",[]):
    var prior=engine.effect_source;engine.effect_source=saved.source
    var spell=engine.content.get_def("BG20_GEM").duplicate(true);spell["automatic"]=true;spell["counts_player_cast"]=false
@@ -253,6 +260,7 @@ static func turn_start(engine,p: Dictionary) -> void:
    if int(reward.round)==int(engine.state.round) and int(p.get("last_combat_outcome",-1))==1:engine.buff(c,int(reward.attack),int(reward.health))
   if c.has("bread_rewards"):c.bread_rewards=c.bread_rewards.filter(func(e):return int(e.round)>int(engine.state.round))
 static func friendly_attack(engine,p: Dictionary,attacker: Dictionary) -> void:
+ rally_attack(engine,p,attacker)
  for c in U.board(engine,p).duplicate():
   for e in op_effects(engine,c,"attack_gem"):
    if c.instance_id!=attacker.instance_id:auto_gems(engine,p,attacker,int(e.amount),c)
@@ -263,16 +271,23 @@ static func friendly_attack(engine,p: Dictionary,attacker: Dictionary) -> void:
     trinket.combat_uses=0
     for c in U.board(engine,p).duplicate():
      if U.tribe(engine,c,"野猪人"):auto_gems(engine,p,c,int(e.amount),trinket)
+static func rally_attack(engine,p: Dictionary,attacker: Dictionary) -> void:
+ if not engine.Triggers.has_rally(engine,attacker):return
+ for c in U.board(engine,p).duplicate():
+  if int(c.get("health",1))<=0:continue
+  for e in op_effects(engine,c,"board_gems"):
+   if e.get("trigger","")=="friendly_rally_attack":engine.effect(p,e,c,c)
 static func dead(engine,p: Dictionary,dead_card: Dictionary) -> void:
  for trinket in p.trinkets:
   for e in op_effects(engine,trinket,"golem"):
    if not U.tribe(engine,dead_card,"野猪人") or not U.is_combat(engine):continue
-   var board=U.board(engine,p);var side=engine.combat_context.players.find(p)
-   if board.size()>=int(engine.combat_context.capacities[side]):continue
+   var board=U.board(engine,p)
+   if not U.summon_space(engine,p,{"def_id":"BG30_MagicItem_442t"}):continue
    var value=contribution(dead_card)
    var c=engine.make_card("BG30_MagicItem_442t",int(p.id));c["modifiers"]=[{"attack":value.x-1,"health":value.y-1,"duration":"permanent","source":"blood_golem"}]
    var token=engine.Combat.unit(engine,c)
-   board.append(token);engine.emit("MinionSummoned",int(p.id),{"instance_id":token.instance_id,"origin":"blood_golem","attack":value.x,"health":value.y})
+   board.append(token);U.summoned(engine,p,token)
+   engine.emit("MinionSummoned",int(p.id),{"instance_id":token.instance_id,"origin":"blood_golem","attack":value.x,"health":value.y})
 static func player_cast(engine,p: Dictionary,spell: Dictionary,target: Dictionary) -> void:
  if not spell.get("counts_player_cast",true):return
  for c in U.board(engine,p).duplicate():
@@ -293,7 +308,7 @@ static func player_cast(engine,p: Dictionary,spell: Dictionary,target: Dictionar
     var demon=engine.Naga.pick(engine,U.board(engine,p))
     if demon!=null:consume_shop(engine,p,demon,1,target)
 static func consume_shop(engine,p: Dictionary,c: Dictionary,multiplier: int,selected: Dictionary={}) -> void:
- var target=selected if not selected.is_empty() else engine.Naga.pick(engine,p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion"))
+ var target=selected if not selected.is_empty() else engine.Naga.pick(engine,p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion"))
  if target==null or target.is_empty():return
  engine.Demons.consume(engine,p,c,target,multiplier)
 static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
@@ -304,6 +319,15 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
   "gem":
    var v=Vector2i(int(engine.current_spell.get("gem_value",{}).get("attack",1+gem_bonus(engine,p).x)),int(engine.current_spell.get("gem_value",{}).get("health",1+gem_bonus(engine,p).y)))
    gem_buff(engine,c,v,engine.current_spell.get("force_permanent",false))
+   var keyword=str(KEYWORD_GEMS.get(engine.current_spell.get("id",""),""))
+   if not keyword.is_empty() and U.tribe(engine,c,"野猪人") and keyword not in engine.keywords(c):engine.add_keyword(c,keyword)
+   if engine.find_index(board,int(c.instance_id))>=0:
+    for spec in op_effects(engine,c,"gem_on_other"):engine.effect(p,spec,c,c)
+  "gem_on_other":
+   # Roogug cannot send Gems to another copy of himself.
+   var base_id=engine.content.get_def(c.def_id).base_id
+   var target_card=engine.Naga.pick(engine,board.filter(func(v):return int(v.get("health",1))>0 and engine.content.get_def(v.def_id).get("base_id",v.def_id)!=base_id))
+   if target_card!=null:auto_gems(engine,p,target_card,n,c)
   "give":
    for unused in n:engine.receive_card(p,engine.make_card(e.id,int(p.id)),source)
   "gem_power":enhance(engine,p,int(e.get("attack",0)),int(e.get("health",0)))
@@ -311,8 +335,17 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
    for neighbor in neighbors(engine,p,c):auto_gems(engine,p,neighbor,n,source)
   "self_gems":auto_gems(engine,p,c,n,source,e.get("permanent",false))
   "board_gems","choice_gems":
-   for v in board.duplicate():
-    if e.op=="board_gems" or (v.instance_id!=c.instance_id and U.tribe(engine,v,"野猪人")):auto_gems(engine,p,v,n,source)
+   var repeats=1+engine.R133.bonus_words(engine,source).size() if e.get("repeat_for_source_keywords",false) else 1
+   var gems_per_target=n
+   if e.get("trigger", "")=="friendly_rally_attack":
+    repeats=n
+    gems_per_target=1
+   for unused in repeats:
+    for v in board.duplicate():
+     if int(v.get("health",1))<=0:continue
+     if e.get("exclude_source",false) and int(v.instance_id)==int(source.instance_id):continue
+     if e.has("tribe") and not U.tribe(engine,v,str(e.tribe)):continue
+     if e.op=="board_gems" or (v.instance_id!=c.instance_id and U.tribe(engine,v,"野猪人")):auto_gems(engine,p,v,gems_per_target,source,e.get("permanent",false))
   "random_choice":give_random_choice(engine,p,n,source)
   "choice":
    if engine.current_spell.has("selected_choice_ids"):

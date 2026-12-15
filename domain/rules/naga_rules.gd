@@ -6,7 +6,7 @@ const RANDOM_CRAFTS=["BG23_000t","BG31_924t","BG23_004t","BG23_007t","BG33_319t"
 const CONJURER_EXCLUDED_SPELLS=["BG33_899","EBG_Spell_032","EBG_Spell_037","EBG_Spell_038","BG28_849","BG28_604"]
 const MANUAL_TARGET_SPELL="BG28_838"
 const FROST_EXCLUDED_SPELLS=["BG28_604"]
-const OPS=["craft","tier_growth","shaker","shatter","discount","rider","whisper","recruiter","bruiser","conjurer","tidal","target_health","craft_buff","wave","strategic","strength","frost","board_spell","target_buff","armor","chef","random_craft","tide","queen","choice","seedling","nature","rider_portrait","sand","sushi","spellbook","forest","juggler_portrait","shakers","mortar","crown","ribbon","shatter_portrait","rune","wand","label","rider_health","target_trinket"]
+const OPS=["craft","tier_growth","shaker","shatter","discount","rider","whisper","recruiter","bruiser","conjurer","tidal","target_health","craft_buff","wave","strategic","strength","frost","board_spell","target_buff","armor","chef","random_craft","tide","queen","choice","seedling","nature","rider_portrait","sand","sushi","spellbook","forest","juggler_portrait","shakers","mortar","crown","ribbon","shatter_portrait","rune","wand","label","rider_health","target_trinket","transform_shop_tribe"]
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
  return e.get("handler","")=="round7" and e.get("op","") in OPS
 static func has_item(engine,p: Dictionary,op: String) -> bool:
@@ -19,11 +19,14 @@ static func recruit_entered(engine,p: Dictionary,c: Dictionary) -> void:
  var index=engine.find_index(p.board,int(c.get("instance_id",-1)))
  if index<0 or p.board[index].def_id!=c.get("def_id",""):return
  engine.run_effects(p,c,"spellcraft")
+ engine.Zerus.recruit_entered(engine,p,c)
 static func generated(engine,p: Dictionary,card: Dictionary) -> void:
  if not engine.content.get_def(card.def_id).get("is_spellcraft",false):return
  if not card.has("spellcraft_expires_round"):
   card["spellcraft_generated_phase"]="combat" if U.is_combat(engine) or engine.state.phase=="combat" else "recruit"
   card["spellcraft_expires_round"]=int(engine.state.round)+(1 if card.spellcraft_generated_phase=="combat" else 0)
+ if card.spellcraft_generated_phase=="combat" and not card.has("keywords") and engine.content.get_def(card.def_id).get("kind","")=="minion":
+  card["attack"]=0; card["health"]=0
 static func expire(engine,p: Dictionary) -> void:
  for zone in ["hand","pending_rewards"]:
   var keep=[]
@@ -35,10 +38,15 @@ static func expire(engine,p: Dictionary) -> void:
 static func scale(p: Dictionary) -> int:
  return 1+int(floor(float(p.spell_count)/3.0))
 static func power_cost(engine,p: Dictionary,d: Dictionary) -> int:
- if d.kind=="minion":
+ if d.get("kind","")=="minion":
+  var fixed=engine.R16.power_override(d)
+  if fixed!=-1:return fixed
   if engine.has_power(p,"TB_BaconShop_HP_014"):return 2
-  if engine.Pirates.has_item(engine,p,"first_free") and ("海盗" in d.card_types or "全部种族" in d.card_types) and int(p.get("pirate_buy_round",0))!=int(engine.state.round):return 0
-  return 2 if engine.R135.has(engine,p,"BG27_Reward_811") else 3
+  if engine.Pirates.has_item(engine,p,"first_free") and ("海盗" in d.get("card_types",[]) or "全部种族" in d.get("card_types",[])) and int(p.get("pirate_buy_round",0))!=int(engine.state.round):return 0
+  var base=2 if engine.has_power(p,"TB_BaconShop_HP_054") or engine.R135.has(engine,p,"BG27_Reward_811") else 3
+  # Preserve the amount stored by legacy one-purchase discounts.
+  if int(p.get("next_battlecry_discount",0))>0 and d.get("effects",[]).any(func(e):return e.get("trigger","")=="battlecry"):return maxi(0,base-int(p.get("next_battlecry_discount",0)))
+  return base
  if engine.has_handler(p,"tae") and int(p.get("tavern_bought",0))%3==2:return 0
  return maxi(0,int(d.get("cost",0))-int(p.get("next_spell_discount",0))-(1 if d.get("is_tavern_spell",false) and engine.R135.has(engine,p,"BG28_Reward_500") else 0))
 static func aura(engine,p: Dictionary) -> Vector2i:
@@ -64,9 +72,9 @@ static func random_craft(engine,p: Dictionary,n: int,source: Dictionary={}) -> v
   if id!=null:engine.receive_card(p,engine.make_card(id,int(p.id)),source)
 static func spell_pool(engine,p: Dictionary,health_only: bool=false,target: Dictionary={}) -> Array:
  var result=[]
- for id in engine.content.pool("spell",engine.state.enabled_tribes):
+ for id in engine.tavern_spell_pool(p):
   var d=engine.content.get_def(id)
-  if int(d.tier)>int(p.tier):continue
+  if str(id).begins_with("KW_TW_SPELL_") or d.get("timewarp",false):continue
   if health_only and not health_gain(engine,d):continue
   if not target.is_empty() and not valid_target(engine,p,d,target):continue
   result.append(id)
@@ -80,6 +88,8 @@ static func health_gain(engine,d: Dictionary) -> bool:
     if health_gain(engine,branch):return true
  return false
 static func valid_target(engine,p: Dictionary,d: Dictionary,target: Dictionary) -> bool:
+ if d.get("effects",[]).is_empty():return true
+ if d.has("battlecruiser_upgrade") and not engine.StarCraft.can_upgrade(engine,p,d):return false
  if not engine.R136.valid_target(engine,p,d,target):return false
  if engine.R134.valid(engine,p,d,target)!="":return false
  if not engine.R13Items.valid_target(engine,p,d,target):return false
@@ -87,11 +97,14 @@ static func valid_target(engine,p: Dictionary,d: Dictionary,target: Dictionary) 
  var required=d.effects[0].get("target","none")
  if required in ["minion","friendly_minion","friendly_undead"]:
   if target.is_empty() or engine.content.get_def(target.get("def_id","")).get("kind","")!="minion":return false
+  if d.effects[0].get("op","") in ["ritual_give","undead_ritual"] and not U.tribe(engine,target,"亡灵"):return false
   if required=="friendly_minion" and engine.find_index(U.board(engine,p),int(target.instance_id))<0:return false
   if required=="friendly_undead" and not U.valid_victim(engine,p,target):return false
+ if not engine.TimewarpSpells.valid_target(engine,p,str(d.get("id","")),target):return false
  if not engine.Beasts.valid_target(engine,p,d,target):return false
  if not engine.Pirates.valid_target(engine,p,d,target) or not engine.Demons.valid_target(engine,p,d,target):return false
  if required in ["minion","friendly_minion","friendly_undead"] and d.effects[0].get("op","")=="chef":return not engine.card_types(target).is_empty() or recruiter_neutral_coin(engine,d,target)
+ if d.effects[0].get("op","")=="transform_shop_tribe":return not U.is_combat(engine) and not types(engine,target).is_empty()
  return true
 static func recruiter_neutral_coin(engine,d: Dictionary,target: Dictionary) -> bool:
  if not d.get("recruiter_neutral_coin",false) or not U.is_combat(engine):return false
@@ -133,12 +146,43 @@ static func buff(engine,c: Dictionary,v: Vector2i,permanent: bool=false,duration
  if c.is_empty():return
  if U.is_combat(engine):U.local_buff(engine,c,v.x,v.y,permanent)
  else:engine.buff(c,v.x,v.y,duration)
+static func transform_shop_tribe(engine,p: Dictionary,target: Dictionary) -> void:
+ var selected=types(engine,target)
+ if selected.is_empty():return
+ var changes=[]
+ for slot in p.shop.size():
+  var old=p.shop[slot]
+  var definition=engine.content.get_def(old.def_id)
+  if definition.get("kind","")!="minion":continue
+  var tier=int(definition.tier)
+  var available=[]
+  for id in engine.state.pool:
+   var candidate=engine.content.get_def(id)
+   if int(candidate.get("tier",0))!=tier:continue
+   var tribes=candidate.get("card_types",[])
+   if "全部种族" not in tribes and not engine.content.intersects(selected,tribes):continue
+   for unused in int(engine.state.pool[id]):available.append(id)
+  var replacement_id=pick(engine,available)
+  if replacement_id==null:continue
+  engine.return_pool(old)
+  engine.state.pool[replacement_id]-=1
+  var replacement=engine.make_card(replacement_id,int(p.id),1)
+  if old.get("frozen_card",false):replacement["frozen_card"]=true
+  p.shop[slot]=replacement
+  if engine.Elementals.elemental(engine,replacement):
+   engine.buff(replacement,int(p.get("nomi_attack",0)),int(p.get("nomi_health",0)),"permanent","nomi")
+  engine.Pirates.growth(engine,p,replacement)
+  engine.Demons.growth(engine,p,replacement)
+  changes.append({"previous_instance":old.instance_id,"instance_id":replacement.instance_id,"id":replacement_id,"source":engine.current_spell.id})
+ engine.R133.shop_sync(engine,p)
+ for change in changes:engine.emit("CardTransformed",int(p.id),change)
 static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
  if e.get("handler","")!="round7":return false
  var amount=int(e.get("amount",1));var op=str(e.op);var target=engine.effect_target
  var source=engine.effect_source
  var permanent=engine.current_spell.get("force_permanent",false)
  match op:
+  "transform_shop_tribe":transform_shop_tribe(engine,p,c)
   "craft":
    var card=engine.make_card(e.id,int(p.id));card["spellcraft_source"]=c.instance_id
    card["permanent_spellcraft"]=engine.Gifts.count(engine,c,4)>0 or (engine.content.get_def(c.def_id).get("base_id","")=="BG31_924" and has_item(engine,p,"juggler_portrait"))
@@ -167,7 +211,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
    if op=="nature":
     var selected=types(engine,c)
     var candidates=U.board(engine,p).duplicate()
-    if not U.is_combat(engine):candidates.append_array(p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion"))
+    if not U.is_combat(engine):candidates.append_array(p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion"))
     targets=candidates.filter(func(v):return types(engine,v).any(func(t):return t in selected))
     if engine.Fish.has(engine,p,"blessing"):targets.append_array(engine.Fish.hand(engine,p).filter(func(v):return types(engine,v).any(func(t):return t in selected)))
    var repetitions=int(e.get("repeat",1))+(int(e.get("repeat",1)) if op=="tide" and U.tribe(engine,c,"纳迦") else 0)

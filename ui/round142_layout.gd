@@ -9,6 +9,11 @@ const DETAIL=Rect2(1080,206,324,326)
 const SELL=Rect2(399,80,470,92)
 const REFRESH=Rect2(884,80,170,44)
 const FREEZE=Rect2(884,128,170,44)
+# Deity HUD badge (top edge near the round label; hidden when no Aberrations run).
+const DEITY=Rect2(1236,8,52,76)
+# Season 15 Chronum badge + Timewarped Tavern overlay (T6/T9 visit).
+const TIMEWARP=Rect2(1176,8,52,76)
+const TIMEWARP_OVERLAY=Rect2(146,120,1264,660)
 static func row(area: Rect2,count: int,dimensions: Vector2=CARD) -> Array:
 	var result=[]
 	var width=minf(dimensions.x,(area.size.x-maxi(0,count-1)*8)/maxi(1,count))

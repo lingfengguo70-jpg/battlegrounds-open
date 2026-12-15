@@ -2,7 +2,7 @@ extends RefCounted
 const RNG=preload("res://domain/rules/deterministic_rng.gd")
 const U=preload("res://domain/rules/undead_rules.gd")
 const Gain=preload("res://domain/rules/elemental_gain.gd")
-const OPS=["elemental_bonus","nomi","refresh_growth","elemental_board","ball","sell_give","sell_discover","upgrade_effect","spell_discover","spell_choice","spell_strength","last_spell","consume_shop","activate_buff","activate_give","activate_steal","activate_next","activate_set","spend_wind","thunder","shop_aura","battlecry_multiplier","deathrattle_multiplier","end_multiplier","surprise","spell_aura","wildfire","remove_keywords","steal_attack","opening_damage","kill_killer","kangor","spellcraft","feeding","sell_coins","avalanche","self_buff","coins"]
+const OPS=["elemental_bonus","nomi","refresh_growth","elemental_board","ball","sell_give","sell_discover","upgrade_effect","spell_discover","spell_choice","spell_strength","last_spell","consume_shop","activate_buff","activate_give","activate_steal","activate_next","activate_set","multiply_tavern_minions","spend_wind","thunder","shop_aura","battlecry_multiplier","deathrattle_multiplier","end_multiplier","surprise","spell_aura","wildfire","remove_keywords","steal_attack","opening_damage","kill_killer","kangor","spellcraft","feeding","sell_coins","avalanche","self_buff","coins"]
 static func supports(d: Dictionary,e: Dictionary) -> bool:
 	return e.get("handler","")=="round6" and e.get("op","") in OPS
 static func elemental(engine,c: Dictionary) -> bool:
@@ -15,7 +15,7 @@ static func shop_aura(engine,p: Dictionary,a: int,h: int) -> void:
 	for c in p.shop:
 		if elemental(engine,c): engine.buff(c,a,h,"permanent","nomi")
 static func refresh(engine,p: Dictionary) -> void:
-	var minions=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion")
+	var minions=p.shop.filter(func(c):return engine.content.get_def(str(c.get("def_id",""))).get("kind","")=="minion")
 	if minions.is_empty(): return
 	var shared={}
 	for growth in p.get("refresh_growth",[]):
@@ -73,15 +73,20 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 			p["spell_bonus_attack"]=int(p.get("spell_bonus_attack",0))+a;p["spell_bonus_health"]=int(p.get("spell_bonus_health",0))+h
 		"last_spell":
 			if p.get("last_tavern_spell","")!="":
-				for unused in amount: engine.receive_card(p,engine.make_card(p.last_tavern_spell,int(p.id)),engine.effect_source)
+				for unused in amount: engine.receive_card(p,engine.copy_tavern_spell(p.last_tavern_spell,int(p.id)),engine.effect_source)
 		"consume_shop": consume(engine,p,c,amount)
 		"activate_buff":
 			var value=Gain.from_source(engine,p,Vector2i(a,h),e,c);engine.buff(engine.effect_target,value.x,value.y)
 		"activate_set":
 			var target=engine.effect_target;var v=engine.stats(target);engine.buff(target,a-v.x,h-v.y)
+		"multiply_tavern_minions":
+			for card in p.shop.duplicate():
+				if engine.content.get_def(card.def_id).kind!="minion":continue
+				var gain=engine.stats(card)*(int(e.multiplier)-1)
+				engine.buff(card,gain.x,gain.y,"permanent","multiply_tavern_minions")
 		"activate_steal":
 			for unused in amount:
-				var pool=p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion")
+				var pool=p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion")
 				if pool.is_empty(): break
 				pool.sort_custom(func(x,y):return engine.stats(x).x>engine.stats(y).x)
 				var card=pool[0];p.shop.erase(card);engine.receive_card(p,card,engine.effect_source)
@@ -107,10 +112,10 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		_: return false
 	return true
 static func spell_discover(engine,p: Dictionary,amount: int,source: Dictionary) -> void:
-	var pool=engine.content.pool("spell",engine.state.enabled_tribes).filter(func(id):return int(engine.content.get_def(id).tier)<=int(p.tier))
+	var pool=engine.tavern_spell_pool(p)
 	engine.resolve_discovery(p,pool,"tavern_spell",amount,source)
 static func consume(engine,p: Dictionary,c: Dictionary,multiplier: int,remove: bool=true) -> void:
-	var pool=p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion")
+	var pool=p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion")
 	if pool.is_empty(): return
 	var highest=0
 	for card in pool: highest=maxi(highest,engine.stats(card).y)

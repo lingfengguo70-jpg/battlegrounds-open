@@ -337,6 +337,22 @@
       ]
     },
     {
+      "content_id": "BG32_MagicItem_803",
+      "asset_key": "BG32_MagicItem_803:icon:normal:neutral",
+      "category": "lesser_trinket",
+      "native_size": [
+        93,
+        93
+      ],
+      "purchased_slot": "ui:trinket_slot_lesser:texture:normal:neutral",
+      "hover_frame": "ui:trinket_hover_frame:texture:normal:neutral",
+      "display_content_px": [
+        40,
+        48,
+        64
+      ]
+    },
+    {
       "content_id": "BG32_MagicItem_817",
       "asset_key": "BG32_MagicItem_817:icon:normal:neutral",
       "category": "lesser_trinket",
@@ -3075,6 +3091,22 @@
     {
       "content_id": "BG32_MagicItem_363",
       "asset_key": "BG32_MagicItem_363:icon:normal:neutral",
+      "category": "greater_trinket",
+      "native_size": [
+        93,
+        93
+      ],
+      "purchased_slot": "ui:trinket_slot_greater:texture:normal:neutral",
+      "hover_frame": "ui:trinket_hover_frame:texture:normal:neutral",
+      "display_content_px": [
+        40,
+        48,
+        64
+      ]
+    },
+    {
+      "content_id": "BG36_MagicItem_602",
+      "asset_key": "BG36_MagicItem_602:icon:normal:neutral",
       "category": "greater_trinket",
       "native_size": [
         93,

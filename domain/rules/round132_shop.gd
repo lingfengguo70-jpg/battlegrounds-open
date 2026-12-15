@@ -1,6 +1,7 @@
 extends RefCounted
 static func minions(engine,p: Dictionary,tier: int,exact: bool=false,all_types: bool=false) -> Array:
-	return engine.content.pool("minion",engine.state.enabled_tribes).filter(func(id):return (int(engine.content.get_def(id).tier)==tier if exact else int(engine.content.get_def(id).tier)<=tier) and (not all_types or "全部种族" in engine.content.get_def(id).card_types))
+	var pool: Array=engine.stock_minion_ids() if tier>=7 and engine.max_tavern_tier(p)>=7 else engine.content.pool("minion",engine.state.enabled_tribes)
+	return pool.filter(func(id):return (int(engine.content.get_def(id).tier)==tier if exact else int(engine.content.get_def(id).tier)<=tier) and (not all_types or "全部种族" in engine.content.get_def(id).card_types))
 static func available_stock(engine,p: Dictionary,id: String) -> int:
 	var amount=int(engine.state.pool.get(id,0))
 	for c in p.shop:
@@ -11,7 +12,7 @@ static func available_stock(engine,p: Dictionary,id: String) -> int:
 static func possible(engine,p: Dictionary,policy: String) -> bool:
 	if policy=="TB_BaconShop_HP_077":return not p.get("previous_recruit_board",[]).is_empty()
 	if engine.Naga.spell_pool(engine,p).is_empty():return false
-	if policy=="TB_BaconShop_HP_028":return minions(engine,p,mini(6,int(p.tier)+1),true).reduce(func(v,id):return v+available_stock(engine,p,id),0)>=2
+	if policy=="TB_BaconShop_HP_028":return minions(engine,p,mini(engine.max_tavern_tier(p),int(p.tier)+1),true).reduce(func(v,id):return v+available_stock(engine,p,id),0)>=2
 	return true
 static func draw(engine,p: Dictionary,ids: Array,stock: bool) -> Dictionary:
 	var pool=[]
@@ -26,7 +27,9 @@ static func draw(engine,p: Dictionary,ids: Array,stock: bool) -> Dictionary:
 		engine.Pirates.growth(engine,p,c);engine.Demons.growth(engine,p,c)
 	return c
 static func refresh(engine,p: Dictionary,policy: String,target: Dictionary={}) -> String:
-	if policy!="hamul_fallback" and not possible(engine,p,policy):return "NO_LEGAL_CANDIDATE"
+	if policy not in ["hamul_fallback","buddy_kodo","buddy_candle"] and not possible(engine,p,policy):return "NO_LEGAL_CANDIDATE"
+	if policy=="buddy_candle" and not engine.state.players.any(func(player):
+		return player.alive and player.id!=p.id and not player.get("buddy_last_warband",player.board).is_empty()):return "NO_LEGAL_CANDIDATE"
 	var old_shop=p.shop.duplicate(true)
 	for c in p.shop:engine.return_pool(c)
 	var result=[];var n=int(engine.content.rules.shop_sizes[int(p.tier)-1]);var spells=engine.Naga.spell_pool(engine,p)
@@ -37,7 +40,7 @@ static func refresh(engine,p: Dictionary,policy: String,target: Dictionary={}) -
 				if not c.is_empty():result.append(c)
 		"TB_BaconShop_HP_028":
 			for unused in 2:
-				var c=draw(engine,p,minions(engine,p,mini(6,int(p.tier)+1),true),true)
+				var c=draw(engine,p,minions(engine,p,mini(engine.max_tavern_tier(p),int(p.tier)+1),true),true)
 				if c.is_empty():return "NO_LEGAL_CANDIDATE"
 				c["toki_guarantee"]=true;result.append(c)
 			for unused in maxi(0,n-2):
@@ -48,10 +51,30 @@ static func refresh(engine,p: Dictionary,policy: String,target: Dictionary={}) -
 		"TB_BaconShop_HP_077":
 			var copies=p.previous_recruit_board.duplicate()
 			if copies.size()>7:copies=engine.RNG.shuffle(copies,engine.state.streams,"shop"+str(p.id)).slice(0,7)
-			for c in copies:result.append(engine.R132.original(engine,p,c))
+			for c in copies:
+				var copy=engine.R132.original(engine,p,c)
+				engine.Buddies.nightmare_stock(engine,p,copy)
+				result.append(copy)
 			if result.size()<7:
 				var spell=draw(engine,p,spells,false)
 				if not spell.is_empty():result.append(spell)
+		"buddy_kodo":
+			for tier in range(1,engine.max_tavern_tier(p)+1):
+				var minion=draw(engine,p,minions(engine,p,tier,true),true)
+				if not minion.is_empty():result.append(minion)
+			var spell=engine.Demons.draw_spell(engine,p)
+			if not spell.is_empty():result.append(spell)
+		"buddy_candle":
+			for opponent in engine.state.players:
+				if not opponent.alive or opponent.id==p.id:continue
+				var board: Array=opponent.get("buddy_last_warband",opponent.board)
+				if board.is_empty():continue
+				var highest: int=board.reduce(func(tier,card):return maxi(tier,int(card.get("damage_star",engine.content.get_def(card.def_id).tier))),0)
+				var targets:=board.filter(func(card):return int(card.get("damage_star",engine.content.get_def(card.def_id).tier))==highest)
+				var chosen: Dictionary=targets[engine.RNG.next(engine.state.streams,"shop"+str(p.id),targets.size())]
+				var copy=engine.R132.original(engine,p,chosen)
+				engine.Buddies.nightmare_stock(engine,p,copy)
+				result.append(copy)
 		"hamul_fallback":
 			var ids=fallback_pool(engine,p)
 			for unused in 7:
@@ -60,6 +83,7 @@ static func refresh(engine,p: Dictionary,policy: String,target: Dictionary={}) -
 		_:return "UNKNOWN_REFRESH_POLICY"
 	if result.is_empty():return "NO_LEGAL_CANDIDATE"
 	p.shop=result;p.frozen=false
+	if policy in ["buddy_kodo","buddy_candle"]:p["whistle_queue"]=[]
 	engine.emit("ShopRefreshed",int(p.id),{"special":policy,"old":old_shop.map(func(c):return c.instance_id),"new":result.map(func(c):return c.instance_id)})
 	engine.trinket_effects(p,"refresh");engine.Elementals.refresh(engine,p);engine.Quilboar.refresh(engine,p)
 	engine.Demons.sort_shop(engine,p)

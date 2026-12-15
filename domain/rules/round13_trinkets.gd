@@ -2,7 +2,8 @@ extends RefCounted
 const ExternalText = preload("res://domain/resources/external_content.gd")
 const U=preload("res://domain/rules/undead_rules.gd")
 const RNG=preload("res://domain/rules/deterministic_rng.gd")
-const OPS=["give","globe","cathedral","gold_supply","cube","stand","voucher","doll","clock","factory","map","rendle","wallet","unknown","lens","orb","seven_discover","gift_discover","locket","seven_random","hearth","candle","ghost","curator","safety","whistle","dagger","honey","ancient","golden","duplicate","iceblock","faceless","amalgam","marin"]
+const DEITY_MASK="BG36_MagicItem_602"
+const OPS=["give","globe","cathedral","gold_supply","cube","stand","voucher","doll","clock","factory","map","rendle","wallet","unknown","lens","orb","seven_discover","gift_discover","locket","seven_random","hearth","candle","ghost","curator","safety","whistle","dagger","honey","ancient","golden","duplicate","iceblock","faceless","amalgam","marin","golden_deity"]
 const RECURSIVE=["BG30_MagicItem_703","BG30_MagicItem_888","BG30_MagicItem_891","BG32_MagicItem_271","BG35_MagicItem_816","BG35_MagicItem_816t","BG35_MagicItem_818"]
 const MARIN_BANNED=["BG30_MagicItem_888","BG30_MagicItem_891","BG32_MagicItem_271"]
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
@@ -10,6 +11,9 @@ static func supports(_d: Dictionary,e: Dictionary) -> bool:
 static func has(engine,p: Dictionary,id: String) -> bool:
 	return p.trinkets.any(func(v):return v.id==id)
 static func available(engine,p: Dictionary,category: String) -> bool:
+	# Season 15 replaces the match-wide T6/T9 Trinket offers with the Timewarped
+	# Tavern. Hero-scoped and card-unlocked Trinkets keep their own paths.
+	if not engine.Timewarp.matchwide(category) and int(engine.state.get("round",0))>=6:return false
 	return engine.R136Slots.available(engine,p,category)
 static func old_available(engine,p: Dictionary,category: String) -> bool:
 	if p.sessions.has(category):return not p.sessions[category].resolved
@@ -33,6 +37,7 @@ static func seven_pool(engine,golden: bool=false) -> Array:
 		if d.get("kind","")=="minion" and d.get("implemented",false) and int(d.get("tier",0))==7 and d.get("acquisition_policy","")=="seven_special_only" and d.get("golden",false)==golden and engine.content.eligible(d,engine.state.enabled_tribes):pool.append(d.id)
 	pool.sort();return pool
 static func allowed(engine,p: Dictionary,d: Dictionary) -> bool:
+	if d.id==DEITY_MASK:return engine.Deities.can_make_golden(engine,p)
 	if d.id in engine.R136.CONFLICTS and engine.R136.scepter_reserved(engine,p):return false
 	if (engine.has_power(p,"BG30_HERO_304p") or engine.has_power(p,"BG32_HERO_002p")) and d.id in MARIN_BANNED:return false
 	if d.id=="BG35_MagicItem_814" and int(p.tier)>=6:return false
@@ -97,7 +102,7 @@ static func selected(engine,p: Dictionary,choice: Dictionary,card: Dictionary) -
 		var gift_id=int(card.r13_gift_id)
 		card.erase("r13_gift_id")
 		engine.Gifts.acquire(engine,p,card,gift_id,"round13_special")
-	if choice.kind=="r13_seven" and choice.meta.get("lock",false):card["locked_until_round"]=int(engine.state.round)+2
+	if choice.kind=="r13_seven" and choice.get("meta",{}).get("lock",false):card["locked_until_round"]=int(engine.state.round)+2
 	if choice.kind=="r13_factory":
 		var source=item(engine,p,int(choice.source_instance))
 		if not source.is_empty():source["factory_id"]=card.def_id
@@ -134,7 +139,7 @@ static func valid_target(engine,p: Dictionary,d: Dictionary,c: Dictionary) -> bo
 	match str(d.effects[0].op):
 		"duplicate":return not c.is_empty() and int(engine.content.get_def(c.def_id).get("tier",7))<=3
 		"golden":return not c.is_empty() and c in p.board and not engine.content.get_def(c.def_id).get("golden",false) and engine.content.get_def(c.def_id).get("golden_id","")!=""
-		"ancient":return not c.is_empty() and int(engine.content.get_def(c.def_id).get("tier",7))<6 and not engine.generation_candidates(p,{"tier":int(engine.content.get_def(c.def_id).tier)+1},{}).is_empty()
+		"ancient":return not c.is_empty() and int(engine.content.get_def(c.def_id).get("tier",7))<engine.max_tavern_tier(p) and not engine.generation_candidates(p,{"tier":int(engine.content.get_def(c.def_id).tier)+1},{}).is_empty()
 	return true
 static func extra_cast(engine,p: Dictionary,spell: Dictionary) -> int:
 	if not spell.get("counts_player_cast",true):return 0
@@ -148,7 +153,7 @@ static func aura(engine,p: Dictionary) -> Vector2i:
 		if c.id=="BG36_MagicItem_371":v+=Vector2i.ONE*(1+int(c.get("honey_growth",0)))
 	return v
 static func after_spell(engine,p: Dictionary,spell: Dictionary,target: Dictionary,friendly_cast: bool=false) -> void:
-	if not spell.get("counts_player_cast",true) or target.is_empty() or engine.content.get_def(target.def_id).kind!="minion":return
+	if not spell.get("counts_player_cast",true) or target.is_empty() or str(engine.content.get_def(target.def_id).get("kind",""))!="minion":return
 	for c in p.trinkets.duplicate():
 		if c.id=="BG36_MagicItem_371":c["honey_growth"]=int(c.get("honey_growth",0))+1
 		if c.id!="BG36_MagicItem_211" or not friendly_cast or spell.id==engine.Naga.MANUAL_TARGET_SPELL:continue
@@ -157,13 +162,16 @@ static func after_spell(engine,p: Dictionary,spell: Dictionary,target: Dictionar
 		if forwarded==null:continue
 		var copy=spell.duplicate(true);copy["counts_player_cast"]=false;copy["cast_owner"]="trinket";copy["forward_instance"]=c.instance_id
 		engine.emit("LocketForwarded",int(p.id),{"trinket":c.instance_id,"spell":spell.id,"target":forwarded.instance_id});engine.cast(p,copy,forwarded,0,0,false,1)
-static func amalgam_gain(engine,c: Dictionary,a: int,h: int,combat: bool=false) -> void:
+static func amalgam_gain(engine,c: Dictionary,a: int,h: int,combat: bool=false,duration: String="permanent") -> void:
 	if engine.content.get_def(c.def_id).get("base_id","")!="TB_BaconShop_HP_033t":return
 	var p=U.board_player(engine,int(c.owner))
 	for v in U.board(engine,p).duplicate():
-		if v.def_id!="TB_BaconShop_HERO_33_Buddy_G" or int(v.instance_id)==int(c.instance_id):continue
-		if combat:U.local_buff(engine,v,2*a,2*h)
-		else:engine.buff(v,2*a,2*h)
+		if int(v.instance_id)==int(c.instance_id):continue
+		for spec in engine.Buddies.specs(engine,v,"amalgam_stats"):
+			var scale=int(spec.amount)
+			if combat:
+				if int(v.health)>0:U.local_buff(engine,v,scale*a,scale*h)
+			else:engine.buff(v,scale*a,scale*h,duration)
 static func battle_damage(engine,p: Dictionary,damage: int) -> bool:
 	if int(p.get("iceblock_immune_round",-1))==int(engine.state.round):return true
 	if p.get("iceblock",false) and damage-int(p.armor)>=int(p.health):
@@ -176,7 +184,7 @@ static func button_refresh(engine,p: Dictionary) -> bool:
 		for c in p.shop:engine.return_pool(c)
 		p.shop=[];p["whistle_queue"]=[];p.frozen=false
 		for c in p.board:
-			var copy=engine.make_card(original_id(engine,c),int(p.id));copy["whistle_copy"]=true
+			var copy=engine.R132.original(engine,p,c);copy["whistle_copy"]=true
 			if p.shop.size()<7:p.shop.append(copy)
 			else:p.whistle_queue.append(copy)
 		engine.emit("ShopRefreshed",int(p.id),{"special":"whistle"});engine.trinket_effects(p,"refresh");engine.Elementals.refresh(engine,p);engine.Quilboar.refresh(engine,p);engine.R133.refreshed(engine,p);return true
@@ -195,6 +203,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 	if engine.content.get_def(source.get("id",source.get("def_id",""))).get("kind","")=="trinket":initialize(engine,p,source)
 	match str(e.op):
 		"give":engine.receive_card(p,engine.make_card(e.id,int(p.id)),source)
+		"golden_deity":engine.Deities.make_golden(engine,p)
 		"seven_random":
 			var id=engine.Naga.pick(engine,seven_pool(engine))
 			if id!=null:engine.receive_card(p,engine.make_card(id,int(p.id)),source)
@@ -236,7 +245,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"curator":
 			engine.receive_card(p,engine.make_card("TB_BaconShop_HERO_33_Buddy_G",int(p.id)),source)
 			var card=engine.make_card("TB_BaconShop_HP_033t",int(p.id));card["base_override"]={"attack":10,"health":10};engine.receive_card(p,card,source)
-		"duplicate":engine.receive_card(p,engine.make_card(original_id(engine,target),int(p.id)),source)
+		"duplicate":engine.receive_card(p,engine.R132.original(engine,p,target),source)
 		"golden":engine.Pirates.transform_gold(engine,target)
 		"ancient":
 			var pool=engine.generation_candidates(p,{"tier":int(engine.content.get_def(target.def_id).tier)+1},{})
@@ -263,6 +272,7 @@ static func command(engine,p: Dictionary,kind: String,args: Dictionary) -> Strin
 static func legacy_command(engine,p: Dictionary,kind: String,args: Dictionary) -> String:
 	var category=str(args.get("category",""))
 	if category not in ["lesser","greater","marin","voucher","buttons"]:return "INVALID_CHOICE_CATEGORY"
+	if not engine.Timewarp.matchwide(category):return "TIME_WARP_REPLACES_TRINKETS"
 	if kind=="open_choice":
 		if p.sessions.has(category) and not p.sessions[category].resolved:p.sessions[category].deferred=false;return ""
 		if p.sessions.has(category) and p.sessions[category].resolved:return "TRINKET_ALREADY_OWNED"

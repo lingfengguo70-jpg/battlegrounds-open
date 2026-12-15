@@ -169,6 +169,12 @@
     },
     "BG33_Reward_020": {
       "tier": "medium"
+    },
+    "BG33_Reward_010": {
+      "tier": "high",
+      "quest_thresholds": {
+        "BG24_Quest_124": 20
+      }
     }
   },
   "bound_pools": {
@@ -499,7 +505,6 @@
     "BG33_Reward_003",
     "BG33_Reward_004",
     "BG33_Reward_006",
-    "BG33_Reward_010",
     "BG33_Reward_017",
     "BG33_Reward_021"
   ],

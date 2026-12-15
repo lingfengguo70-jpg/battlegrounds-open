@@ -18,6 +18,7 @@ var pending_preview: PanelContainer
 var pending_preview_key=""
 var pending_frame_cards=[]
 var power_areas={}
+var power_targets: Array=[]
 var quest_areas=[]
 var host
 var retired: bool=false
@@ -118,6 +119,113 @@ func text(value: String,area: Rect2,font_size: int=18,color: Color=Color("e8d5af
 	var l=host.label(value,font_size,color); l.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	place(l,area); return l
 # Shared logical-canvas layout for own main hero in both phases.
+# Deity HUD: shows the assigned Old God and its sacrifice count; hover opens the
+# full progress in the detail panel. Hidden entirely when Aberrations are off.
+func build_deity_badge(p: Dictionary) -> void:
+	if host.game.Deities.record(host.game,p).is_empty():return
+	var area=area(Layout.DEITY)
+	var badge=Button.new();badge.name="DeityBadge";badge.flat=true;badge.mouse_filter=Control.MOUSE_FILTER_PASS
+	badge.position=area.position;badge.size=area.size
+	var art=preload("res://ui/aberration_presentation.gd").badge_texture(host,"deity")
+	if art:badge.icon=art;badge.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.expand_icon=true
+	badge.add_child(_deity_caption(p,area.size))
+	badge.tooltip_text=preload("res://ui/aberration_presentation.gd").inspector_text(host.game,p)
+	badge.set_meta("inspection_reader",func():return preload("res://ui/aberration_presentation.gd").inspector_text(host.game,p))
+	place(badge,area)
+# Season 15 Chronum HUD badge (next to the Deity badge). Shown while the
+# Timewarped Tavern is open, or as the countdown to the next visit.
+func build_timewarp_badge(p: Dictionary) -> void:
+	var summary=host.game.Timewarp.summary(host.game,p)
+	var art=preload("res://ui/timewarp_presentation.gd").chronum_texture()
+	var area=area(Layout.TIMEWARP)
+	var badge=Button.new();badge.name="ChronumBadge";badge.flat=true;badge.mouse_filter=Control.MOUSE_FILTER_PASS
+	badge.position=area.position;badge.size=area.size
+	if art:badge.icon=art;badge.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.expand_icon=true
+	var text_value="%d/%d" % [int(summary.chronum),int(summary.grant)] if bool(summary.open) else str(int(summary.chronum))
+	var caption=host.label(text_value,14,BTheme.TEXT) if host.has_method("label") else Label.new()
+	if not host.has_method("label"):caption.text=text_value
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.position=Vector2(0,50);caption.size=Vector2(area.size.x,24);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	badge.add_child(caption)
+	badge.tooltip_text=preload("res://ui/timewarp_presentation.gd").inspector_text(host.game,p)
+	badge.set_meta("inspection_reader",func():return preload("res://ui/timewarp_presentation.gd").inspector_text(host.game,p))
+	place(badge,area)
+# Season 15 Timewarped Tavern overlay: 5 offers (3 minions + 2 non-minions),
+# Chronum price, buy/leave controls. No refresh, no freeze; the regular board,
+# hand and Hero Power are inactive while it is open.
+func build_timewarp_tavern(p: Dictionary) -> void:
+	var tw=preload("res://ui/timewarp_presentation.gd")
+	var summary=host.game.Timewarp.summary(host.game,p)
+	var title=text(tw.title(summary),rect(0,4,900,40),30,GOLD);title.name="TimewarpTitle"
+	text(tw.chronum_text(int(summary.chronum),int(summary.grant)),rect(910,4,300,40),24,BTheme.TEXT).name="TimewarpChronum"
+	var art=tw.chronum_texture()
+	if art:
+		var icon=TextureRect.new();icon.texture=art;icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;icon.size=Vector2(32,32);icon.position=Vector2(866,8);place(icon,Rect2(866,8,32,32))
+	var body=text(tw.body(summary),rect(146,54,1000,40),16,BTheme.MUTED);body.name="TimewarpSubtitle";body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	build_recruit_clock(654)
+	var undo_button=action("",rect(1100,706,284,44),host.undo_last_operation,"Undo")
+	host.update_undo_button(undo_button)
+	if not host.ai_battle:action("保存",rect(1100,758,284,44),func():host.save_game(),"Save")
+	host.toast=text(host.status_message.split("\n")[0],rect(146,606,916,20),14,BTheme.TEXT)
+	if not bool(summary.get("available",true)):
+		text(tw.subtitle(summary),rect(146,96,1000,30),18,BTheme.TEXT).name="TimewarpDrought"
+		# Built last: the offer panels are added after earlier controls, so the leave
+		# button must come after them to stay clickable.
+		action("离开时空扭曲酒馆",rect(560,700,320,60),func():host.command("timewarp_close",{}),"TimewarpClose")
+		return
+	var count=int(summary.options.size())
+	# Keep the offer row clear of the fixed detail panel (starts at x=1080).
+	var rects=Layout.row(rect(146,150,926,330),count,Vector2(220,290))
+	for i in count:
+		var option: Dictionary=summary.options[i]
+		var cell: Rect2=rects[i]
+		cell.size.y=290
+		var content_width=cell.size.x-24
+		var offer_node_name="TimewarpOffer_"+str(i)
+		var panel=Panel.new();panel.name=offer_node_name;panel.add_theme_stylebox_override("panel",host.box(BTheme.PANEL,BTheme.BORDER,12));panel.mouse_filter=Control.MOUSE_FILTER_PASS;place(panel,cell)
+		var option_id=str(option.id)
+		var art_size=Vector2(content_width,120)
+		var card=host.image_for(option_id,art_size)
+		card.name=offer_node_name+"_Art"
+		place(card,Rect2(cell.position+Vector2(12,16),art_size))
+		var reader=func():
+			var definition=host.registry.get_def(option_id)
+			if definition.is_empty():return str(option.name)
+			var parameters=preload("res://ui/dynamic_state_presentation.gd").timewarp_parameters(definition,p)
+			parameters["effective_cost"]=int(option.cost)
+			var description=ExternalText.describe(definition,{},p,str(definition.get("text","")),"body",parameters)
+			return str(option.name)+"\n"+description
+		panel.set_meta("inspection_reader",reader)
+		panel.set_meta("inspection_preview",{"id":option_id,"text":"","icon":card.texture})
+		panel.tooltip_text=reader.call()
+		var caption=host.label(str(option.name),16,GOLD)
+		caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+		caption.max_lines_visible=2
+		caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		caption.clip_text=true
+		caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		place(caption,Rect2(cell.position+Vector2(12,142),Vector2(content_width,44)))
+		var tag="时空扭曲随从" if str(option.kind)=="minion" else "第二英雄技能" if str(option.kind)=="power" else "酒馆法术"
+		text(tag,Rect2(cell.position+Vector2(12,186),Vector2(content_width,24)),14,BTheme.MUTED).name="TimewarpKind_"+str(i)
+		var btn=tw.offer_button(option,int(summary.chronum))
+		var buy=func():
+			if btn.enabled:host.command("timewarp_buy",{"index":i,"option_id":option_id})
+		action(str(btn.label),Rect2(cell.position+Vector2(12,216),Vector2(content_width,50)),buy,offer_node_name+"_Buy",host.ai_battle or not bool(btn.enabled))
+	# After the offer cells (see the drought branch): offers span y 150-480 and
+	# would otherwise cover the exit control.
+	action("AI 自动经营中" if host.ai_battle else "离开时空扭曲酒馆",rect(560,700,320,56),func():host.command("timewarp_close",{}),"TimewarpClose",host.ai_battle)
+func _deity_caption(p: Dictionary,size_value: Vector2) -> Control:
+	var progress=host.game.Deities.progress(host.game,p)
+	var text_value=""
+	var color=BTheme.TEXT
+	if not progress.is_empty():
+		text_value="%d/%d" % [int(progress.current),int(progress.need)] if not bool(progress.alive) else "★"
+		if progress.golden:color=GOLD
+	var label=host.label(text_value,14,color) if host.has_method("label") else Label.new()
+	if not host.has_method("label"):label.text=text_value
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;label.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	label.position=Vector2(0,size_value.y-18);label.size=Vector2(size_value.x,18)
+	label.add_theme_color_override("font_outline_color",Color("080e16"));label.add_theme_constant_override("outline_size",3)
+	return label
 func main_hero_badges(p: Dictionary,health_color: Color) -> void:
 	number_badge("badge_health",int(p.health),rect(503,702,48,34),health_color,"HeroHealth")
 	number_badge("badge_armor",int(p.armor),rect(508,664,38,34),BTheme.TEXT,"HeroArmor")
@@ -271,6 +379,13 @@ func slab(area: Rect2,color: Color,border: Color,radius=18,key: String="panel_sh
 	panel.add_theme_stylebox_override("panel",BTheme.style());UISkin.panel(panel,key); place(panel,area); return panel
 func build() -> void:
 	var p=host.game.state.players[0]
+	# Season 15: the Timewarped Tavern replaces the whole recruit view while open.
+	if host.game.Timewarp.tavern_open(p):
+		build_timewarp_tavern(p)
+		return
+	if host.power_target:
+		var availability=host.power_availability(host.selected_power_slot)
+		if availability.available:power_targets=availability.targets
 	var reminders=Reminder.entries(host.game)
 	regions={"sell":area(Layout.SELL),"shop":area(Layout.SHOP),"board":area(Layout.BOARD),"hand":area(Layout.HAND),"buy":area(Rect2(146,416,916,508)),"cast":area(Rect2(146,416,916,354))}
 	slab(rect(138,70,932,108),BTheme.PANEL,BTheme.BORDER)
@@ -282,22 +397,23 @@ func build() -> void:
 	var undo_button=action("",rect(390,0,236,44),host.undo_last_operation,"Undo")
 	host.update_undo_button(undo_button)
 	build_history()
-	action("保存",rect(1230,0,76,44),func():host.save_game(),"Save")
+	if not host.ai_battle:action("保存",rect(970,0,76,44),func():host.save_game(),"Save")
 	action("返回",rect(1314,0,90,44),host.request_menu,"Menu")
-	hint=text("拖动换位 · 拖向老板出售 · 法术拖向目标 · 右键 / Esc 取消",rect(146,46,916,24),14,BTheme.MUTED)
+	hint=text("AI 自动经营中 · 可暂停或返回主菜单" if host.ai_battle else "拖动换位 · 拖向老板出售 · 法术拖向目标 · 右键 / Esc 取消",rect(146,46,916,24),14,BTheme.MUTED)
 	var sell_zone=Panel.new();sell_zone.name="SellZone";sell_zone.mouse_filter=Control.MOUSE_FILTER_IGNORE;sell_zone.add_theme_stylebox_override("panel",host.box(BTheme.PANEL,BTheme.BORDER,12));UISkin.panel(sell_zone,"panel_sell");place(sell_zone,regions.sell)
 	UISkin.frame(self,"icon_socket_gold",rect(495,87,48,48),"SaleSocket")
 	var sale_icon=TextureRect.new();sale_icon.name="SaleIcon";sale_icon.texture=BTheme.icon("button_sell","disabled" if host.game.R134.sale_blocked(p) else "normal");sale_icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;sale_icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;sale_icon.mouse_filter=Control.MOUSE_FILTER_IGNORE;place(sale_icon,rect(501,93,36,36))
 	text("酒馆老板 · 出售区",rect(551,93,300,32),24,GOLD)
 	var sale_hint=text("轮盘未结束 · 跳过动画后出售" if host.game.R134.sale_blocked(p) else "拖动场上随从至此出售",rect(415,135,438,25),14,BTheme.MUTED);sale_hint.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;sale_hint.name="WheelSaleHint"
-	action("升级 ★%d · %d币" % [mini(int(p.tier)+1,6),p.upgrade_cost] if p.tier<6 else "酒馆 ★6",rect(158,94,226,64),func():host.command("upgrade"),"Upgrade",p.tier>=6 or not p.alive,host.can_action("upgrade"))
-	var refresh_button=action("刷新 · "+("免费" if p.free_refresh>0 else "1币"),area(Layout.REFRESH),func():host.command("refresh"),"Refresh",not p.alive,host.can_action("refresh"));host.decorate_refresh(refresh_button)
+	var max_tier: int=host.game.max_tavern_tier(p)
+	action("升级 ★%d · %d币" % [int(p.tier)+1,p.upgrade_cost] if p.tier<max_tier else "酒馆 ★%d" % int(p.tier),rect(158,94,226,64),func():host.command("upgrade"),"Upgrade",host.ai_battle or p.tier>=max_tier or not p.alive,host.can_action("upgrade"))
+	var refresh_button=action("刷新 · "+("免费" if p.free_refresh>0 else "1币"),area(Layout.REFRESH),func():host.command("refresh"),"Refresh",host.ai_battle or not p.alive,host.can_action("refresh"));host.decorate_refresh(refresh_button)
 	if refresh_button.text.contains("\n"):
 		refresh_button.add_theme_font_size_override("font_size",12)
 		for state_name in ["normal","hover","pressed","disabled"]:
 			var style=refresh_button.get_theme_stylebox(state_name).duplicate();style.content_margin_top=2;style.content_margin_bottom=2;refresh_button.add_theme_stylebox_override(state_name,style)
 	refresh_button.size=area(Layout.REFRESH).size
-	action("解冻" if p.frozen else "冻结",area(Layout.FREEZE),func():host.command("freeze"),"Freeze",not p.alive)
+	action("解冻" if p.frozen else "冻结",area(Layout.FREEZE),func():host.command("freeze"),"Freeze",host.ai_battle or not p.alive)
 	UISkin.frame(self,"badge_tier",rect(150,190,170,32))
 	var tier_label=text("酒馆 ★%d" % p.tier,rect(160,194,150,28),18,GOLD);tier_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 	spawn_row(p.shop,"shop",222,146,1062,Layout.CARD)
@@ -310,15 +426,22 @@ func build() -> void:
 	main_portrait.name="MainHeroPortrait";main_portrait.set_meta("inspection_reader",func():return Opponents.detail(host.game,p))
 	var hero_frame=TextureRect.new();hero_frame.texture=UISkin.texture("portrait_main") if UISkin.has("portrait_main") else BTheme.texture("hero_frame");hero_frame.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;hero_frame.mouse_filter=Control.MOUSE_FILTER_IGNORE;place(hero_frame,rect(435,630,104,106))
 	main_hero_badges(p,Color("fff1e2"))
+	build_deity_badge(p)
+	build_timewarp_badge(p)
 	for i in p.power_slots.size():
 		var slot=p.power_slots[i];var slot_id=int(slot.slot_id);var power_state=host.power_availability(slot_id);power_state["slot_id"]=slot_id
 		var power_area=area(Layout.power(i,p.power_slots.size()));power_areas[slot_id]=power_area
-		var power_button=action("",power_area,func():host.request_power(slot_id),"Power" if slot_id==0 else "Power2",not power_state.available,power_state.available)
+		var power_button=action("",power_area,func():host.request_power(slot_id),"Power" if slot_id==0 else "Power2",host.ai_battle or not power_state.available,power_state.available)
 		decorate_power_button(power_button,p,power_state)
 		KeywordFX.attach_host(power_button,host,{},slot)
 		Reminder.attach(power_button,host,str(reminders.get("power:"+str(slot_id),"")))
 	for spec in [["lesser","小饰品",146],["greater","大饰品",242],["gift","黑暗之赐",338]]:
 		var category=str(spec[0]);var item={}
+		# Season 15: match-wide Trinket/Dark Gift buttons are replaced by the
+		# Timewarped Tavern. Hero/card-scoped items still show once owned.
+		if not host.game.Timewarp.matchwide(category):
+			var owned_any=p.trinkets.any(func(t):return str(t.get("slot_size",t.get("size","")))==category)
+			if not owned_any:continue
 		for owned in p.trinkets:
 			if str(owned.get("slot_size",owned.get("size","")))==category:item=owned;break
 		var node_name={"lesser":"Lesser","greater":"Greater","gift":"Gift"}[category]
@@ -358,11 +481,8 @@ func build() -> void:
 	build_hand_counts(p.hand,p.pending_rewards)
 	spawn_hand(p.hand)
 	slab(rect(1080,588,324,194),BTheme.PANEL,BTheme.BORDER,18,"panel_footer")
-	var timer_plate=Panel.new();timer_plate.mouse_filter=Control.MOUSE_FILTER_IGNORE;UISkin.panel(timer_plate,"timer_bar");place(timer_plate,rect(1100,596,284,48))
-	host.timer_label=text(host.timer_text(),rect(1110,599,264,42),24,GOLD)
-	host.timer_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
-	action("继续计时" if host.game.state.paused else "暂停",rect(1100,738,284,44),func():host.command("pause"),"Pause")
-	action("结束回合" if p.alive else "观战下一轮",rect(1100,654,284,64),func():host.command("end"),"EndTurn")
+	build_recruit_clock(738)
+	action("AI 自动经营中" if host.ai_battle else "结束回合" if p.alive else "观战下一轮",rect(1100,654,284,64),func():host.command("end"),"EndTurn",host.ai_battle)
 	slab(rect(938,636,120,94),BTheme.PANEL,BTheme.BORDER,18,"nameplate")
 	UISkin.frame(self,"badge_coin",rect(946,640,36,32),"CoinsBadgeFrame")
 	text("铸币",rect(986,642,64,28),16,GOLD)
@@ -382,8 +502,16 @@ func build() -> void:
 			action("原生发动 · %d币" % int(native[0].get("cost",1)),rect(1080,206,324,44),func():host.request_activate("native"),"Activate",not availability.available)
 		if selected.gold_route=="恶魔":
 			var availability=host.game.activate_availability(0,int(selected.instance_id),"gold")
-			action(ExternalText.phrase("ui_tavern_table.build.4f26879127b5", "说明待补充"),rect(1080,256,324,44),func():host.request_activate("gold"),"ActivateGold",not availability.available)
+			action(ExternalText.phrase("ui_tavern_table.build.4f26879127b5", "发动金色能力"),rect(1080,256,324,44),func():host.request_activate("gold"),"ActivateGold",not availability.available)
 	host.R133View.build(self);host.R134Wheel.build(self);preload("res://ui/round135_presentation.gd").build(self)
+func build_recruit_clock(pause_y: float) -> void:
+	var timer_plate=Panel.new()
+	timer_plate.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	UISkin.panel(timer_plate,"timer_bar")
+	place(timer_plate,rect(1100,596,284,48))
+	host.timer_label=text(host.timer_text(),rect(1110,599,264,42),24,GOLD)
+	host.timer_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	action("继续计时" if host.game.state.paused else "暂停",rect(1100,pause_y,284,44),func():host.command("pause"),"Pause")
 func tribe_groups() -> Dictionary:
 	# Only the rules' playable universe participates in this match's random exclusion.
 	var approved=[]
@@ -426,7 +554,8 @@ func build_opponents() -> void:
 			card.mouse_entered.connect(func():icon.texture=BTheme.icon(marker_id,"focus"))
 			card.mouse_exited.connect(func():icon.texture=BTheme.icon(marker_id))
 			var caption=text(("当前" if current else "下一战")+(" · 幽灵" if target.ghost else ""),rect(32,y+52,88,23),13,BTheme.TEAL);caption.name="OpponentMarkerLabel"
-		elif i==0:text("你",rect(8,y+52,100,23),13,GOLD)
+		elif i==(Opponents.combat_player_id(host.game) if current and not host.game.state.get("combat_frames",[]).is_empty() else 0):
+			text("观战席" if host.ai_battle else "你",rect(8,y+52,100,23),13,GOLD)
 		card.mouse_entered.connect(func():
 			if blocked() and not host.choice_view_is_hidden() and host.game.state.phase!="combat":return
 			inspecting_trinket=true;show_detail(Opponents.detail(host.game,card.player,card.ghost_snapshot)))
@@ -509,7 +638,8 @@ func card_action_available(card: Dictionary,zone: String) -> bool:
 	if host.game.state.phase!="recruit" or not p.alive or not p.choices.is_empty(): return false
 	if host.activated_source>=0:
 		var query=host.game.activate_availability(0,host.activated_source,host.activated_ability)
-		return zone in ["board","shop"] and query.available and int(card.instance_id) in query.targets
+		return query.available and int(card.instance_id) in query.targets
+	if host.power_target:return int(card.instance_id) in power_targets
 	var d=host.registry.get_def(str(card.def_id))
 	if zone=="shop":
 		return host.game.Payment.buy(host.game,p,card).available
@@ -536,7 +666,7 @@ func spawn_hand(list: Array) -> void:
 		var c=spawn_card(list[i],"hand",item.position,item.size);c.z_index=i
 
 func blocked() -> bool:
-	if host.ui_blocked() or host.history_open or host.game.state.has("confirmation"):return true
+	if host.ai_battle or host.ui_blocked() or host.history_open or host.game.state.has("confirmation"):return true
 	if not host.in_match or host.game.state.phase!="recruit" or not host.game.state.players[0].alive: return true
 	var p=host.game.state.players[0]
 	return (not p.choices.is_empty() and not host.choice_target_pending()) or (host.active_choice!="" and p.sessions.has(host.active_choice) and not p.sessions[host.active_choice].resolved)
@@ -555,6 +685,12 @@ func _input(event: InputEvent) -> void:
 	if host.game.state.phase=="combat":
 		if event is InputEventMouseMotion:
 			pointer=get_global_transform_with_canvas().affine_inverse()*event.position; update_hover()
+		return
+	if host.game.Timewarp.tavern_open(host.game.state.players[0]):
+		# The Timewarped Tavern runs outside the normal recruit locks; keep
+		# inspection hover live so offer cards show name/effect/art on hover.
+		if event is InputEventMouseMotion:
+			pointer=get_global_transform_with_canvas().affine_inverse()*event.position;refresh_inspection()
 		return
 	if blocked():
 		if host.choice_view_is_hidden() and event is InputEventMouseMotion:
@@ -606,7 +742,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		pointer=get_global_transform_with_canvas().affine_inverse()*event.position
 		if not down.is_empty():
-			if not dragging and pointer.distance_to(down.origin)>=9: start_drag()
+			if not dragging and not host.power_target and pointer.distance_to(down.origin)>=9: start_drag()
 			if dragging:
 				var spec=host.registry.get_def(down.card.def_id)
 				var aiming=down.zone=="hand" and spec.kind=="spell" and spec.effects[0].get("target","")=="minion"
@@ -654,7 +790,7 @@ func plan_at(pos: Vector2) -> Dictionary:
 	if down.is_empty(): return {}
 	var target=token_at(pos); var id=int(down.card.instance_id); var d=host.registry.get_def(down.card.def_id)
 	if host.activated_source>=0:
-		if not target.is_empty() and target.zone in ["shop","board"]:return {"kind":"activate","payload":{"instance_id":host.activated_source,"target_id":int(target.card.instance_id),"ability":host.activated_ability},"hint":ExternalText.ui("ui_tavern_table.plan_at.84921418af4f", "松手发动 · 选择目标")}
+		if not target.is_empty() and card_action_available(target.card,target.zone):return {"kind":"activate","payload":{"instance_id":host.activated_source,"target_id":int(target.card.instance_id),"ability":host.activated_ability},"hint":ExternalText.ui("ui_tavern_table.plan_at.84921418af4f", "松手发动 · 选择目标")}
 		return {}
 	if down.zone=="board":
 		if regions.sell.has_point(pos): return {"kind":"sell","payload":{"instance_id":id},"hint":ExternalText.ui("ui_tavern_table.plan_at.e5bc5921548e", "轮盘未结束 · 请等待或跳过动画") if host.game.R134.sale_blocked(host.game.state.players[0]) else ExternalText.ui("ui_tavern_table.plan_at.14186e867646", "松手出售 · +1铸币")}
@@ -668,11 +804,11 @@ func plan_at(pos: Vector2) -> Dictionary:
 		if d.kind=="minion" and regions.board.has_point(pos): return {"kind":"play","payload":{"instance_id":id,"index":insertion(pos.x,true)},"hint":ExternalText.ui("ui_tavern_table.plan_at.a9a124a7d43f", "松手打出到此位置")}
 		if d.kind=="spell":
 			if d.effects[0].get("target","none") in ["minion","friendly_minion","friendly_undead"]:
-				if not target.is_empty() and target.zone in ["shop","board"] and host.registry.get_def(target.card.def_id).kind=="minion": return {"kind":"play","payload":{"instance_id":id,"target_id":int(target.card.instance_id)},"hint":ExternalText.ui("ui_tavern_table.plan_at.3d2b44e3d684", "松手施放 · ")+host.registry.get_def(target.card.def_id).name}
+				if not target.is_empty() and target.zone in ["shop","board"] and host.registry.get_def(target.card.def_id).get("kind","")=="minion": return {"kind":"play","payload":{"instance_id":id,"target_id":int(target.card.instance_id)},"hint":ExternalText.ui("ui_tavern_table.plan_at.3d2b44e3d684", "松手施放 · ")+host.registry.get_def(target.card.def_id).name}
 			elif regions.cast.has_point(pos): return {"kind":"play","payload":{"instance_id":id},"hint":ExternalText.ui("ui_tavern_table.plan_at.25aba58ed30e", "松手施放")}
 	return {}
 func shop_insertion(x: float) -> int:
-	var minions=cards.filter(func(t):return t.zone=="shop" and host.registry.get_def(t.card.def_id).kind=="minion")
+	var minions=cards.filter(func(t):return t.zone=="shop" and host.registry.get_def(t.card.def_id).get("kind","")=="minion")
 	var index=0
 	for token in minions:
 		if int(token.card.instance_id)!=int(down.card.instance_id) and x>token.base.x+token.node.size.x*0.5:index+=1
@@ -701,7 +837,7 @@ func reason(plan: Dictionary) -> String:
 	if plan.get("kind","") in ["sell","fast_play_sell"] and host.game.R134.sale_blocked(host.game.state.players[0]):return ExternalText.ui("ui_tavern_table.reason.e5bc5921548e", "轮盘未结束 · 请等待或跳过动画")
 	legal(plan)
 	var error=validation_cache[JSON.stringify(plan)].get("error_code","")
-	return {"NO_TOUCH_TARGET":ExternalText.ui("ui_tavern_table.reason.60f352399be2", "BG28_830无法使用：酒馆中没有可点金的普通随从"),"SHOP_MINION_REQUIRED":ExternalText.ui("ui_tavern_table.reason.3261258c76d5", "只能重排酒馆随从"),"HAND_FULL":ExternalText.ui("ui_tavern_table.reason.edbb9250abd9", "手牌已满，无法购买"),"RESULT_EXCEEDS_CAPACITY":ExternalText.ui("ui_tavern_table.reason.b9910ed5b471", "操作后阵容会超出容量，无法执行"),"POWER_COOLDOWN":ExternalText.ui("ui_tavern_table.reason.62fd03d79f00", "技能尚在冷却"),"POWER_LOCKED_UNTIL_TURN_3":ExternalText.ui("ui_tavern_table.reason.04d84ef8c18e", "第3回合解锁"),"BOARD_FULL":ExternalText.ui("ui_tavern_table.reason.32df6a06e5e0", "场上已满，无法打出"),"NOT_ENOUGH_COINS":ExternalText.ui("ui_tavern_table.reason.05107fb17ce5", "铸币不足"),"NOT_ENOUGH_HEALTH":ExternalText.ui("ui_tavern_table.reason.c07ad88dc00e", "血量不足"),"CARD_LOCKED":ExternalText.ui("ui_tavern_table.reason.5a64df82fc4e", "此牌尚未解锁")}.get(error,ExternalText.ui("ui_tavern_table.reason.b99f5573f2ff", "当前无法执行：")+str(error))
+	return {"NO_TOUCH_TARGET":ExternalText.ui("ui_tavern_table.reason.60f352399be2", "BG28_830无法使用：酒馆中没有可点金的普通随从"),"SHOP_MINION_REQUIRED":ExternalText.ui("ui_tavern_table.reason.3261258c76d5", "只能重排酒馆随从"),"HAND_FULL":ExternalText.ui("ui_tavern_table.reason.edbb9250abd9", "手牌已满，无法购买"),"RESULT_EXCEEDS_CAPACITY":ExternalText.ui("ui_tavern_table.reason.b9910ed5b471", "操作后阵容会超出容量，无法执行"),"POWER_COOLDOWN":ExternalText.ui("ui_tavern_table.reason.62fd03d79f00", "技能尚在冷却"),"POWER_LOCKED_UNTIL_TURN_3":ExternalText.ui("ui_tavern_table.reason.04d84ef8c18e", "第3回合解锁"),"POWER_LOCKED_UNTIL_TIER_2":"酒馆等级达到2级时解锁","BOARD_FULL":ExternalText.ui("ui_tavern_table.reason.32df6a06e5e0", "场上已满，无法打出"),"NOT_ENOUGH_COINS":ExternalText.ui("ui_tavern_table.reason.05107fb17ce5", "铸币不足"),"NOT_ENOUGH_HEALTH":ExternalText.ui("ui_tavern_table.reason.c07ad88dc00e", "血量不足"),"CARD_LOCKED":ExternalText.ui("ui_tavern_table.reason.5a64df82fc4e", "此牌尚未解锁")}.get(error,ExternalText.ui("ui_tavern_table.reason.b99f5573f2ff", "当前无法执行：")+str(error))
 func update_preview() -> void:
 	var valid=legal(current_plan)
 	hint.text=current_plan.hint if valid else reason(current_plan)
@@ -713,7 +849,7 @@ func update_preview() -> void:
 	if key==last_plan_key: return
 	last_plan_key=key
 	if valid and current_plan.kind=="shop_move":
-		var minions=cards.filter(func(t):return t.zone=="shop" and host.registry.get_def(t.card.def_id).kind=="minion")
+		var minions=cards.filter(func(t):return t.zone=="shop" and host.registry.get_def(t.card.def_id).get("kind","")=="minion")
 		var ordered=minions.filter(func(t):return int(t.card.instance_id)!=int(down.card.instance_id));ordered.insert(int(current_plan.payload.index),{})
 		for i in ordered.size():
 			if not ordered[i].is_empty():ordered[i].node.glide(minions[i].base)
@@ -752,13 +888,14 @@ func cancel(show_hint=true) -> void:
 		reset_drag();host.command("cancel_choice");return
 	var had_pending=not host.pending_play.is_empty()
 	var had_activation=host.activated_source>=0
+	var had_power_target=host.power_target
 	reset_drag(); restore_positions()
 	host.selected_spell=-1; host.right_spell_intent=-1; host.power_target=false; host.activated_source=-1; host.clear_pending_play()
 	
 	if show_hint: host.status_message=ExternalText.ui("ui_tavern_table.cancel.9c02f712ac4f", "操作已取消")
 	if show_hint and is_instance_valid(hint): hint.text=ExternalText.ui("ui_tavern_table.cancel.9c02f712ac4f", "操作已取消"); hint.modulate=Color.WHITE
 	if is_instance_valid(overlay): overlay.queue_redraw()
-	if had_pending or had_activation: host.render_match()
+	if had_pending or had_activation or had_power_target: host.render_match()
 func _notification(what: int) -> void:
 	if retired or not is_inside_tree() or not is_instance_valid(host): return
 	if what==NOTIFICATION_WM_WINDOW_FOCUS_OUT and is_node_ready():host.cancel_auto_intent()
@@ -779,6 +916,14 @@ func update_hover() -> void:
 	if not hovered.is_empty() and hovered.zone=="hand": hovered.node.z_index=30; hovered.node.glide(hovered.base)
 func refresh_inspection() -> void:
 	if not is_instance_valid(inspection):return
+	# Timewarped Tavern offers are plain panels with an inspection_reader; show
+	# their detail while not hovering the panel itself, before the recruit locks.
+	if host.game.Timewarp.tavern_open(host.game.state.players[0]):
+		if inspection.get_rect().has_point(pointer):return
+		var offer_entry=inspection_entry_at(get_global_transform_with_canvas()*pointer)
+		if not offer_entry.is_empty():
+			inspecting_trinket=false;show_detail(offer_entry.text,null,offer_entry.get("preview",{}));return
+		inspecting_trinket=false;show_detail("[b]详情[/b]\n\n悬停卡牌、技能或饰品查看完整效果。\n\n长文可在此滚动查看。");return
 	if blocked() and not host.choice_view_is_hidden() and host.game.state.phase!="combat":return
 	if host.choice_view_is_hidden():
 		inspecting_trinket=false
@@ -791,7 +936,8 @@ func refresh_inspection() -> void:
 	var player=host.game.state.players[0]
 	for item in quest_areas:
 		if item.area.has_point(pointer):
-			show_detail(preload("res://ui/round135_presentation.gd").description(host.game,player,item.slot_id));return
+			var detail=str(item.detail) if item.has("detail") else preload("res://ui/round135_presentation.gd").description(host.game,player,item.slot_id)
+			show_detail(detail);return
 	if inspecting_trinket or inspection.get_rect().has_point(pointer):return
 	if hovered.is_empty() or not is_instance_valid(hovered.node):return
 	if hovered_seconds>0.35:
@@ -801,7 +947,7 @@ func refresh_inspection() -> void:
 		var notice=host.payment_view("buy",hovered.card) if hovered.zone=="shop" else host.risk_view(hovered.card) if hovered.zone=="hand" else {}
 		if notice.get("tooltip","")!="":detail+="\n[color=#f7ae96]"+host.SpellText.escape(notice.tooltip)+"[/color]"
 		var definition=host.registry.get_def(hovered.card.def_id)
-		var art=hovered.node.texture(host.registry.art_path(hovered.card.def_id)) if definition.kind=="minion" else null
+		var art=hovered.node.texture(host.registry.art_path(host.game.Creation.art_id(hovered.card))) if definition.kind=="minion" else null
 		var preview=host.remembered_spell_preview(definition,host.presentation_player(hovered.node.card))
 		show_detail(detail,art,preview,definition.get("base_id","")=="BG35_123")
 
@@ -839,7 +985,7 @@ func paint_overlay(canvas: Control) -> void:
 		var area=regions.sell if down.zone=="board" and regions.sell.has_point(pointer) else regions.board if down.zone in ["board","hand"] and regions.board.has_point(pointer) else regions.shop if current_plan.get("kind","")=="shop_move" else regions.buy if down.zone=="shop" else Rect2()
 		if area.size!=Vector2.ZERO: canvas.draw_style_box(host.box(Color(0.8,0.8,0.3,0.06),Color("9bdfa3") if valid else Color("d66b55"),30),area)
 		if valid and current_plan.kind=="shop_move":
-			var minions=cards.filter(func(t):return t.zone=="shop" and host.registry.get_def(t.card.def_id).kind=="minion")
+			var minions=cards.filter(func(t):return t.zone=="shop" and host.registry.get_def(t.card.def_id).get("kind","")=="minion")
 			var slot=minions[int(current_plan.payload.index)];var x=slot.base.x+slot.node.size.x*0.5
 			canvas.draw_line(Vector2(x,regions.shop.position.y+20),Vector2(x,regions.shop.end.y),BTheme.TEAL,4,true)
 		elif valid and current_plan.payload.has("index"):
@@ -847,7 +993,7 @@ func paint_overlay(canvas: Control) -> void:
 			var slot=positions[int(current_plan.payload.index)]
 			canvas.draw_line(Vector2(slot.get_center().x,slot.position.y),Vector2(slot.get_center().x,slot.end.y),BTheme.TEAL,4,true)
 	var spell_id=host.selected_spell
-	if dragging and down.zone=="hand" and host.registry.get_def(down.card.def_id).kind=="spell": spell_id=int(down.card.instance_id)
+	if dragging and down.zone=="hand" and host.registry.get_def(down.card.def_id).get("kind","")=="spell": spell_id=int(down.card.instance_id)
 	if spell_id>=0 or host.power_target or host.activated_source>=0 or host.choice_target_pending():
 		var origin=power_areas.get(host.selected_power_slot,area(Layout.power(0,1))).get_center()
 		for token in cards:
@@ -855,7 +1001,9 @@ func paint_overlay(canvas: Control) -> void:
 		var target=token_at(pointer)
 		var target_valid=false
 		for token in cards:
-			if token.zone not in ["shop","board"]: continue
+			if host.power_target:
+				if int(token.card.instance_id) not in power_targets:continue
+			elif token.zone not in ["shop","board"] and host.activated_source<0:continue
 			var args=host.pending_play.duplicate() if not host.pending_play.is_empty() else {"instance_id":spell_id}
 			args["target_id"]=int(token.card.instance_id)
 			var query={"kind":"power","payload":{"slot_id":host.selected_power_slot,"target_id":int(token.card.instance_id)}} if host.power_target else {"kind":"activate","payload":{"instance_id":host.activated_source,"target_id":int(token.card.instance_id),"ability":host.activated_ability}} if host.activated_source>=0 else {"kind":"play","payload":args}
@@ -869,7 +1017,7 @@ func paint_overlay(canvas: Control) -> void:
 			var t=i/24.0; curve.append(origin.lerp(end,t)+Vector2(0,-sin(t*PI)*45))
 		canvas.draw_polyline(curve,color,4,true)
 		var direction=(end-curve[-2]).normalized(); canvas.draw_colored_polygon(PackedVector2Array([end,end-direction.rotated(0.5)*22,end-direction.rotated(-0.5)*22]),color)
-		if not target.is_empty() and target.zone in ["shop","board"]: canvas.draw_rect(Rect2(target.node.position-Vector2(3,3),target.node.size+Vector2(6,6)),color,false,3)
+		if not target.is_empty() and (target.zone in ["shop","board"] or target_valid): canvas.draw_rect(Rect2(target.node.position-Vector2(3,3),target.node.size+Vector2(6,6)),color,false,3)
 
 func build_combat() -> void:
 	slab(rect(0,70,126,674),BTheme.PANEL,BTheme.BORDER).name="OpponentSidebar"
@@ -886,7 +1034,8 @@ func build_combat() -> void:
 	var frames=state.get("combat_frames",[])
 	if not frames.is_empty():
 		var frame=frames[mini(host.frame_index,frames.size()-1)]
-		var own_left=int(state.human_left)==0
+		var focus_id := Opponents.combat_player_id(host.game)
+		var own_left=int(state.human_left)==focus_id
 		var shown=frame if host.playback_skipped else frame.get("presentation",{}).get("before",frame)
 		host.combat_presentation=shown
 		host.show_history_until(int(shown.get("event_seq",state.event_seq)))
@@ -907,19 +1056,28 @@ func build_combat() -> void:
 		text(opponent.name,rect(620,102,300,30),18)
 		number_badge("badge_health",int(opponent.health),rect(619,134,54,34),BTheme.TEXT,"OpponentHealth")
 		number_badge("badge_armor",int(opponent.armor),rect(679,134,44,34),BTheme.TEXT,"OpponentArmor")
-		var own_art=host.image_for(state.players[0].hero_id,Vector2(88,98));UISkin.mask_portrait(own_art);place(own_art,rect(445,638,84,88))
+		var own_art=host.image_for(state.players[focus_id].hero_id,Vector2(88,98));UISkin.mask_portrait(own_art);place(own_art,rect(445,638,84,88))
 		UISkin.frame(self,"portrait_main",rect(435,630,104,106),"CombatHeroFrame")
-		main_hero_badges(state.players[0],BTheme.TEXT)
-		var caption=text(frame.message,rect(160,396,890,40),18)
-		caption.name="CombatCaption"; caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; caption.size=Vector2(890,40)
+		main_hero_badges(state.players[focus_id],BTheme.TEXT)
+		build_deity_badge(state.players[focus_id])
+		build_timewarp_badge(state.players[focus_id])
+		var caption=text("",rect(150,390,908,36),15)
+		caption.name="CombatCaption"
+		caption.add_theme_constant_override("line_spacing",-4)
+		caption.clip_text=true
+		caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
+		caption.max_lines_visible=2
+		caption.mouse_filter=Control.MOUSE_FILTER_PASS
+		caption.text=frame.message+overflow_caption(shown)
+		caption.tooltip_text=caption.text
 		if frame.has("presentation") and not host.playback_skipped and host.battle_return_remaining<0.0:call_deferred("animate_combat",frame)
 	else:
 		text(ExternalText.ui("ui_tavern_table.build_combat.c4772943f65b", "你已淘汰 · 观看本轮结果"),rect(399,345,650,40),28)
 		build_hand_counts([],[])
-	action(ExternalText.ui("ui_tavern_table.build_combat.8735770c2979", "下一回合") if not state.get("match_over",false) else ExternalText.ui("ui_tavern_table.build_combat.9351b5bd3d24", "查看结算"),rect(1100,654,284,64),func():host.command("continue"),"Continue")
+	action("AI 自动回放中" if host.ai_battle else ExternalText.ui("ui_tavern_table.build_combat.8735770c2979", "下一回合") if not state.get("match_over",false) else ExternalText.ui("ui_tavern_table.build_combat.9351b5bd3d24", "查看结算"),rect(1100,654,284,64),func():host.command("continue"),"Continue",host.ai_battle)
 	var returning=host.battle_return_remaining>=0.0
-	action(ExternalText.ui("ui_tavern_table.build_combat.36035edbb6e7", "跳过战斗"),rect(1100,738,284,44),host.skip_combat,"Skip",returning)
-	action(host.playback_label(),rect(1100,596,138,48),host.toggle_playback_speed,"Speed",returning)
+	action(ExternalText.ui("ui_tavern_table.build_combat.36035edbb6e7", "跳过战斗"),rect(1100,738,284,44),host.skip_combat,"Skip",host.ai_battle or returning)
+	action(host.playback_label(),rect(1100,596,138,48),host.toggle_playback_speed,"Speed",host.ai_battle or returning)
 	action("继续计时" if state.paused else "暂停",rect(1246,596,138,48),func():host.command("pause"),"Pause")
 	if returning:
 		var countdown=text(host.battle_return_text(),rect(1100,548,284,32),22)
@@ -963,12 +1121,25 @@ func combat_popup(token: Dictionary,value: String,color: Color,duration: float) 
 	tween.tween_property(label_node,"position",label_node.position+Vector2(0,-30),duration)
 	tween.tween_property(label_node,"modulate:a",0.0,duration)
 	tween.finished.connect(label_node.queue_free)
+func overflow_caption(frame: Dictionary) -> String:
+	var counts=frame.get("overflow_counts",{})
+	if counts.is_empty():return ""
+	var focus=Opponents.combat_player_id(host.game)
+	var state=host.game.state
+	var opponent=int(state.human_right) if int(state.human_left)==focus else int(state.human_left)
+	var own=int(counts.get(str(focus),0))
+	var enemy=int(counts.get(str(opponent),0))
+	var result=""
+	if own>0:result+=ExternalText.ui("ui_tavern_table.combat.own_overflow", " · 我方挤爆 %d 次") % own
+	if enemy>0:result+=ExternalText.ui("ui_tavern_table.combat.enemy_overflow", " · 对方挤爆 %d 次") % enemy
+	return result
 func animate_combat(frame: Dictionary) -> void:
 	var data=frame.presentation
 	var duration=playback_window
 	var actor=combat_token(int(data.attacker)); var target=combat_token(int(data.target))
 	var caption=get_node("CombatCaption")
 	caption.text=frame.message+(ExternalText.ui("ui_tavern_table.animate_combat.0d8dc9642a2d", " · 连击 %d/%d") % [data.strike,data.strikes] if int(data.strikes)>1 else "")
+	caption.tooltip_text=caption.text
 	if not actor.is_empty() and not target.is_empty():
 		actor.node.z_index=40
 		var motion=create_tween()
@@ -1000,7 +1171,7 @@ func animate_combat(frame: Dictionary) -> void:
 		for token in cards:
 			remove_child(token.node); token.node.queue_free()
 		cards=[]; hovered={}
-		var own_left=int(host.game.state.human_left)==0
+		var own_left=int(host.game.state.human_left)==Opponents.combat_player_id(host.game)
 		spawn_row(frame.right if own_left else frame.left,"combat",226,146,1062,Layout.CARD)
 		spawn_row(frame.left if own_left else frame.right,"combat",440,146,1062,Layout.CARD)
 		var hand_side="left" if own_left else "right"
@@ -1011,18 +1182,25 @@ func animate_combat(frame: Dictionary) -> void:
 
 		host.keyword_fx.shown_events(host,frame)
 		restore_hover(pointer,hover_id,hover_time)
-		var feedback=[]
+		caption.text+=overflow_caption(frame)
+		var feedback={}
 		for e in data.feedback:
 			var name_value=host.registry.get_def(e.def_id).name
 			var kind={"death":ExternalText.ui("ui_tavern_table.animate_combat.7ac7d536e49c", "阵亡"),"deathrattle":ExternalText.ui("ui_tavern_table.animate_combat.6e6d5b407276", "亡语触发"),"summon":ExternalText.ui("ui_tavern_table.animate_combat.e9c752722972", "召唤"),"reborn":ExternalText.ui("ui_tavern_table.animate_combat.b5a9c20568b6", "复生"),"reward":ExternalText.ui("ui_tavern_table.animate_combat.91b7d4a452ec", "获得卡牌"),"reward_queued":ExternalText.ui("ui_tavern_table.animate_combat.7cf8f944c575", "手满待领取")}.get(e.kind,e.kind)
-			feedback.append(name_value+" · "+kind)
+			var description=name_value+" · "+kind
+			feedback[description]=int(feedback.get(description,0))+1
 			if e.kind in ["summon","reborn"]:
 				var token=combat_token(int(e.instance_id))
 				if not token.is_empty():
 					token.node.modulate.a=0.15
 					create_tween().tween_property(token.node,"modulate:a",1.0,duration*0.22)
 					combat_popup(token,kind,Color("9ae5ff"),duration*0.5)
-		if not feedback.is_empty(): caption.text+="\n"+"；".join(feedback)
+		var summaries=[]
+		for description in feedback:
+			var count=int(feedback[description])
+			summaries.append(description+" ×%d" % count if count>1 else description)
+		if not summaries.is_empty():caption.text+="\n"+"；".join(summaries)
+		caption.tooltip_text=caption.text
 	)
 func build_history() -> void:
 	action("法术记录 · %d" % host.visible_spell_history().size(),rect(640,0,228,44),host.open_spell_history,"SpellHistoryOpen")

@@ -15,8 +15,8 @@ static func body(d: Dictionary,c: Dictionary,p: Dictionary,rich: bool=false) -> 
   elif op=="grifter":text=ExternalText.phrase("pirate_presentation.9a04ce5db204", "说明待补充 · %d / %d") % [int(spec.amount),4-int(c.get("pirate_obtained",0))]
   elif op=="ballad":text=ExternalText.phrase("pirate_presentation.e70dedf594df", "说明待补充 · %d / %s") % [1+int(p.get("coins_spent_round",0)),ExternalText.phrase("ui_pirate_presentation.body.106292927d3e", "说明待补充") if int(spec.repeat)==2 else ""]
   elif op=="discovered_buff":text=ExternalText.phrase("pirate_presentation.beb822ab7c73", "说明待补充 · %d / %d / %d") % [int(spec.attack)*(1+int(p.get("golden_played",0))),int(spec.health)*(1+int(p.get("golden_played",0))),int(p.get("golden_played",0))]
-  elif op=="hammer":text=ExternalText.phrase("pirate_presentation.3edd305f76d1", "说明待补充 · %d / %d / %d") % [int(spec.attack)*(1+int(p.get("golden_played",0))),int(spec.health)*(1+int(p.get("golden_played",0))),int(p.get("golden_played",0))]
-  elif op=="shard":text+="（"+(ExternalText.phrase("ui_pirate_presentation.body.630a2ff51ba5", "说明待补充") if c.get("shard_used",false) else ExternalText.phrase("ui_pirate_presentation.body.6b4ed351c2a1", "说明待补充"))+"）"
+  elif op=="hammer":text=ExternalText.phrase("pirate_presentation.3edd305f76d1", "回合末全队 +%d/+%d，已打出%d个金色随从") % [int(spec.attack)*(1+int(p.get("golden_played",0))),int(spec.health)*(1+int(p.get("golden_played",0))),int(p.get("golden_played",0))]
+  elif op=="shard":text+="（"+(ExternalText.phrase("ui_pirate_presentation.body.630a2ff51ba5", "已领取") if c.get("shard_used",false) else ExternalText.phrase("ui_pirate_presentation.body.6b4ed351c2a1", "未领取"))+"）"
   elif op=="pants":return ExternalText.phrase("ui_pirate_presentation.body.60bb67facf9e", "说明待补充")+S.stats(d,spec,p,rich)+ExternalText.phrase("ui_pirate_presentation.body.be7f405829a4", "说明待补充")
   elif op=="shop_growth":return ExternalText.phrase("ui_pirate_presentation.body.ac72af063e3e", "说明待补充")+S.stats(d,spec,p,rich)+"。"
   elif op=="favor":return ExternalText.phrase("pirate_presentation.d49972f245a2", "说明待补充")+S.stats(d,spec,p,rich)+ExternalText.phrase("pirate_presentation.6923a84f1dda", "说明待补充")

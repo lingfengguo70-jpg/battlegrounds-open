@@ -1,0 +1,2746 @@
+{
+  "schema_version": 1,
+  "patch": "37.2",
+  "rules": {
+    "minor_round": 6,
+    "major_round": 9,
+    "morchie_extra_minor_round": 5,
+    "murozond_extra_major_round": 8,
+    "eternus_first_visit_round": 1,
+    "eternus_first_visit_kind": "major",
+    "minor_minion_tier": 3,
+    "major_minion_tier": 5,
+    "offer_count": 5,
+    "minion_offer_count": 3,
+    "non_minion_offer_count": 2,
+    "timewarp_minion_offers_only": true,
+    "fixed_price_slots": {
+      "cost_1": 3,
+      "cost_2_or_more": 2
+    },
+    "offer_price_source": "Use each card's fixed 37.2 Chronum cost and sort the selected cards by that cost.",
+    "minor_power_offer_requirement": "One eligible second Hero Power occupies one non-minion slot when the player has fewer than two powers.",
+    "chronum_each_visit": 2,
+    "unspent_chronum_expires_at_turn_end": true,
+    "main_type_and_affinity": "Use build 258741 BACON_SUBSET_* offer tags separately from printed minion types. Minor/Major membership is two/three minions in play or hand, the strongest type is favored, and a hero power can supply an affinity. Server tie-breaking and fallback are not published.",
+    "unchanged_returned_cards_inherit_launch_api_numbers": true,
+    "changed_cards_take_launch_api_numbers": true,
+    "official_current_pool_list_is_runtime_membership_authority": true,
+    "disabled_api_only_timewarp_rows": true,
+    "offer_weight_source": "CardDefs.Bacon.xml build 258741 enum 4479, default 100. Server overrides cannot be confirmed from the client.",
+    "minion_offer_conditions_source": "Blizzard Timewarped Tavern Developer Insight, carried forward with the original core system in Season 15. Conditions marked on the roster are local implementations for returning cards."
+  },
+  "pools": {
+    "minor": {
+      "entries": [
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_HeroPowerSpell_003",
+          "content_id": "BG37_HeroPowerSpell_003",
+          "canonical_id": "BG37_HeroPowerSpell_003",
+          "external_id": "BG37_HeroPowerSpell_003",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_HeroPowerSpell_001",
+          "content_id": "BG37_HeroPowerSpell_001",
+          "canonical_id": "BG37_HeroPowerSpell_001",
+          "external_id": "BG37_HeroPowerSpell_001",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_HeroPowerSpell_004",
+          "content_id": "BG37_HeroPowerSpell_004",
+          "canonical_id": "BG37_HeroPowerSpell_004",
+          "external_id": "BG37_HeroPowerSpell_004",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_HeroPowerSpell_000",
+          "content_id": "BG37_HeroPowerSpell_000",
+          "canonical_id": "BG37_HeroPowerSpell_000",
+          "external_id": "BG37_HeroPowerSpell_000",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_HeroPowerSpell_005",
+          "content_id": "BG37_HeroPowerSpell_005",
+          "canonical_id": "BG37_HeroPowerSpell_005",
+          "external_id": "BG37_HeroPowerSpell_005",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_911",
+          "content_id": "BG37_Giant_911",
+          "canonical_id": "BG37_Giant_911",
+          "external_id": "BG37_Giant_911",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_304",
+          "content_id": "BG37_Giant_304",
+          "canonical_id": "BG37_Giant_304",
+          "external_id": "BG37_Giant_304",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "恶魔"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_836",
+          "content_id": "BG37_Giant_836",
+          "canonical_id": "BG37_Giant_836",
+          "external_id": "BG37_Giant_836",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "元素"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_230",
+          "content_id": "BG37_Giant_230",
+          "canonical_id": "BG37_Giant_230",
+          "external_id": "BG37_Giant_230",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "海盗"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_891",
+          "content_id": "BG37_Giant_891",
+          "canonical_id": "BG37_Giant_891",
+          "external_id": "BG37_Giant_891",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_806",
+          "content_id": "BG37_Giant_806",
+          "canonical_id": "BG37_Giant_806",
+          "external_id": "BG37_Giant_806",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "鱼人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_302",
+          "content_id": "BG37_Giant_302",
+          "canonical_id": "BG37_Giant_302",
+          "external_id": "BG37_Giant_302",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_516",
+          "content_id": "BG37_516",
+          "canonical_id": "BG37_516",
+          "external_id": "BG37_516",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "海盗"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_523",
+          "content_id": "BG37_Giant_523",
+          "canonical_id": "BG37_Giant_523",
+          "external_id": "BG37_Giant_523",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_301",
+          "content_id": "BG37_Giant_301",
+          "canonical_id": "BG37_Giant_301",
+          "external_id": "BG37_Giant_301",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_825",
+          "content_id": "BG37_Giant_825",
+          "canonical_id": "BG37_Giant_825",
+          "external_id": "BG37_Giant_825",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "亡灵"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_910",
+          "content_id": "BG37_Giant_910",
+          "canonical_id": "BG37_Giant_910",
+          "external_id": "BG37_Giant_910",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_899",
+          "content_id": "BG37_Giant_899",
+          "canonical_id": "BG37_Giant_899",
+          "external_id": "BG37_Giant_899",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_170",
+          "content_id": "BG37_170",
+          "canonical_id": "BG37_170",
+          "external_id": "BG37_170",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_805",
+          "content_id": "BG37_Giant_805",
+          "canonical_id": "BG37_Giant_805",
+          "external_id": "BG37_Giant_805",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "鱼人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_520",
+          "content_id": "BG37_Giant_520",
+          "canonical_id": "BG37_Giant_520",
+          "external_id": "BG37_Giant_520",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_835",
+          "content_id": "BG37_Giant_835",
+          "canonical_id": "BG37_Giant_835",
+          "external_id": "BG37_Giant_835",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "元素"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_305",
+          "content_id": "BG37_Giant_305",
+          "canonical_id": "BG37_Giant_305",
+          "external_id": "BG37_Giant_305",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "恶魔"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_Giant_880",
+          "content_id": "BG37_Giant_880",
+          "canonical_id": "BG37_Giant_880",
+          "external_id": "BG37_Giant_880",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_815",
+          "content_id": "BG37_Giant_815",
+          "canonical_id": "BG37_Giant_815",
+          "external_id": "BG37_Giant_815",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野猪人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_170",
+          "content_id": "BG37_Giant_170",
+          "canonical_id": "BG37_Giant_170",
+          "external_id": "BG37_Giant_170",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_896",
+          "content_id": "BG37_Giant_896",
+          "canonical_id": "BG37_Giant_896",
+          "external_id": "BG37_Giant_896",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_306",
+          "content_id": "BG37_Giant_306",
+          "canonical_id": "BG37_Giant_306",
+          "external_id": "BG37_Giant_306",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "龙"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_524",
+          "content_id": "BG37_Giant_524",
+          "canonical_id": "BG37_Giant_524",
+          "external_id": "BG37_Giant_524",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_300",
+          "content_id": "BG37_Giant_300",
+          "canonical_id": "BG37_Giant_300",
+          "external_id": "BG37_Giant_300",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_816",
+          "content_id": "BG37_Giant_816",
+          "canonical_id": "BG37_Giant_816",
+          "external_id": "BG37_Giant_816",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野猪人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_521",
+          "content_id": "BG37_Giant_521",
+          "canonical_id": "BG37_Giant_521",
+          "external_id": "BG37_Giant_521",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_895",
+          "content_id": "BG37_Giant_895",
+          "canonical_id": "BG37_Giant_895",
+          "external_id": "BG37_Giant_895",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_Giant_882",
+          "content_id": "BG37_Giant_882",
+          "canonical_id": "BG37_Giant_882",
+          "external_id": "BG37_Giant_882",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_307",
+          "content_id": "BG37_Giant_307",
+          "canonical_id": "BG37_Giant_307",
+          "external_id": "BG37_Giant_307",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "龙"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_525",
+          "content_id": "BG37_Giant_525",
+          "canonical_id": "BG37_Giant_525",
+          "external_id": "BG37_Giant_525",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_522",
+          "content_id": "BG37_Giant_522",
+          "canonical_id": "BG37_Giant_522",
+          "external_id": "BG37_Giant_522",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_ALAKIR",
+          "content_id": "KW_TW_POWER_OF_ALAKIR",
+          "canonical_id": "BG34_HeroPowerSpell_003",
+          "external_id": "BG34_HeroPowerSpell_003",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_ELISE",
+          "content_id": "KW_TW_POWER_OF_ELISE",
+          "canonical_id": "BG34_HeroPowerSpell_005",
+          "external_id": "BG34_HeroPowerSpell_005",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_SHUDDERWOCK",
+          "content_id": "KW_TW_POWER_OF_SHUDDERWOCK",
+          "canonical_id": "BG34_HeroPowerSpell_008",
+          "external_id": "BG34_HeroPowerSpell_008",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG34_HeroPowerSpell_017",
+          "content_id": "BG34_HeroPowerSpell_017",
+          "canonical_id": "BG34_HeroPowerSpell_017",
+          "external_id": "BG34_HeroPowerSpell_017",
+          "cost": 1,
+          "tier": 3,
+          "disabled": true,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_TERON",
+          "content_id": "KW_TW_POWER_OF_TERON",
+          "canonical_id": "BG34_HeroPowerSpell_009",
+          "external_id": "BG34_HeroPowerSpell_009",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_ZEPHRYS",
+          "content_id": "KW_TW_POWER_OF_ZEPHRYS",
+          "canonical_id": "BG34_HeroPowerSpell_012",
+          "external_id": "BG34_HeroPowerSpell_012",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_THE_LICH_KING",
+          "content_id": "KW_TW_POWER_OF_THE_LICH_KING",
+          "canonical_id": "BG34_HeroPowerSpell_010",
+          "external_id": "BG34_HeroPowerSpell_010",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ACOLYTE",
+          "content_id": "KW_TW_TIMEWARPED_ACOLYTE",
+          "canonical_id": "BG34_Giant_591",
+          "external_id": "BG34_Giant_591",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ALLEYCAT",
+          "content_id": "KW_TW_TIMEWARPED_ALLEYCAT",
+          "canonical_id": "BG34_Giant_009",
+          "external_id": "BG34_Giant_009",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野兽"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ANNOY_O_TRON",
+          "content_id": "KW_TW_TIMEWARPED_ANNOY_O_TRON",
+          "canonical_id": "BG34_Giant_007",
+          "external_id": "BG34_Giant_007",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "机械"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BASSGILL",
+          "content_id": "KW_TW_TIMEWARPED_BASSGILL",
+          "canonical_id": "BG34_Giant_071",
+          "external_id": "BG34_Giant_071",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "鱼人"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_BEANSTALK",
+          "content_id": "KW_TW_TIMEWARPED_BEANSTALK",
+          "canonical_id": "BG34_Treasure_301",
+          "external_id": "BG34_Treasure_301",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_BIG_WINNER",
+          "content_id": "KW_TW_TIMEWARPED_BIG_WINNER",
+          "canonical_id": "BG34_Treasure_606",
+          "external_id": "BG34_Treasure_606",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BOAR",
+          "content_id": "KW_TW_TIMEWARPED_BOAR",
+          "canonical_id": "BG34_Giant_201",
+          "external_id": "BG34_Giant_201",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野兽"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BOTANI",
+          "content_id": "KW_TW_TIMEWARPED_BOTANI",
+          "canonical_id": "BG34_Giant_594",
+          "external_id": "BG34_Giant_594",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_CHIMERA",
+          "content_id": "KW_TW_TIMEWARPED_CHIMERA",
+          "canonical_id": "BG34_Giant_679",
+          "external_id": "BG34_Giant_679",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [],
+          "offer_condition": "menagerie"
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_COPTER",
+          "content_id": "KW_TW_TIMEWARPED_COPTER",
+          "canonical_id": "BG34_Giant_302",
+          "external_id": "BG34_Giant_302",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "机械"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_DEATHSWARMER",
+          "content_id": "KW_TW_TIMEWARPED_DEATHSWARMER",
+          "canonical_id": "BG34_Giant_081",
+          "external_id": "BG34_Giant_081",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ELISE",
+          "content_id": "KW_TW_TIMEWARPED_ELISE",
+          "canonical_id": "BG34_Giant_038",
+          "external_id": "BG34_Giant_038",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_EVOLVING_TAVERN",
+          "content_id": "KW_TW_TIMEWARPED_EVOLVING_TAVERN",
+          "canonical_id": "BG34_Treasure_900",
+          "external_id": "BG34_Treasure_900",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_FESTERGUT",
+          "content_id": "KW_TW_TIMEWARPED_FESTERGUT",
+          "canonical_id": "BG34_Giant_590",
+          "external_id": "BG34_Giant_590",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_GREENSKEEPER",
+          "content_id": "KW_TW_TIMEWARPED_GREENSKEEPER",
+          "canonical_id": "BG34_Giant_041",
+          "external_id": "BG34_Giant_041",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_HENCHMAN",
+          "content_id": "KW_TW_TIMEWARPED_HENCHMAN",
+          "canonical_id": "BG34_Giant_593",
+          "external_id": "BG34_Giant_593",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_INVESTMENT",
+          "content_id": "KW_TW_TIMEWARPED_INVESTMENT",
+          "canonical_id": "BG34_Treasure_300",
+          "external_id": "BG34_Treasure_300",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_JAZZER",
+          "content_id": "KW_TW_TIMEWARPED_JAZZER",
+          "canonical_id": "BG34_Giant_306",
+          "external_id": "BG34_Giant_306",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "野猪人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_KILREK",
+          "content_id": "KW_TW_TIMEWARPED_KILREK",
+          "canonical_id": "BG34_Giant_584",
+          "external_id": "BG34_Giant_584",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_LASSO",
+          "content_id": "KW_TW_TIMEWARPED_LASSO",
+          "canonical_id": "BG34_Treasure_609",
+          "external_id": "BG34_Treasure_609",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_LEI",
+          "content_id": "KW_TW_TIMEWARPED_LEI",
+          "canonical_id": "BG34_Giant_602",
+          "external_id": "BG34_Giant_602",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [],
+          "offer_condition": "buddy"
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MOTHERSHIP",
+          "content_id": "KW_TW_TIMEWARPED_MOTHERSHIP",
+          "canonical_id": "BG34_Giant_598",
+          "external_id": "BG34_Giant_598",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "机械"
+          ],
+          "minimum_board_size": 4
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MURCULES",
+          "content_id": "KW_TW_TIMEWARPED_MURCULES",
+          "canonical_id": "BG34_Giant_207",
+          "external_id": "BG34_Giant_207",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "鱼人"
+          ],
+          "tavern_offer": false
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_NELLIES_SHIP",
+          "content_id": "KW_TW_TIMEWARPED_NELLIES_SHIP",
+          "canonical_id": "BG34_Giant_074t",
+          "external_id": "BG34_Giant_074t",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_NEW_RECRUIT",
+          "content_id": "KW_TW_TIMEWARPED_NEW_RECRUIT",
+          "canonical_id": "BG34_Treasure_917",
+          "external_id": "BG34_Treasure_917",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_PAGLE",
+          "content_id": "KW_TW_TIMEWARPED_PAGLE",
+          "canonical_id": "BG34_Giant_208",
+          "external_id": "BG34_Giant_208",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_PILLAGER",
+          "content_id": "KW_TW_TIMEWARPED_PILLAGER",
+          "canonical_id": "BG34_Giant_204",
+          "external_id": "BG34_Giant_204",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_PIPER",
+          "content_id": "KW_TW_TIMEWARPED_PIPER",
+          "canonical_id": "BG34_Giant_069",
+          "external_id": "BG34_Giant_069",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "野猪人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_RAGNAROS",
+          "content_id": "KW_TW_TIMEWARPED_RAGNAROS",
+          "canonical_id": "BG34_Giant_580",
+          "external_id": "BG34_Giant_580",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_RECYCLER",
+          "content_id": "KW_TW_TIMEWARPED_RECYCLER",
+          "canonical_id": "BG34_Giant_082",
+          "external_id": "BG34_Giant_082",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "亡灵"
+          ],
+          "minimum_board_size": 4
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SAILOR",
+          "content_id": "KW_TW_TIMEWARPED_SAILOR",
+          "canonical_id": "BG34_Giant_589",
+          "external_id": "BG34_Giant_589",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SCOURFIN",
+          "content_id": "KW_TW_TIMEWARPED_SCOURFIN",
+          "canonical_id": "BG34_Giant_017",
+          "external_id": "BG34_Giant_017",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "鱼人"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG34_Treasure_610",
+          "content_id": "BG34_Treasure_610",
+          "canonical_id": "BG34_Treasure_610",
+          "external_id": "BG34_Treasure_610",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SELLEMENTAL",
+          "content_id": "KW_TW_TIMEWARPED_SELLEMENTAL",
+          "canonical_id": "BG34_Giant_067",
+          "external_id": "BG34_Giant_067",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SHADOWDANCER",
+          "content_id": "KW_TW_TIMEWARPED_SHADOWDANCER",
+          "canonical_id": "BG34_Giant_360",
+          "external_id": "BG34_Giant_360",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SKIPPER",
+          "content_id": "KW_TW_TIMEWARPED_SKIPPER",
+          "canonical_id": "BG34_Giant_072",
+          "external_id": "BG34_Giant_072",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "鱼人"
+          ],
+          "offer_condition": "ordinary_prices"
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SNOW_ELEMENTAL",
+          "content_id": "KW_TW_TIMEWARPED_SNOW_ELEMENTAL",
+          "canonical_id": "BG34_Giant_586",
+          "external_id": "BG34_Giant_586",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_TRAINEE",
+          "content_id": "KW_TW_TIMEWARPED_TRAINEE",
+          "canonical_id": "BG34_Treasure_607",
+          "external_id": "BG34_Treasure_607",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_TRAVELER",
+          "content_id": "KW_TW_TIMEWARPED_TRAVELER",
+          "canonical_id": "BG34_Giant_605",
+          "external_id": "BG34_Giant_605",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_VAELASTRASZ",
+          "content_id": "KW_TW_TIMEWARPED_VAELASTRASZ",
+          "canonical_id": "BG34_Giant_585",
+          "external_id": "BG34_Giant_585",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "龙"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_WINNER",
+          "content_id": "KW_TW_TIMEWARPED_WINNER",
+          "canonical_id": "BG34_Giant_039",
+          "external_id": "BG34_Giant_039",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ZERUS",
+          "content_id": "KW_TW_TIMEWARPED_ZERUS",
+          "canonical_id": "BG34_Giant_671",
+          "external_id": "BG34_Giant_671",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_GEORGE",
+          "content_id": "KW_TW_POWER_OF_GEORGE",
+          "canonical_id": "BG34_HeroPowerSpell_006",
+          "external_id": "BG34_HeroPowerSpell_006",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_POWER_OF_GUFF",
+          "content_id": "KW_TW_POWER_OF_GUFF",
+          "canonical_id": "BG34_HeroPowerSpell_015",
+          "external_id": "BG34_HeroPowerSpell_015",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BUSKER",
+          "content_id": "KW_TW_TIMEWARPED_BUSKER",
+          "canonical_id": "BG34_Giant_001",
+          "external_id": "BG34_Giant_001",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_DEVOURER",
+          "content_id": "KW_TW_TIMEWARPED_DEVOURER",
+          "canonical_id": "BG34_Giant_583",
+          "external_id": "BG34_Giant_583",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_GEOMANCER",
+          "content_id": "KW_TW_TIMEWARPED_GEOMANCER",
+          "canonical_id": "BG34_Giant_305",
+          "external_id": "BG34_Giant_305",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "野猪人"
+          ],
+          "minimum_board_size": 4
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_HYENA",
+          "content_id": "KW_TW_TIMEWARPED_HYENA",
+          "canonical_id": "BG34_Giant_581",
+          "external_id": "BG34_Giant_581",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野兽"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_LUBBER",
+          "content_id": "KW_TW_TIMEWARPED_LUBBER",
+          "canonical_id": "BG34_Giant_066",
+          "external_id": "BG34_Giant_066",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_REWINDER",
+          "content_id": "KW_TW_TIMEWARPED_REWINDER",
+          "canonical_id": "BG34_Giant_300",
+          "external_id": "BG34_Giant_300",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SAUROLISK",
+          "content_id": "KW_TW_TIMEWARPED_SAUROLISK",
+          "canonical_id": "BG34_Giant_202",
+          "external_id": "BG34_Giant_202",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_condition": "outside_nzoth"
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SENSEI",
+          "content_id": "KW_TW_TIMEWARPED_SENSEI",
+          "canonical_id": "BG34_Giant_209",
+          "external_id": "BG34_Giant_209",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "机械"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_TIPPER",
+          "content_id": "KW_TW_TIMEWARPED_TIPPER",
+          "canonical_id": "BG34_Giant_604",
+          "external_id": "BG34_Giant_604",
+          "cost": 1,
+          "tier": 3,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_WHELP_SMUGGLER",
+          "content_id": "KW_TW_TIMEWARPED_WHELP_SMUGGLER",
+          "canonical_id": "BG34_Giant_064",
+          "external_id": "BG34_Giant_064",
+          "cost": 2,
+          "tier": 3,
+          "offer_types": [
+            "龙"
+          ]
+        }
+      ]
+    },
+    "major": {
+      "entries": [
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_900",
+          "content_id": "BG37_Giant_900",
+          "canonical_id": "BG37_Giant_900",
+          "external_id": "BG37_Giant_900",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_901",
+          "content_id": "BG37_Giant_901",
+          "canonical_id": "BG37_Giant_901",
+          "external_id": "BG37_Giant_901",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_532",
+          "content_id": "BG37_Giant_532",
+          "canonical_id": "BG37_Giant_532",
+          "external_id": "BG37_Giant_532",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_172",
+          "content_id": "BG37_Giant_172",
+          "canonical_id": "BG37_Giant_172",
+          "external_id": "BG37_Giant_172",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_303",
+          "content_id": "BG37_Giant_303",
+          "canonical_id": "BG37_Giant_303",
+          "external_id": "BG37_Giant_303",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_533",
+          "content_id": "BG37_Giant_533",
+          "canonical_id": "BG37_Giant_533",
+          "external_id": "BG37_Giant_533",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_231",
+          "content_id": "BG37_Giant_231",
+          "canonical_id": "BG37_Giant_231",
+          "external_id": "BG37_Giant_231",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "海盗"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_528",
+          "content_id": "BG37_Giant_528",
+          "canonical_id": "BG37_Giant_528",
+          "external_id": "BG37_Giant_528",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_232",
+          "content_id": "BG37_Giant_232",
+          "canonical_id": "BG37_Giant_232",
+          "external_id": "BG37_Giant_232",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "海盗"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_811",
+          "content_id": "BG37_Giant_811",
+          "canonical_id": "BG37_Giant_811",
+          "external_id": "BG37_Giant_811",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_401",
+          "content_id": "BG37_Giant_401",
+          "canonical_id": "BG37_Giant_401",
+          "external_id": "BG37_Giant_401",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "龙"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_534",
+          "content_id": "BG37_Giant_534",
+          "canonical_id": "BG37_Giant_534",
+          "external_id": "BG37_Giant_534",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_810",
+          "content_id": "BG37_Giant_810",
+          "canonical_id": "BG37_Giant_810",
+          "external_id": "BG37_Giant_810",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_Giant_885",
+          "content_id": "BG37_Giant_885",
+          "canonical_id": "BG37_Giant_885",
+          "external_id": "BG37_Giant_885",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_402",
+          "content_id": "BG37_Giant_402",
+          "canonical_id": "BG37_Giant_402",
+          "external_id": "BG37_Giant_402",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "龙"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_812",
+          "content_id": "BG37_Giant_812",
+          "canonical_id": "BG37_Giant_812",
+          "external_id": "BG37_Giant_812",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_176",
+          "content_id": "BG37_176",
+          "canonical_id": "BG37_176",
+          "external_id": "BG37_176",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_500",
+          "content_id": "BG37_Giant_500",
+          "canonical_id": "BG37_Giant_500",
+          "external_id": "BG37_Giant_500",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野兽",
+            "亡灵"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_526",
+          "content_id": "BG37_Giant_526",
+          "canonical_id": "BG37_Giant_526",
+          "external_id": "BG37_Giant_526",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_233",
+          "content_id": "BG37_Giant_233",
+          "canonical_id": "BG37_Giant_233",
+          "external_id": "BG37_Giant_233",
+          "cost": 2,
+          "tier": 5,
+          "disabled": true,
+          "offer_types": [
+            "海盗"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_181",
+          "content_id": "BG37_181",
+          "canonical_id": "BG37_181",
+          "external_id": "BG37_181",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_826",
+          "content_id": "BG37_Giant_826",
+          "canonical_id": "BG37_Giant_826",
+          "external_id": "BG37_Giant_826",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_502",
+          "content_id": "BG37_Giant_502",
+          "canonical_id": "BG37_Giant_502",
+          "external_id": "BG37_Giant_502",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "恶魔"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_400",
+          "content_id": "BG37_Giant_400",
+          "canonical_id": "BG37_Giant_400",
+          "external_id": "BG37_Giant_400",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "龙"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_893",
+          "content_id": "BG37_Giant_893",
+          "canonical_id": "BG37_Giant_893",
+          "external_id": "BG37_Giant_893",
+          "cost": 3,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_831",
+          "content_id": "BG37_Giant_831",
+          "canonical_id": "BG37_Giant_831",
+          "external_id": "BG37_Giant_831",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "恶魔",
+            "元素"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_822",
+          "content_id": "BG37_Giant_822",
+          "canonical_id": "BG37_Giant_822",
+          "external_id": "BG37_Giant_822",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "亡灵"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_894",
+          "content_id": "BG37_Giant_894",
+          "canonical_id": "BG37_Giant_894",
+          "external_id": "BG37_Giant_894",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_515",
+          "content_id": "BG37_515",
+          "canonical_id": "BG37_515",
+          "external_id": "BG37_515",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_Giant_886",
+          "content_id": "BG37_Giant_886",
+          "canonical_id": "BG37_Giant_886",
+          "external_id": "BG37_Giant_886",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_823",
+          "content_id": "BG37_Giant_823",
+          "canonical_id": "BG37_Giant_823",
+          "external_id": "BG37_Giant_823",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_171",
+          "content_id": "BG37_Giant_171",
+          "canonical_id": "BG37_Giant_171",
+          "external_id": "BG37_Giant_171",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_820",
+          "content_id": "BG37_Giant_820",
+          "canonical_id": "BG37_Giant_820",
+          "external_id": "BG37_Giant_820",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "亡灵"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_801",
+          "content_id": "BG37_Giant_801",
+          "canonical_id": "BG37_Giant_801",
+          "external_id": "BG37_Giant_801",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_531",
+          "content_id": "BG37_Giant_531",
+          "canonical_id": "BG37_Giant_531",
+          "external_id": "BG37_Giant_531",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_Giant_889",
+          "content_id": "BG37_Giant_889",
+          "canonical_id": "BG37_Giant_889",
+          "external_id": "BG37_Giant_889",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 50
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_535",
+          "content_id": "BG37_Giant_535",
+          "canonical_id": "BG37_Giant_535",
+          "external_id": "BG37_Giant_535",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_503",
+          "content_id": "BG37_Giant_503",
+          "canonical_id": "BG37_Giant_503",
+          "external_id": "BG37_Giant_503",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "恶魔"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_830",
+          "content_id": "BG37_Giant_830",
+          "canonical_id": "BG37_Giant_830",
+          "external_id": "BG37_Giant_830",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_897",
+          "content_id": "BG37_Giant_897",
+          "canonical_id": "BG37_Giant_897",
+          "external_id": "BG37_Giant_897",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_902",
+          "content_id": "BG37_Giant_902",
+          "canonical_id": "BG37_Giant_902",
+          "external_id": "BG37_Giant_902",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_529",
+          "content_id": "BG37_Giant_529",
+          "canonical_id": "BG37_Giant_529",
+          "external_id": "BG37_Giant_529",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "畸变怪"
+          ],
+          "offer_weight": 200
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "BG37_Giant_892",
+          "content_id": "BG37_Giant_892",
+          "canonical_id": "BG37_Giant_892",
+          "external_id": "BG37_Giant_892",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "BG37_Giant_887",
+          "content_id": "BG37_Giant_887",
+          "canonical_id": "BG37_Giant_887",
+          "external_id": "BG37_Giant_887",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 120
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ANUBARAK",
+          "content_id": "KW_TW_TIMEWARPED_ANUBARAK",
+          "canonical_id": "BG34_PreMadeChamp_083",
+          "external_id": "BG34_PreMadeChamp_083",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ARCHIMONDE",
+          "content_id": "KW_TW_TIMEWARPED_ARCHIMONDE",
+          "canonical_id": "BG34_Giant_596",
+          "external_id": "BG34_Giant_596",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_ARMOR_STASH",
+          "content_id": "KW_TW_TIMEWARPED_ARMOR_STASH",
+          "canonical_id": "BG34_Treasure_934",
+          "external_id": "BG34_Treasure_934",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_ASTROGILL",
+          "content_id": "KW_TW_TIMEWARPED_ASTROGILL",
+          "canonical_id": "BG34_Giant_801",
+          "external_id": "BG34_Giant_801",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ],
+          "offer_weight": 400
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_B_A_N_A_N_A_S",
+          "content_id": "KW_TW_TIMEWARPED_B_A_N_A_N_A_S",
+          "canonical_id": "BG34_Treasure_912",
+          "external_id": "BG34_Treasure_912",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BEHEMOTH",
+          "content_id": "KW_TW_TIMEWARPED_BEHEMOTH",
+          "canonical_id": "BG34_Giant_777",
+          "external_id": "BG34_Giant_777",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BONKER",
+          "content_id": "KW_TW_TIMEWARPED_BONKER",
+          "canonical_id": "BG34_Giant_102",
+          "external_id": "BG34_Giant_102",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_CENTURION",
+          "content_id": "KW_TW_TIMEWARPED_CENTURION",
+          "canonical_id": "BG34_PreMadeChamp_200",
+          "external_id": "BG34_PreMadeChamp_200",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "龙"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_CHAMELEON",
+          "content_id": "KW_TW_TIMEWARPED_CHAMELEON",
+          "canonical_id": "BG34_Giant_042",
+          "external_id": "BG34_Giant_042",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_CHEFS_CHOICE",
+          "content_id": "KW_TW_TIMEWARPED_CHEFS_CHOICE",
+          "canonical_id": "BG34_Treasure_940",
+          "external_id": "BG34_Treasure_940",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_CORPSE",
+          "content_id": "KW_TW_TIMEWARPED_CORPSE",
+          "canonical_id": "BG34_Treasure_937",
+          "external_id": "BG34_Treasure_937",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_EVOLUTION",
+          "content_id": "KW_TW_TIMEWARPED_EVOLUTION",
+          "canonical_id": "BG34_Treasure_933",
+          "external_id": "BG34_Treasure_933",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_GEMSPLITTER",
+          "content_id": "KW_TW_TIMEWARPED_GEMSPLITTER",
+          "canonical_id": "BG34_Giant_644",
+          "external_id": "BG34_Giant_644",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_GHOUL_ACABRA",
+          "content_id": "KW_TW_TIMEWARPED_GHOUL_ACABRA",
+          "canonical_id": "BG34_Giant_609",
+          "external_id": "BG34_Giant_609",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "野兽",
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_GLOWSCALE",
+          "content_id": "KW_TW_TIMEWARPED_GLOWSCALE",
+          "canonical_id": "BG34_Giant_035",
+          "external_id": "BG34_Giant_035",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_GOLDENIZER",
+          "content_id": "KW_TW_TIMEWARPED_GOLDENIZER",
+          "canonical_id": "BG34_Treasure_955",
+          "external_id": "BG34_Treasure_955",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_HAG",
+          "content_id": "KW_TW_TIMEWARPED_HAG",
+          "canonical_id": "BG34_Giant_342",
+          "external_id": "BG34_Giant_342",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_HAWKSTRIDER",
+          "content_id": "KW_TW_TIMEWARPED_HAWKSTRIDER",
+          "canonical_id": "BG34_Giant_370",
+          "external_id": "BG34_Giant_370",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "野兽"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_IMMORTAL",
+          "content_id": "KW_TW_TIMEWARPED_IMMORTAL",
+          "canonical_id": "BG34_Giant_597",
+          "external_id": "BG34_Giant_597",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_INTERPRETER",
+          "content_id": "KW_TW_TIMEWARPED_INTERPRETER",
+          "canonical_id": "BG34_Giant_120",
+          "external_id": "BG34_Giant_120",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_JUNGLE_KING",
+          "content_id": "KW_TW_TIMEWARPED_JUNGLE_KING",
+          "canonical_id": "BG34_PreMadeChamp_004",
+          "external_id": "BG34_PreMadeChamp_004",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_condition": "summoned_last_combat"
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_KILJAEDEN",
+          "content_id": "KW_TW_TIMEWARPED_KILJAEDEN",
+          "canonical_id": "BG34_Giant_313",
+          "external_id": "BG34_Giant_313",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_MASTER_THIEF",
+          "content_id": "KW_TW_TIMEWARPED_MASTER_THIEF",
+          "canonical_id": "BG34_Treasure_902",
+          "external_id": "BG34_Treasure_902",
+          "cost": 3,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 10
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MOLTEN_ROCK",
+          "content_id": "KW_TW_TIMEWARPED_MOLTEN_ROCK",
+          "canonical_id": "BG34_Giant_006",
+          "external_id": "BG34_Giant_006",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MRRRGLR",
+          "content_id": "KW_TW_TIMEWARPED_MRRRGLR",
+          "canonical_id": "BG34_Giant_321",
+          "external_id": "BG34_Giant_321",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MURK_EYE",
+          "content_id": "KW_TW_TIMEWARPED_MURK_EYE",
+          "canonical_id": "BG34_Giant_318",
+          "external_id": "BG34_Giant_318",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ],
+          "offer_condition": "has_battlecry"
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MURKY",
+          "content_id": "KW_TW_TIMEWARPED_MURKY",
+          "canonical_id": "BG34_Giant_206",
+          "external_id": "BG34_Giant_206",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MYSTIC",
+          "content_id": "KW_TW_TIMEWARPED_MYSTIC",
+          "canonical_id": "BG34_Giant_320",
+          "external_id": "BG34_Giant_320",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_MYTHRAX",
+          "content_id": "KW_TW_TIMEWARPED_MYTHRAX",
+          "canonical_id": "BG34_Giant_684",
+          "external_id": "BG34_Giant_684",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_condition": "menagerie"
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_ON_THE_HOUSE",
+          "content_id": "KW_TW_TIMEWARPED_ON_THE_HOUSE",
+          "canonical_id": "BG34_Treasure_903",
+          "external_id": "BG34_Treasure_903",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_OVERFIEND",
+          "content_id": "KW_TW_TIMEWARPED_OVERFIEND",
+          "canonical_id": "BG34_PreMadeChamp_011",
+          "external_id": "BG34_PreMadeChamp_011",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_PEGGY",
+          "content_id": "KW_TW_TIMEWARPED_PEGGY",
+          "canonical_id": "BG34_Giant_327",
+          "external_id": "BG34_Giant_327",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_PLUNDERER",
+          "content_id": "KW_TW_TIMEWARPED_PLUNDERER",
+          "canonical_id": "BG34_PreMadeChamp_067",
+          "external_id": "BG34_PreMadeChamp_067",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_POET",
+          "content_id": "KW_TW_TIMEWARPED_POET",
+          "canonical_id": "BG34_Giant_314",
+          "external_id": "BG34_Giant_314",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "龙"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_RAIDER",
+          "content_id": "KW_TW_TIMEWARPED_RAIDER",
+          "canonical_id": "BG34_PreMadeChamp_065",
+          "external_id": "BG34_PreMadeChamp_065",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_RAT_IN_A_CAGE",
+          "content_id": "KW_TW_TIMEWARPED_RAT_IN_A_CAGE",
+          "canonical_id": "BG34_Treasure_905",
+          "external_id": "BG34_Treasure_905",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_REVELATION",
+          "content_id": "KW_TW_TIMEWARPED_REVELATION",
+          "canonical_id": "BG34_Treasure_953",
+          "external_id": "BG34_Treasure_953",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_RITUAL",
+          "content_id": "KW_TW_TIMEWARPED_RITUAL",
+          "canonical_id": "BG34_Treasure_919",
+          "external_id": "BG34_Treasure_919",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SCOUT",
+          "content_id": "KW_TW_TIMEWARPED_SCOUT",
+          "canonical_id": "BG34_Giant_333",
+          "external_id": "BG34_Giant_333",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SEA_GLASS",
+          "content_id": "KW_TW_TIMEWARPED_SEA_GLASS",
+          "canonical_id": "BG34_Giant_110",
+          "external_id": "BG34_Giant_110",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_SECRECY",
+          "content_id": "KW_TW_TIMEWARPED_SECRECY",
+          "canonical_id": "BG34_Treasure_625",
+          "external_id": "BG34_Treasure_625",
+          "cost": 3,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 50
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SHIVARRA",
+          "content_id": "KW_TW_TIMEWARPED_SHIVARRA",
+          "canonical_id": "BG34_Giant_311",
+          "external_id": "BG34_Giant_311",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SQUALLFIN",
+          "content_id": "KW_TW_TIMEWARPED_SQUALLFIN",
+          "canonical_id": "BG34_PreMadeChamp_049",
+          "external_id": "BG34_PreMadeChamp_049",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_STORMCLOUD",
+          "content_id": "KW_TW_TIMEWARPED_STORMCLOUD",
+          "canonical_id": "BG34_PreMadeChamp_031",
+          "external_id": "BG34_PreMadeChamp_031",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_STRIKE_OIL",
+          "content_id": "KW_TW_TIMEWARPED_STRIKE_OIL",
+          "canonical_id": "BG34_Treasure_932",
+          "external_id": "BG34_Treasure_932",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": []
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SUBSTRATE",
+          "content_id": "KW_TW_TIMEWARPED_SUBSTRATE",
+          "canonical_id": "BG34_PreMadeChamp_032",
+          "external_id": "BG34_PreMadeChamp_032",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_SUMMONER",
+          "content_id": "KW_TW_TIMEWARPED_SUMMONER",
+          "canonical_id": "BG34_Giant_324",
+          "external_id": "BG34_Giant_324",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "元素",
+            "纳迦"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_TAMUZO",
+          "content_id": "KW_TW_TIMEWARPED_TAMUZO",
+          "canonical_id": "BG34_Giant_595",
+          "external_id": "BG34_Giant_595",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野兽"
+          ],
+          "offer_condition": "summoned_last_combat"
+        },
+        {
+          "card_type": "spell",
+          "engine_id": "KW_TW_TIMEWARPED_THIEF",
+          "content_id": "KW_TW_TIMEWARPED_THIEF",
+          "canonical_id": "BG34_Treasure_966",
+          "external_id": "BG34_Treasure_966",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [],
+          "offer_weight": 50
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_TIDE_RAZOR",
+          "content_id": "KW_TW_TIMEWARPED_TIDE_RAZOR",
+          "canonical_id": "BG34_Giant_328",
+          "external_id": "BG34_Giant_328",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_TRUMPETER",
+          "content_id": "KW_TW_TIMEWARPED_TRUMPETER",
+          "canonical_id": "BG34_Giant_676",
+          "external_id": "BG34_Giant_676",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_WARGEAR",
+          "content_id": "KW_TW_TIMEWARPED_WARGEAR",
+          "canonical_id": "BG34_Giant_677",
+          "external_id": "BG34_Giant_677",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "机械"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_WARGHOUL",
+          "content_id": "KW_TW_TIMEWARPED_WARGHOUL",
+          "canonical_id": "BG34_Giant_331",
+          "external_id": "BG34_Giant_331",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BANDIT",
+          "content_id": "KW_TW_TIMEWARPED_BANDIT",
+          "canonical_id": "BG34_PreMadeChamp_078",
+          "external_id": "BG34_PreMadeChamp_078",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_BLOODBINDER",
+          "content_id": "KW_TW_TIMEWARPED_BLOODBINDER",
+          "canonical_id": "BG34_PreMadeChamp_076",
+          "external_id": "BG34_PreMadeChamp_076",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_CARETAKER",
+          "content_id": "KW_TW_TIMEWARPED_CARETAKER",
+          "canonical_id": "BG34_Giant_618",
+          "external_id": "BG34_Giant_618",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "亡灵"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_COLLECTOR",
+          "content_id": "KW_TW_TIMEWARPED_COLLECTOR",
+          "canonical_id": "BG34_Giant_680",
+          "external_id": "BG34_Giant_680",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "海盗"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_GOLDRINN",
+          "content_id": "KW_TW_TIMEWARPED_GOLDRINN",
+          "canonical_id": "BG34_Giant_362",
+          "external_id": "BG34_Giant_362",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野兽"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_IMP_FILTRATOR",
+          "content_id": "KW_TW_TIMEWARPED_IMP_FILTRATOR",
+          "canonical_id": "BG34_PreMadeChamp_013",
+          "external_id": "BG34_PreMadeChamp_013",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "恶魔"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_LIL_QUILBOAR",
+          "content_id": "KW_TW_TIMEWARPED_LIL_QUILBOAR",
+          "canonical_id": "BG34_Giant_608",
+          "external_id": "BG34_Giant_608",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "野猪人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_NALAA",
+          "content_id": "KW_TW_TIMEWARPED_NALAA",
+          "canonical_id": "BG34_Giant_205",
+          "external_id": "BG34_Giant_205",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [],
+          "offer_condition": "menagerie"
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_NOMI",
+          "content_id": "KW_TW_TIMEWARPED_NOMI",
+          "canonical_id": "BG34_Giant_032",
+          "external_id": "BG34_Giant_032",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "元素"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_PAINTER",
+          "content_id": "KW_TW_TIMEWARPED_PAINTER",
+          "canonical_id": "BG34_Giant_319",
+          "external_id": "BG34_Giant_319",
+          "cost": 2,
+          "tier": 5,
+          "offer_types": [
+            "鱼人"
+          ]
+        },
+        {
+          "card_type": "minion",
+          "engine_id": "KW_TW_TIMEWARPED_PRISMSCALE",
+          "content_id": "KW_TW_TIMEWARPED_PRISMSCALE",
+          "canonical_id": "BG34_PreMadeChamp_022",
+          "external_id": "BG34_PreMadeChamp_022",
+          "cost": 1,
+          "tier": 5,
+          "offer_types": [
+            "龙"
+          ]
+        }
+      ]
+    }
+  },
+  "hero_offering": {
+    "types_by_power": {
+      "BG21_HERO_030p": [
+        "鱼人",
+        "机械"
+      ],
+      "BG22_HERO_007p": [
+        "纳迦"
+      ],
+      "BG22_HERO_305p": [
+        "野兽",
+        "亡灵"
+      ],
+      "BG25_HERO_103p": [
+        "野兽",
+        "亡灵"
+      ],
+      "BG26_HERO_101p": [
+        "海盗"
+      ],
+      "KW_HERO_MUKLA_P": [
+        "野兽"
+      ],
+      "KW_HERO_VANESSA_P": [
+        "鱼人",
+        "海盗",
+        "元素"
+      ],
+      "TB_BaconShop_HP_036": [
+        "恶魔"
+      ],
+      "TB_BaconShop_HP_038": [
+        "野兽"
+      ],
+      "TB_BaconShop_HP_056": [
+        "鱼人"
+      ],
+      "TB_BaconShop_HP_064": [
+        "龙"
+      ],
+      "TB_BaconShop_HP_088": [
+        "元素"
+      ]
+    },
+    "heroes_with_buddy": [
+      "BG20_HERO_100",
+      "BG20_HERO_101",
+      "BG20_HERO_102",
+      "BG20_HERO_103",
+      "BG20_HERO_201",
+      "BG20_HERO_202",
+      "BG20_HERO_242",
+      "BG20_HERO_280",
+      "BG20_HERO_282",
+      "BG20_HERO_283",
+      "BG20_HERO_301",
+      "BG21_HERO_000",
+      "BG21_HERO_010",
+      "BG21_HERO_020",
+      "BG21_HERO_030",
+      "BG22_HERO_000",
+      "BG22_HERO_001",
+      "BG22_HERO_002",
+      "BG22_HERO_003",
+      "BG22_HERO_004",
+      "BG22_HERO_007",
+      "BG22_HERO_200",
+      "BG22_HERO_201",
+      "BG22_HERO_305",
+      "BG23_HERO_201",
+      "BG23_HERO_303",
+      "BG23_HERO_305",
+      "BG23_HERO_306",
+      "BG24_HERO_100",
+      "BG24_HERO_204",
+      "BG25_HERO_100",
+      "BG25_HERO_103",
+      "BG25_HERO_105",
+      "BG26_HERO_101",
+      "BG26_HERO_102",
+      "BG26_HERO_104",
+      "BG27_HERO_801",
+      "BG28_HERO_400",
+      "BG28_HERO_800",
+      "BG28_HERO_801",
+      "BG30_HERO_304",
+      "BG31_HERO_003",
+      "BG31_HERO_005",
+      "BG31_HERO_006",
+      "BG31_HERO_801",
+      "BG31_HERO_802",
+      "BG31_HERO_811",
+      "BG32_HERO_001",
+      "BG32_HERO_002",
+      "BG33_HERO_001",
+      "KW_HERO_MUKLA",
+      "TB_BaconShop_HERO_01",
+      "TB_BaconShop_HERO_02",
+      "TB_BaconShop_HERO_08",
+      "TB_BaconShop_HERO_10",
+      "TB_BaconShop_HERO_11",
+      "TB_BaconShop_HERO_12",
+      "TB_BaconShop_HERO_14",
+      "TB_BaconShop_HERO_15",
+      "TB_BaconShop_HERO_16",
+      "TB_BaconShop_HERO_17",
+      "TB_BaconShop_HERO_18",
+      "TB_BaconShop_HERO_21",
+      "TB_BaconShop_HERO_22",
+      "TB_BaconShop_HERO_23",
+      "TB_BaconShop_HERO_25",
+      "TB_BaconShop_HERO_27",
+      "TB_BaconShop_HERO_28",
+      "TB_BaconShop_HERO_29",
+      "TB_BaconShop_HERO_33",
+      "TB_BaconShop_HERO_34",
+      "TB_BaconShop_HERO_35",
+      "TB_BaconShop_HERO_36",
+      "TB_BaconShop_HERO_37",
+      "TB_BaconShop_HERO_38",
+      "TB_BaconShop_HERO_39",
+      "TB_BaconShop_HERO_40",
+      "TB_BaconShop_HERO_41",
+      "TB_BaconShop_HERO_42",
+      "TB_BaconShop_HERO_43",
+      "TB_BaconShop_HERO_45",
+      "TB_BaconShop_HERO_49",
+      "TB_BaconShop_HERO_50",
+      "TB_BaconShop_HERO_52",
+      "TB_BaconShop_HERO_53",
+      "TB_BaconShop_HERO_55",
+      "TB_BaconShop_HERO_56",
+      "TB_BaconShop_HERO_57",
+      "TB_BaconShop_HERO_58",
+      "TB_BaconShop_HERO_59",
+      "TB_BaconShop_HERO_60",
+      "TB_BaconShop_HERO_62",
+      "TB_BaconShop_HERO_64",
+      "TB_BaconShop_HERO_67",
+      "TB_BaconShop_HERO_68",
+      "TB_BaconShop_HERO_70",
+      "TB_BaconShop_HERO_702",
+      "TB_BaconShop_HERO_71",
+      "TB_BaconShop_HERO_72",
+      "TB_BaconShop_HERO_74",
+      "TB_BaconShop_HERO_75",
+      "TB_BaconShop_HERO_76",
+      "TB_BaconShop_HERO_78",
+      "TB_BaconShop_HERO_90",
+      "TB_BaconShop_HERO_91",
+      "TB_BaconShop_HERO_92",
+      "TB_BaconShop_HERO_93",
+      "TB_BaconShop_HERO_94",
+      "TB_BaconShop_HERO_95"
+    ]
+  },
+  "power_offers": {
+    "BG34_HeroPowerSpell_003": {
+      "card_id": "BG34_HeroPowerSpell_003",
+      "content_id": "KW_TW_POWER_OF_ALAKIR",
+      "engine_id": "KW_TW_POWER_OF_ALAKIR",
+      "power_id": "TB_BaconShop_HP_086",
+      "root_power_id": "TB_BaconShop_HP_086",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG34_HeroPowerSpell_005": {
+      "card_id": "BG34_HeroPowerSpell_005",
+      "content_id": "KW_TW_POWER_OF_ELISE",
+      "engine_id": "KW_TW_POWER_OF_ELISE",
+      "power_id": "TB_BaconShop_HP_047",
+      "root_power_id": "TB_BaconShop_HP_047",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG34_HeroPowerSpell_008": {
+      "card_id": "BG34_HeroPowerSpell_008",
+      "content_id": "KW_TW_POWER_OF_SHUDDERWOCK",
+      "engine_id": "KW_TW_POWER_OF_SHUDDERWOCK",
+      "power_id": "TB_BaconShop_HP_022",
+      "root_power_id": "TB_BaconShop_HP_022",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG34_HeroPowerSpell_006": {
+      "card_id": "BG34_HeroPowerSpell_006",
+      "content_id": "KW_TW_POWER_OF_GEORGE",
+      "engine_id": "KW_TW_POWER_OF_GEORGE",
+      "power_id": "TB_BaconShop_HP_010",
+      "root_power_id": "TB_BaconShop_HP_010",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG34_HeroPowerSpell_015": {
+      "card_id": "BG34_HeroPowerSpell_015",
+      "content_id": "KW_TW_POWER_OF_GUFF",
+      "engine_id": "KW_TW_POWER_OF_GUFF",
+      "power_id": "BG20_HERO_242p",
+      "root_power_id": "BG20_HERO_242p",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG34_HeroPowerSpell_009": {
+      "card_id": "BG34_HeroPowerSpell_009",
+      "content_id": "KW_TW_POWER_OF_TERON",
+      "engine_id": "KW_TW_POWER_OF_TERON",
+      "power_id": "BG25_HERO_103p",
+      "root_power_id": "BG25_HERO_103p",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG34_HeroPowerSpell_010": {
+      "card_id": "BG34_HeroPowerSpell_010",
+      "content_id": "KW_TW_POWER_OF_THE_LICH_KING",
+      "engine_id": "KW_TW_POWER_OF_THE_LICH_KING",
+      "power_id": "TB_BaconShop_HP_024",
+      "root_power_id": "TB_BaconShop_HP_024",
+      "tier": 3,
+      "cost": 1
+    },
+    "KW_TW_POWER_OF_ZEPHRYS": {
+      "card_id": "BG34_HeroPowerSpell_012",
+      "content_id": "KW_TW_POWER_OF_ZEPHRYS",
+      "engine_id": "KW_TW_POWER_OF_ZEPHRYS",
+      "power_id": "TB_BaconShop_HP_102",
+      "root_power_id": "TB_BaconShop_HP_102",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG37_HeroPowerSpell_003": {
+      "card_id": "BG37_HeroPowerSpell_003",
+      "content_id": "BG37_HeroPowerSpell_003",
+      "engine_id": "BG37_HeroPowerSpell_003",
+      "power_id": "BG32_HERO_002p",
+      "root_power_id": "BG32_HERO_002p",
+      "tier": 3,
+      "cost": 2
+    },
+    "BG37_HeroPowerSpell_001": {
+      "card_id": "BG37_HeroPowerSpell_001",
+      "content_id": "BG37_HeroPowerSpell_001",
+      "engine_id": "BG37_HeroPowerSpell_001",
+      "power_id": "BG34_HERO_002p",
+      "root_power_id": "BG34_HERO_002p",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG37_HeroPowerSpell_004": {
+      "card_id": "BG37_HeroPowerSpell_004",
+      "content_id": "BG37_HeroPowerSpell_004",
+      "engine_id": "BG37_HeroPowerSpell_004",
+      "power_id": "BG34_HERO_000p",
+      "root_power_id": "BG34_HERO_000p",
+      "tier": 3,
+      "cost": 2
+    },
+    "BG37_HeroPowerSpell_000": {
+      "card_id": "BG37_HeroPowerSpell_000",
+      "content_id": "BG37_HeroPowerSpell_000",
+      "engine_id": "BG37_HeroPowerSpell_000",
+      "power_id": "BG28_HERO_400p",
+      "root_power_id": "BG28_HERO_400p",
+      "tier": 3,
+      "cost": 1
+    },
+    "BG37_HeroPowerSpell_005": {
+      "card_id": "BG37_HeroPowerSpell_005",
+      "content_id": "BG37_HeroPowerSpell_005",
+      "engine_id": "BG37_HeroPowerSpell_005",
+      "power_id": "BG31_HERO_005p",
+      "root_power_id": "BG31_HERO_005p",
+      "tier": 3,
+      "cost": 2
+    }
+  }
+}

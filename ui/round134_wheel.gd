@@ -37,8 +37,8 @@ func _ready() -> void:
 		var legend=host.rich_label(result.name+" · %d%%\n" % int(result.weight)+result.effect,13,Color("e7dcb9"));legend.fit_content=false;legend.scroll_active=false;legend.position=Vector2(428,58+i*51);legend.size=Vector2(402,49);legend.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;legend.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(legend)
 	body=host.label("",20,Color("fff0c8"));body.position=Vector2(20,380);body.size=Vector2(810,82);body.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;body.mouse_filter=Control.MOUSE_FILTER_IGNORE;add_child(body)
 	details=host.rich_label("",16,Color("d9d4eb"));details.fit_content=false;details.scroll_active=true;details.bbcode_enabled=false;details.position=Vector2(20,470);details.size=Vector2(810,100);details.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;details.mouse_filter=Control.MOUSE_FILTER_PASS;add_child(details)
-	skip=host.button(ExternalText.phrase("ui_round134_wheel._ready.83b207df60fb", "说明待补充"),func():if not task.is_empty():host.command("wheel_skip",{"receipt":task.receipt}),"WheelSkip");skip.position=Vector2(20,560);skip.size=Vector2(190,36);add_child(skip)
-	var close=host.button(ExternalText.phrase("ui_round134_wheel._ready.47869f3c3571", "说明待补充"),func():if not task.is_empty():task.read=true;visible=false,"WheelClose");close.position=Vector2(450,560);close.size=Vector2(120,36);add_child(close)
+	skip=host.button(ExternalText.phrase("ui_round134_wheel._ready.83b207df60fb", "跳过转盘动画"),func():if not task.is_empty():host.command("wheel_skip",{"receipt":task.receipt}),"WheelSkip");skip.position=Vector2(20,560);skip.size=Vector2(190,36);add_child(skip)
+	var close=host.button(ExternalText.phrase("ui_round134_wheel._ready.47869f3c3571", "关闭"),func():if not task.is_empty():task.read=true;visible=false,"WheelClose");close.position=Vector2(450,560);close.size=Vector2(120,36);add_child(close)
 	close.position=Vector2(710,600);skip.position.y=600
 	reduced=CheckButton.new();reduced.text=ExternalText.phrase("ui_round134_wheel._ready.6562592434ee", "说明待补充");reduced.position=Vector2(185,560);reduced.size=Vector2(220,36);reduced.button_pressed=bool(host.game.state.get("r134_reduced_motion",false));reduced.toggled.connect(func(value):if not host.ui_blocked():host.set_reduced_motion(value));add_child(reduced)
 	reduced.position.y=600
@@ -47,7 +47,7 @@ func _ready() -> void:
 func refresh_task() -> void:
 	if host.game==null or not host.in_match:visible=false;return
 	var p=host.game.state.players[0];task={}
-	if not p.choices.is_empty():visible=false;return
+	if not p.alive or not p.choices.is_empty():visible=false;return
 	task=host.game.R134.presenting(p)
 	if task.is_empty():
 		for t in p.get("r134",{}).get("wheel",[]):
@@ -94,7 +94,7 @@ static func build(table) -> void:
 		if s.active_power_id==h.game.R134.POWER:
 			var n=int(h.game.state.round);var rail=table.text(ExternalText.phrase("ui_round134_wheel.build.320eae254511", "说明待补充 · %d / %d") % [h.game.R134.tier(n),4-n%4],Rect2(table.power_areas.get(int(s.slot_id),table.area(table.Layout.power(0,1))).position+Vector2(0,82),Vector2(210,22)),14,Color("ffe19b"));rail.name="PrizeProgress"+str(s.slot_id);rail.z_index=28
 	if not p.get("r134",{}).get("wheel",[]).is_empty():
-		table.action(ExternalText.phrase("ui_round134_wheel.build.b2ca34beaad2", "说明待补充"),table.rect(878,0,172,44),func():
+		table.action(ExternalText.phrase("ui_round134_wheel.build.b2ca34beaad2", "上次转盘结果"),table.rect(878,0,172,44),func():
 			var history=p.r134.wheel
 			history[-1].read=false
 		,"WheelHistory")

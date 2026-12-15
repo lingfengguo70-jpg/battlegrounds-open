@@ -74,7 +74,7 @@ static func spells(engine,p: Dictionary,n: int=-1,min_cost: int=0) -> Array:
 		var d=engine.content.get_def(id)
 		return d.get("is_tavern_spell",false) and (n<0 or int(d.tier)==n) and int(d.cost)>=min_cost)
 static func gold_targets(engine,p: Dictionary) -> Array:
-	return p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and not engine.content.get_def(c.def_id).get("golden",false) and engine.content.definitions.has(engine.content.get_def(c.def_id).get("golden_id","")))
+	return p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not engine.content.get_def(c.def_id).get("golden",false) and engine.content.definitions.has(engine.content.get_def(c.def_id).get("golden_id","")))
 static func valid(engine,p: Dictionary,d: Dictionary,c: Dictionary) -> String:
 	if not d.get("is_darkmoon_prize",false) and d.id!=TOKEN:return ""
 	var suffix=str(d.id).trim_prefix("BGS_Treasures_")
@@ -97,8 +97,11 @@ static func blocked(engine,p: Dictionary,c: Dictionary) -> bool:
 	engine.R133.anomaly(engine,p,"manual-prize:"+str(c.instance_id),int(d.get("prize_tier",p.tier)),true)
 	return true
 static func replacement_pool(engine,p: Dictionary,c: Dictionary) -> Array:
-	var d=engine.content.get_def(c.def_id);var n=mini(6,int(d.get("tier",1))+1)
-	return engine.content.pool(str(d.kind),engine.state.enabled_tribes).filter(func(id):return int(engine.content.get_def(id).tier)==n and (d.kind!="minion" or int(engine.state.pool.get(id,0))>0))
+	var d=engine.content.get_def(c.def_id);var original_tier=int(d.get("tier",1))
+	var maximum=maxi(original_tier,engine.max_tavern_tier(p)) if d.kind=="minion" else 6
+	var n=mini(maximum,original_tier+1)
+	var pool=engine.R13Items.seven_pool(engine) if n==7 else engine.content.pool(str(d.kind),engine.state.enabled_tribes)
+	return pool.filter(func(id):return int(engine.content.get_def(id).tier)==n and (d.kind!="minion" or int(engine.state.pool.get(id,0))>0))
 static func discover_minion(engine,p: Dictionary,n: int,source: String) -> void:
 	engine.resolve_discovery(p,minion_pool(engine,p,n),"r134_minion",1,origin(engine,source),false,n,n<7)
 static func return_card(engine,p: Dictionary,c: Dictionary,source: String) -> void:
@@ -147,7 +150,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 			for old in p.shop.duplicate():
 				var ids=replacement_pool(engine,p,old)
 				if ids.is_empty():continue
-				var selected=str(pick(engine,ids));var is_minion=engine.content.get_def(selected).kind=="minion"
+				var selected=str(pick(engine,ids));var is_minion=str(engine.content.get_def(selected).get("kind",""))=="minion"
 				if is_minion:engine.state.pool[selected]-=1
 				var next=engine.make_card(selected,int(p.id),1 if is_minion else 0)
 				engine.return_pool(old);p.shop[p.shop.find(old)]=next;engine.Demons.growth(engine,p,next)
@@ -202,7 +205,7 @@ static func advance_random(engine,p: Dictionary) -> void:
 			var id=str(pick(engine,ids));task.results.append(id);give(engine,p,id,task.source,task.receipt+":"+str(task.remaining));task.remaining-=1
 		task.status="done"
 static func shop_growth(engine,p: Dictionary,c: Dictionary) -> void:
-	if engine.content.get_def(c.def_id).kind!="minion":return
+	if str(engine.content.get_def(c.def_id).get("kind",""))!="minion":return
 	var amount=int(p.get("r134",{}).get("wine",0))-int(c.get("r134_wine",0))
 	if amount>0:engine.buff(c,amount,amount,"permanent","darkmoon_wine");c["r134_wine"]=int(p.r134.wine)
 static func spare_shop(engine,p: Dictionary,limit: int=7) -> void:
@@ -239,42 +242,48 @@ static func end(engine,p: Dictionary) -> void:
 	for entry in p.r134.returns.duplicate():
 		if int(entry.round)>int(engine.state.round):continue
 		engine.receive_card(p,entry.card,origin(engine,"BGS_Treasures_014"));p.r134.returns.erase(entry)
-static func wheel(engine,p: Dictionary,source: Dictionary) -> void:
+static func wheel(engine,p: Dictionary,source: Dictionary,multiplier: int=1) -> void:
 	ensure(p);var roll=engine.RNG.next(engine.state.streams,"effects",100);var sum=0;var selected=""
 	for i in RESULTS.size():
 		sum+=int(WEIGHTS[i])
 		if roll<sum:selected=WHEEL+RESULTS[i];break
-	var task={"receipt":key(engine,p,CAKE),"source_instance":source.get("instance_id",-1),"created_round":int(engine.state.round),"locked_tier":tier(int(engine.state.round)),"result_id":selected,"roll":roll,"phase":"pending","step":0,"steps":[],"ui_phase":"spin","ui_elapsed":0.0,"read":false}
+	var source_id=str(source.get("def_id",source.get("id",CAKE)))
+	var task={"receipt":key(engine,p,source_id),"source_instance":source.get("instance_id",-1),"created_round":int(engine.state.round),"locked_tier":tier(int(engine.state.round)),"result_id":selected,"roll":roll,"phase":"pending","step":0,"steps":[],"ui_phase":"spin","ui_elapsed":0.0,"read":false,"multiplier":multiplier}
 	p.r134.wheel.append(task);engine.emit("WheelResultLocked",int(p.id),task.duplicate(true))
 static func wheel_step(engine,p: Dictionary,t: Dictionary) -> void:
 	var op=str(t.result_id).trim_prefix(WHEEL);var fact={"step":t.step,"targets":[],"id":t.result_id}
+	var multiplier=int(t.get("multiplier",1))
 	match op:
 		"t2":
 			var ids=pool(engine,p,int(t.locked_tier))
 			if ids.is_empty():t["blocked"]=true;engine.R133.anomaly(engine,p,t.receipt,int(t.locked_tier),false);return
 			t["blocked"]=false
 			p.r133_anomalies.erase(t.receipt)
-			var id=str(pick(engine,ids));fact["prize_id"]=id;give(engine,p,id,t.result_id,t.receipt+":"+str(t.step));t.phase="done" if int(t.step)==1 else "pending"
+			var id=str(pick(engine,ids));fact["prize_id"]=id;give(engine,p,id,t.result_id,t.receipt+":"+str(t.step));t.phase="done" if int(t.step)+1>=2*multiplier else "pending"
 		"t3":
 			if p.board.size()>1:
-				var receiver=pick(engine,p.board);var giver=pick(engine,p.board.filter(func(c):return c!=receiver));var value=engine.stats(giver)
+				var receiver=pick(engine,p.board);var giver=pick(engine,p.board.filter(func(c):return c!=receiver));var value=engine.stats(giver)*multiplier
 				engine.buff(receiver,value.x,value.y);fact.targets=[receiver.instance_id,giver.instance_id];fact["attack"]=value.x;fact["health"]=value.y
 			t.phase="done"
 		"t5":
 			if not p.board.is_empty():
 				for c in p.shop.duplicate():
-					if engine.content.get_def(c.def_id).kind!="minion":continue
-					var receiver=pick(engine,p.board);var value=engine.stats(c);fact.targets.append({"from":c.instance_id,"to":receiver.instance_id,"attack":value.x,"health":value.y})
+					if str(engine.content.get_def(c.def_id).get("kind",""))!="minion":continue
+					var receiver=pick(engine,p.board);var value=engine.stats(c)*multiplier;fact.targets.append({"from":c.instance_id,"to":receiver.instance_id,"attack":value.x,"health":value.y})
 					engine.buff(receiver,value.x,value.y);p.shop.erase(c);engine.return_pool(c)
 			engine.refill_shop(p,false);t.phase="done"
 		"t6":
-			var targets=p.board+p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion")
+			var targets=p.board+p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion")
 			var at=engine.RNG.next(engine.state.streams,"effects",targets.size()+2)
 			if at>=targets.size():fact["stop"]="hero" if at==targets.size() else "bartender";t.phase="done"
-			else:var c=targets[at];engine.buff(c,10,10);fact.targets=[c.instance_id];fact["attack"]=10;fact["health"]=10
+			else:
+				var c=targets[at];var value=10*multiplier
+				engine.buff(c,value,value);fact.targets=[c.instance_id];fact["attack"]=value;fact["health"]=value
 		"t7":
-			var targets=gold_targets(engine,p)
-			if not targets.is_empty():var c=pick(engine,targets);engine.Pirates.transform_gold(engine,c);fact.targets=[c.instance_id]
+			for unused in multiplier:
+				var targets=gold_targets(engine,p)
+				if targets.is_empty():break
+				var c=pick(engine,targets);engine.Pirates.transform_gold(engine,c);fact.targets.append(c.instance_id)
 			t.phase="done"
 		"t8":
 			var receipt=str(t.receipt)
@@ -285,7 +294,7 @@ static func wheel_step(engine,p: Dictionary,t: Dictionary) -> void:
 			fact["spells"]=[]
 			for event in engine.events.slice(event_start):
 				if event.kind=="SpellResolved":fact.spells.append({"id":event.payload.id,"name":engine.content.get_def(event.payload.id).name,"target":event.payload.get("target",{})})
-			t.phase="done" if int(t.step)>=3 else "pending"
+			t.phase="done" if int(t.step)+1>=4*multiplier else "pending"
 	fact["target_names"]=[]
 	for selected in fact.targets:
 		var iid=int(selected.get("to",-1)) if selected is Dictionary else int(selected)
@@ -301,16 +310,18 @@ static func advance(engine,p: Dictionary,budget: int=1,retry_blocked: bool=true)
 	for c in p.hand:
 		var receipt="manual-prize:"+str(c.instance_id)
 		if p.r133_anomalies.has(receipt) and valid(engine,p,engine.content.get_def(c.def_id),{})!="NO_LEGAL_CANDIDATE":p.r133_anomalies.erase(receipt)
-	for task in p.r134.wheel:
+	for index in p.r134.wheel.size():
+		var task=p.r134.wheel[index]
 		if task.phase=="done":continue
 		if task.get("blocked",false) and not retry_blocked:continue
 		for unused in budget:
 			var old=int(task.step);wheel_step(engine,p,task)
+			task=p.r134.wheel[index]
 			if task.phase=="done" or int(task.step)==old:break
 		break
 	if retry_blocked:advance_rewards(engine,p)
 static func pending(p: Dictionary) -> bool:
-	return p.get("r134",{}).get("wheel",[]).any(func(t):return t.phase!="done" and not t.get("blocked",false))
+	return p.get("alive",true) and p.get("r134",{}).get("wheel",[]).any(func(t):return t.phase!="done" and not t.get("blocked",false))
 static func sale_blocked(p: Dictionary) -> bool:
 	
 	return p.get("r134",{}).get("wheel",[]).any(func(t):return t.phase!="done" or float(t.get("ui_elapsed",0))<6.2)
@@ -349,5 +360,6 @@ static func validate(p: Dictionary) -> String:
 		seen.append(t.receipt)
 		if str(t.get("result_id","")).trim_prefix(WHEEL) not in RESULTS or int(t.get("step",-1))<0 or int(t.get("locked_tier",0)) not in range(1,5) or not t.get("steps") is Array:return "INVALID_WHEEL_TASK"
 		if int(t.step)!=t.steps.size() or t.get("phase","") not in ["pending","done"] or not t.get("read") is bool or not is_finite(float(t.get("ui_elapsed",-1))) or float(t.get("ui_elapsed",-1))<0:return "INVALID_WHEEL_PROGRESS"
+		if t.has("multiplier") and (typeof(t.multiplier) not in [TYPE_INT,TYPE_FLOAT] or float(t.multiplier) not in [1.0,2.0]):return "INVALID_WHEEL_PROGRESS"
 		if t.has("skip_requested") and not t.skip_requested is bool:return "INVALID_WHEEL_PROGRESS"
 	return ""

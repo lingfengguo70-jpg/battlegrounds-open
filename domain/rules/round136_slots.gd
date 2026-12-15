@@ -47,6 +47,7 @@ static func normalize(engine,p: Dictionary,category: String) -> String:
 static func opportunity(engine,p: Dictionary,category: String) -> Dictionary:
 	ensure(p);return p.r136_slots.opportunities.get(normalize(engine,p,category),{})
 static func available(engine,p: Dictionary,category: String) -> bool:
+	if not engine.Timewarp.matchwide(category):return false
 	var id=normalize(engine,p,category);var op=opportunity(engine,p,id)
 	if not op.is_empty():return not op.cancelled and not op.purchased and owner_valid(engine,p,op.owner) and int(engine.state.round)>=int(op.unlock_round)
 	if id.begins_with("power:") or id.begins_with("invalid:"):return false
@@ -84,7 +85,10 @@ static func loss(engine,p: Dictionary,s: Dictionary) -> void:
 		if p.sessions.has("voucher"):p.sessions.voucher.resolved=true;p.sessions.voucher["cancelled"]=true
 	p["voucher_sources"]=p.get("voucher_sources",[]).filter(func(iid):return int(iid) not in ids)
 	if not p.voucher_sources.is_empty():p["voucher_source"]=p.voucher_sources[0]
-	for session in p.sessions.values():
+	for key in p.sessions:
+		var session=p.sessions[key]
+		# S15: the Timewarped Tavern has no power owner; a Trinket restore never closes it.
+		if key=="timewarp":continue
 		if int(session.get("voucher_instance",-1)) in ids:session.resolved=true;session["cancelled"]=true
 	p.r136_slots.cube_sources=p.r136_slots.cube_sources.filter(func(c):return not (int(c.owner.get("slot_id",-1))==int(s.slot_id) and int(c.owner.get("epoch",-1))==int(s.epoch)))
 	p.trinkets=p.trinkets.filter(func(c):return int(c.get("instance_id",-1)) not in ids)
@@ -134,7 +138,10 @@ static func adjust_orb(engine,p: Dictionary) -> void:
 			session.options=session.original_options.duplicate(true);session.offered_size=session.base_size;session.revision+=1
 static func command(engine,p: Dictionary,kind: String,args: Dictionary) -> String:
 	sync_vouchers(engine,p)
-	var raw=str(args.get("category",""));var category=normalize(engine,p,raw);var op=opportunity(engine,p,category)
+	var raw=str(args.get("category",""))
+	# S15 disables match-wide Trinkets/Dark Gifts; refuse any such command entry.
+	if raw in ["lesser","greater","gift"] and not engine.Timewarp.matchwide(raw):return "TIME_WARP_REPLACES_TRINKETS"
+	var category=normalize(engine,p,raw);var op=opportunity(engine,p,category)
 	var voucher=category.begins_with("voucher:")
 	if category not in ["lesser","greater"] and not voucher and op.is_empty():return "INVALID_CHOICE_CATEGORY"
 	if not op.is_empty() and (op.cancelled or not owner_valid(engine,p,op.owner)):return "STALE_POWER_TRINKET_OWNER"
@@ -172,7 +179,7 @@ static func command(engine,p: Dictionary,kind: String,args: Dictionary) -> Strin
 	if index<0 or index>=session.options.size():return "INVALID_OPTION"
 	var option=session.options[index]
 	if args.has("option_id") and str(args.option_id)!=str(option.id):return "STALE_CHOICE"
-	if not engine.R13Items.allowed(engine,p,engine.content.get_def(option.id)):return "STALE_TRINKET_CANDIDATE"
+	if not engine.Selection.Offering.selectable(engine,p,engine.content.get_def(option.id),session.offered_size):return "STALE_TRINKET_CANDIDATE"
 	if int(p.coins)<int(option.cost):return "NOT_ENOUGH_COINS"
 	var old=int(session.get("voucher_instance",-1));var slot=category
 	if voucher:

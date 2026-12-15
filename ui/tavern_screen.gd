@@ -7,6 +7,7 @@ const R134Wheel=preload("res://ui/round134_wheel.gd")
 const R133View=preload("res://ui/round133_presentation.gd")
 const Presentation=preload("res://ui/card_presentation.gd")
 const SpellText=preload("res://ui/spell_presentation.gd")
+const Dynamic=preload("res://ui/dynamic_state_presentation.gd")
 const TavernTable=preload("res://ui/tavern_table.gd")
 const SpellHistoryPanel=preload("res://ui/spell_history_panel.gd")
 const KeywordFX=preload("res://ui/keyword_fx.gd")
@@ -21,6 +22,8 @@ const MatchEngine=preload("res://domain/rules/match_engine.gd")
 const Special=preload("res://domain/rules/special_rules.gd")
 const ActionAvailability=preload("res://domain/rules/action_availability.gd")
 const Selection=preload("res://domain/rules/selection_service.gd")
+const SAVE_PATH="user://open_save.json"
+var last_warband_saved: bool=false
 var autosave_enabled: bool=true
 var last_save_error=OK
 var fast_mode_enabled: bool=false
@@ -33,6 +36,7 @@ var registry
 var game
 var screen: Control
 var ui_generation: int=0
+var save_path: String=SAVE_PATH
 var toast: Label
 var timer_label: Label
 var menu_seed: int=0
@@ -56,6 +60,11 @@ var playback_skipped: bool=false
 const BATTLE_RETURN_SECONDS=5.0
 var battle_return_remaining: float=-1.0
 var battle_speed: float=1.0
+var ai_battle: bool=false
+var ai_resume_remaining: float=-1.0
+const AI_RECRUIT_SECONDS=0.75
+const AI_BATTLE_RETURN_SECONDS=1.25
+const AI_FRAME_SECONDS=0.16
 var in_match: bool=false
 var active_choice: String=""
 var choice_view_key: String=""
@@ -65,6 +74,7 @@ var status_message: String=""
 const GOLD=Color("#d7b77a")
 const TEXT=Color("#eee6d7")
 const MUTED=Color("#adbac1")
+const ENCYCLOPEDIA_PAGE_SIZE=48
 const INK=Color("#101923")
 const PANEL=Color("#202c38")
 class ChoiceShield extends Control:
@@ -151,22 +161,35 @@ func rich_label(text_value: String,font_size: int=17,color: Color=TEXT) -> RichT
 	return l
 func _computed_spell_description(card: Dictionary,rich: bool=false) -> String:
 	var external_definition=registry.get_def(card.def_id)
+	if card.def_id==game.R16.TimewarpHolmes.COIN_POUCH:return ExternalText.ui("ui_tavern_screen.holmes.pouch_text", "铸币 +3")
 
-	if card.def_id=="TB_BaconShop_HP_101t2":return ExternalText.phrase("ui_tavern_screen.spell_description.915fd634b008", "说明待补充 · %d") % int(card.get("reward_tier",1))
+	if card.def_id in ["TB_BaconShop_HP_101t2","BG_TRIPLE_REWARD_R92","TB_BaconShop_Triples_01"]:
+		var tier=int(card.get("reward_tier",1))
+		if not card.has("reward_tier") and game!=null and in_match:
+			var player=presentation_player(card)
+			tier=mini(int(player.tier)+1,game.max_tavern_tier(player))
+		return "发现一个等级%d的随从。" % tier
 	var p=presentation_player(card)
 	var definition=registry.get_def(card.def_id).duplicate(true)
 	if not p.is_empty():
 		p=p.duplicate()
 		var gem=game.Quilboar.gem_bonus(game,p)
 		p["presentation_gem_attack"]=gem.x;p["presentation_gem_health"]=gem.y
-		var aura=game.spell_aura(p)
+		var aura=game.spell_aura(p,definition)
 		definition["aura_attack"]=aura.x;definition["aura_health"]=aura.y
 	definition["instance_context"]=card
+	if card.has("held_buff"):definition["held_buff"]=card.held_buff
 	return SpellText.body(definition,p,rich)
 func card_description_rich(card: Dictionary) -> String:
 	return SpellText.escape(card_description(card)).replace(SpellText.escape(content_body(card)),content_body(card,true))
 
 func content_body(card: Dictionary,rich: bool=false) -> String:
+	if card.has("creation_parts"):
+		var combined: String=game.Creation.stats_text(game,card)
+		return SpellText.escape(combined) if rich else combined
+	if card.get("creation_option",false):
+		var text=str(game.play_definition(card).text)
+		return (SpellText.escape(text) if rich else text) if not text.is_empty() else ExternalText.ui("ui.undead_creation.no_effect","无额外效果")
 	var d=registry.get_def(card.def_id)
 	var computed=_computed_spell_description(card,rich) if d.kind=="spell" else _computed_elemental_description(card,rich)
 	if preload("res://ui/effect_progress_presentation.gd").supported(d):computed=preload("res://ui/effect_progress_presentation.gd").body(d,card)
@@ -177,8 +200,11 @@ func _computed_elemental_description(card: Dictionary,rich: bool=false) -> Strin
 
 	var p=presentation_player(card)
 	var definition=registry.get_def(card.def_id).duplicate(true)
-	definition.text=preload("res://ui/dynamic_state_presentation.gd").minion_body(definition,card)
+	definition.text=preload("res://ui/dynamic_state_presentation.gd").minion_body(definition,card,registry,int(game.state.round) if game!=null else 1)
 	if definition.effects.any(func(e):return e.get("handler","")=="round13"):return preload("res://ui/round13_presentation.gd").minion(game,definition,card,p,rich)
+	if definition.effects.any(func(e):return e.get("handler","")=="round14"):return preload("res://ui/mech_presentation.gd").body(definition,card,p,rich)
+	if definition.effects.any(func(e):return e.get("handler","")=="round15"):return preload("res://ui/dragon_presentation.gd").body(definition,card,p,rich)
+	if definition.effects.any(func(e):return e.get("handler","") in ["round_abn","round_deity","kwnum","abn_incubate","abn_ritual"]) or definition.get("deity",false):return preload("res://ui/aberration_presentation.gd").body(definition,card,p,rich)
 	if definition.effects.any(func(e):return e.get("handler","")=="round12") or definition.id in ["BG28_603t","BG28_603t_G"]:return preload("res://ui/beast_presentation.gd").body(definition,card,p,rich)
 	if definition.effects.any(func(e):return e.get("handler","")=="round11"):return preload("res://ui/murloc_presentation.gd").body(game,definition,card,p,rich)
 	if definition.effects.any(func(e):return e.get("handler","")=="round10"):return preload("res://ui/demon_presentation.gd").body(definition,card,p,game.state.round if game!=null else 1,rich)
@@ -196,8 +222,12 @@ func _computed_elemental_card_body(card: Dictionary) -> String:
 	if preload("res://ui/effect_progress_presentation.gd").supported(registry.get_def(card.def_id)):
 		return preload("res://ui/effect_progress_presentation.gd").body(registry.get_def(card.def_id),card,true)
 	var p=presentation_player(card)
-	var definition=registry.get_def(card.def_id).duplicate(true);definition.text=preload("res://ui/dynamic_state_presentation.gd").minion_body(definition,card)
+	var definition=registry.get_def(card.def_id).duplicate(true)
+	definition.text=preload("res://ui/dynamic_state_presentation.gd").minion_body(definition,card,registry,int(game.state.round) if game!=null else 1)
 	if definition.effects.any(func(e):return e.get("handler","")=="round13"):return preload("res://ui/round13_presentation.gd").minion(game,definition,card,p,true)
+	if definition.effects.any(func(e):return e.get("handler","")=="round14"):return preload("res://ui/mech_presentation.gd").body(definition,card,p,true)
+	if definition.effects.any(func(e):return e.get("handler","")=="round15"):return preload("res://ui/dragon_presentation.gd").body(definition,card,p,true)
+	if definition.effects.any(func(e):return e.get("handler","") in ["round_abn","round_deity","kwnum","abn_incubate","abn_ritual"]) or definition.get("deity",false):return preload("res://ui/aberration_presentation.gd").body(definition,card,p,true)
 	if definition.effects.any(func(e):return e.get("handler","")=="round12") or definition.id in ["BG28_603t","BG28_603t_G"]:return preload("res://ui/beast_presentation.gd").body(definition,card,p,true)
 	if definition.effects.any(func(e):return e.get("handler","")=="round11"):return preload("res://ui/murloc_presentation.gd").body(game,definition,card,p,true)
 	if definition.effects.any(func(e):return e.get("handler","")=="round10"):return preload("res://ui/demon_presentation.gd").body(definition,card,p,game.state.round if game!=null else 1,true)
@@ -302,40 +332,70 @@ func menu() -> void:
 		menu_seed=0;menu_ui.preparation=preload("res://ui/match_preparation.gd").new()
 	history_open=false
 	clear_pending_play();selected_spell=-1;power_target=false;right_spell_intent=-1;activated_source=-1
-	in_match=false;game=null;active_choice="";timer_label=null;toast=null
+	in_match=false;game=null;active_choice="";timer_label=null;toast=null;ai_battle=false;ai_resume_remaining=-1.0
 	for node_name in ["ConsumptionFeedback","Round133Feedback"]:
 		var feedback=get_node_or_null(node_name)
 		if feedback:remove_child(feedback);feedback.queue_free()
 	menu_ui.home()
 func start_match(hero: String) -> void:
 	if in_match or ui_blocked():return
+	ai_battle=false;ai_resume_remaining=-1.0
 	autosave_enabled=true
 	var seed_value=menu_seed
 	game=MatchEngine.new(registry)
-	var error=game.start(seed_value,hero)
+	last_warband_saved=false
+	var error=game.start(seed_value,hero,MatchEngine.TimewarpSpells.load_warband())
 	if error!="":status_message=ExternalText.ui("ui_tavern_screen.start_match.b33b0325e62d", "此英雄不符合本局种族：")+error;menu();return
+	game.state["ai_action_limit"]=45
+	game.state["ai_choice_limit"]=128
+	game.state["ai_retry_action_budget"]=true
+	game.state["ai_composition_value_seats"]=range(1,8)
+	game.state["ai_replacement_value_seats"]=range(1,8)
 	selected_board=-1; selected_spell=-1; power_target=false; active_choice=""; status_message=ExternalText.ui("ui_tavern_screen.start_match.cb73e9b902a1", "点击酒馆卡牌购买，点击手牌打出。")
 	in_match=true;frame_index=0;frame_accumulator=0;tick_accumulator=0;combat_presentation={};playback_skipped=false;battle_return_remaining=-1.0
 	render_match();maybe_round_start_autosave()
+func start_ai_battle(hero: String) -> void:
+	if in_match or ui_blocked():return
+	autosave_enabled=false
+	last_warband_saved=true
+	game=MatchEngine.new(registry)
+	var error=game.start(menu_seed,hero)
+	if error!="":
+		status_message="AI 对战无法开始："+error;ai_battle=false;menu();return
+	game.state["ai_battle"]=true
+	game.state["confirmation_enabled"]=false
+	ai_battle=true;ai_resume_remaining=-1.0
+	selected_board=-1;selected_spell=-1;power_target=false;active_choice="";status_message="AI 对战 · 八人自动经营与观战"
+	in_match=true;frame_index=0;frame_accumulator=0;tick_accumulator=0;combat_presentation={};playback_skipped=false;battle_return_remaining=-1.0
+	render_match()
+func has_saved_game() -> bool:
+	return FileAccess.file_exists(save_path) or FileAccess.file_exists(save_path+".bak")
 func load_game() -> void:
+	ai_battle=false;ai_resume_remaining=-1.0
+	last_warband_saved=false
 	autosave_enabled=true
 	game=MatchEngine.new(registry)
-	var error=game.load_from("user://open_save.json")
+	var error=game.load_from(save_path)
 	if error=="NUMERIC_PROFILE_MISMATCH":status_message=ExternalText.ui("resource_packs.save_mismatch","此存档的资源包数值不同。请安装对应资源包后继续，或重新开局。");menu();return
 	if error!="": status_message=ExternalText.ui("ui_tavern_screen.load_game.afe99b8dbae6", "无法继续：")+error; menu(); return
+	last_warband_saved=game.state.phase=="finished" or not game.state.players[0].alive
 	in_match=true; frame_index=0;frame_accumulator=0;tick_accumulator=0;playback_skipped=false;battle_return_remaining=-1.0; selected_spell=-1; selected_board=-1; power_target=false
-	status_message=ExternalText.ui("ui_tavern_screen.load_game.f6e558521d73", "已恢复存档，随机状态与候选保持。"); render_match()
+	status_message=ExternalText.ui("ui_tavern_screen.load_game.backup_recovered", "已从上一份备份继续对局。") if game.loaded_from_backup else ExternalText.ui("ui_tavern_screen.load_game.f6e558521d73", "已恢复存档，随机状态与候选保持。")
+	render_match()
 func save_game(show_message: bool=true) -> void:
 	if game==null:return
+	if ai_battle:
+		if show_message:status_message="AI 观战不会覆盖普通单人存档"
+		return
 	var checkpoint=game.state.get("round_start_autosave",{})
 	var retry=show_message and checkpoint.get("status","")=="failed"
 	if retry:checkpoint.status="saved";checkpoint.erase("error")
-	last_save_error=game.save_to("user://open_save.json")
+	last_save_error=game.save_to(save_path)
 	if retry and last_save_error!=OK:checkpoint.status="failed";checkpoint["error"]=last_save_error
 	if show_message or last_save_error!=OK: status_message=ExternalText.ui("ui_tavern_screen.save_game.2223a78487d0", "对局已保存") if last_save_error==OK else ExternalText.ui("ui_tavern_screen.save_game.30f339e1afcd", "保存失败：")+error_string(last_save_error)
 	if toast: toast.text=status_message
 func maybe_round_start_autosave() -> void:
-	if not autosave_enabled or not in_match or game==null:return
+	if ai_battle or not autosave_enabled or not in_match or game==null:return
 	var checkpoint=game.state.get("round_start_autosave",{})
 	if checkpoint.get("status","")=="failed":
 		status_message=ExternalText.ui("ui_tavern_screen.save_game.30f339e1afcd", "保存失败：")+error_string(int(checkpoint.get("error",ERR_FILE_CANT_WRITE)))+" · 请手动保存重试"
@@ -383,19 +443,22 @@ func set_reduced_motion(value: bool) -> void:
 func sync_preferences() -> void:
 	if game!=null:
 		game.state["fast_mode_level"]=fast_mode_level if fast_mode_enabled else 0
-		game.state["confirmation_enabled"]=confirmation_enabled
+		if not ai_battle:game.state["confirmation_enabled"]=confirmation_enabled
 		game.state["r134_reduced_motion"]=reduced_motion_enabled
 func cancel_auto_intent() -> void:
 	right_spell_intent=-1
 	if game==null:return
 	if game.state.has("confirmation"):
-		game.act(0,"cancel_confirmation",{"confirmation_id":game.state.confirmation.id})
+		act_with_playback("cancel_confirmation",{"confirmation_id":game.state.confirmation.id})
 	game.stop_auto_chain()
 func toggle_confirmation() -> void:
 	set_confirmation(not confirmation_enabled)
 func render_confirmation() -> void:
 	var intent=game.state.confirmation
-	var v=modal(ExternalText.ui("ui_tavern_screen.render_confirmation.1b727db67dc5", "此效果需手动继续") if intent.action=="manual_effect" else ExternalText.ui("ui_tavern_screen.render_confirmation.e73ef24093de", "确认")+(ExternalText.ui("ui_tavern_screen.render_confirmation.639ae3ac17b3", "出售") if intent.action=="sell" else ExternalText.ui("ui_tavern_screen.render_confirmation.e0a4ac3b5102", "消灭"))+"："+registry.get_def(intent.target_id).name)
+	var action_text=ExternalText.ui("ui_tavern_screen.render_confirmation.e0a4ac3b5102", "消灭")
+	if intent.action=="sell":action_text=ExternalText.ui("ui_tavern_screen.render_confirmation.639ae3ac17b3", "出售")
+	if intent.action=="consume":action_text="吞食"
+	var v=modal(ExternalText.ui("ui_tavern_screen.render_confirmation.1b727db67dc5", "此效果需手动继续") if intent.action=="manual_effect" else ExternalText.ui("ui_tavern_screen.render_confirmation.e73ef24093de", "确认")+action_text+"："+registry.get_def(intent.target_id).name)
 	v.add_child(label(" · ".join(intent.reasons),18,GOLD))
 	v.add_child(label(ExternalText.ui("ui_tavern_screen.render_confirmation.86eff72c2faf", "取消将保留已经结算的效果，并停止后续操作。"),16))
 	var overlay=get_node("ChoiceOverlay")
@@ -416,11 +479,14 @@ func can_action(kind: String,payload: Dictionary={}) -> bool:
 	var p=game.state.players[0]
 	if not p.alive or not p.choices.is_empty(): return false
 	match kind:
-		"upgrade": return int(p.tier)<6 and int(p.coins)>=int(p.upgrade_cost)
+		"upgrade": return int(p.tier)<game.max_tavern_tier(p) and int(p.coins)>=int(p.upgrade_cost)
 		"refresh": return game.Payment.refresh(game,p).available
 		"buy": return game.preview_action(0,"buy",payload).accepted
 		"open_choice":
 			var category=str(payload.get("category",""))
+			# Season 15: the Timewarped Tavern replaces match-wide Gift/Trinket offers.
+			if not game.Timewarp.matchwide(category):return false
+			if category=="timewarp":return game.Timewarp.tavern_open(p)
 			if category!="gift":return game.R13Items.available(game,p,category)
 			if category not in ["lesser","greater","gift"]: return false
 			if p.sessions.has(category) and not p.sessions[category].resolved: return true
@@ -487,7 +553,7 @@ func remembered_spell_preview(source: Dictionary,p: Dictionary) -> Dictionary:
 	var remembered=registry.get_def(str(p.get("last_tavern_spell","")))
 	if remembered.is_empty():return {"text":"施法记忆为空"}
 	var spell=remembered.duplicate(true)
-	var aura=game.spell_aura(p)
+	var aura=game.spell_aura(p,spell)
 	spell["aura_attack"]=aura.x
 	spell["aura_health"]=aura.y
 	var summary=ExternalText.describe(spell,{},p,SpellText.body(spell,p),"compact")
@@ -498,19 +564,22 @@ func trinket_tooltip(item: Dictionary,p: Dictionary) -> String:
 	var d=registry.get_def(str(item.id))
 	var details=[preload("res://ui/dynamic_state_presentation.gd").trinket_body(d,item,p,int(game.state.round))]
 	if d.effects.any(func(e):return e.get("handler","")=="round9"):details=[preload("res://ui/pirate_presentation.gd").body(d,item,p)]
+	if d.effects.any(func(e):return e.get("handler","")=="round14"):details=[preload("res://ui/mech_presentation.gd").item(d,item,p,game.state.round if game!=null else 1)]
+	if d.effects.any(func(e):return e.get("handler","")=="round15"):details=[preload("res://ui/dragon_presentation.gd").item(d,item,p,game.state.round if game!=null else 1)]
+	if d.effects.any(func(e):return e.get("handler","") in ["round_abn","round_deity","kwnum"]):details=[preload("res://ui/aberration_presentation.gd").item(d,item,p,game.state.round if game!=null else 1)]
 	if d.effects.any(func(e):return e.get("handler","")=="round8"):details=[preload("res://ui/quilboar_presentation.gd").body(d,item,p)]
 	if d.effects.any(func(e):return e.get("handler","")=="round11"):details=[preload("res://ui/murloc_presentation.gd").trinket(game,p,item)]
-	if str(item.get("bound_tribe",""))!="": details.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.edc179c9b3d7", "说明待补充")+str(item.bound_tribe))
+	if str(item.get("bound_tribe",""))!="" and (not d.get("_guide_text",false) or str(item.bound_tribe) not in details[0]): details.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.edc179c9b3d7", "对应种族：")+str(item.bound_tribe))
 	var values=[]
 	for effect_spec in d.get("effects",[]):
 		match str(effect_spec.get("handler","")):
-			"coin_cap": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.dc93ae057ec1", "说明待补充 · %d") % int(p.cap_bonus))
-			"free_refresh": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.b119ab5f1a9a", "说明待补充 · %d") % int(p.free_refresh))
-			"upgrade_discount": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.ddbcc9d710c7", "说明待补充 · %d") % int(p.upgrade_cost))
-			"coins": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.61c2edef6538", "说明待补充 · %d") % int(p.coins))
+			"coin_cap": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.dc93ae057ec1", "铸币上限额外 +%d") % int(p.cap_bonus))
+			"free_refresh": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.b119ab5f1a9a", "免费刷新%d次") % int(p.free_refresh))
+			"upgrade_discount": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.ddbcc9d710c7", "升级花费%d币") % int(p.upgrade_cost))
+			"coins": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.61c2edef6538", "现有%d币") % int(p.coins))
 			"heart": pass
-			"summon_shield","reborn_copy": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.f93c684bfea7", "说明待补充 · %d") % maxi(0,int(effect_spec.limit)-int(item.get("combat_uses",0))))
-			"avenge_spell": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.efd652845e86", "说明待补充 · %d") % int(item.get("avenge_avenge_spell",0)))
+			"summon_shield","reborn_copy": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.f93c684bfea7", "本场剩余%d次") % maxi(0,int(effect_spec.limit)-int(item.get("combat_uses",0))))
+			"avenge_spell": values.append(ExternalText.phrase("ui_tavern_screen.trinket_tooltip.efd652845e86", "复仇进度%d/4") % int(item.get("avenge_avenge_spell",0)))
 	if not values.is_empty(): details.append(" · ".join(values))
 	return str(d.name)+"\n"+"\n".join(details)
 func display_coin_cap(p: Dictionary) -> int:
@@ -519,6 +588,18 @@ func coin_count_text(p: Dictionary) -> String:
 	return "%d/%d" % [int(p.coins),display_coin_cap(p)]
 func _process(delta: float) -> void:
 	if not in_match or game==null: return
+	if ai_battle:
+		if not game.state.paused:
+			advance_ai_battle(delta)
+			if not in_match or game==null:return
+		for node_name in ["Undo","ChoiceUndo"]:
+			var ai_undo_button=find_child(node_name,true,false)
+			if ai_undo_button:update_undo_button(ai_undo_button)
+		keyword_fx.synchronize(game)
+		keyword_fx.prune(self)
+		keyword_fx.advance(delta,game.state.paused)
+		keyword_fx_choice()
+		return
 	for node_name in ["Undo","ChoiceUndo"]:
 		var undo_button=find_child(node_name,true,false)
 		if undo_button:update_undo_button(undo_button)
@@ -534,11 +615,12 @@ func _process(delta: float) -> void:
 		if sale_button:sale_button.disabled=selected_board<0 or game.R134.sale_blocked(game.state.players[0])
 		var sale_hint=screen.find_child("WheelSaleHint",true,false)
 		if sale_hint:sale_hint.text=ExternalText.ui("ui_tavern_screen._process.245366921f3a", "轮盘未结束 · 可跳过动画后出售") if game.R134.sale_blocked(game.state.players[0]) else ExternalText.ui("ui_tavern_screen._process.cff22d746683", "拖动场上随从至此出售")
-		if not game.state.paused and (game.state.get("r134_end_requested",false) or game.state.players.any(func(p):return game.R134.pending(p))):game.act(0,"wheel_advance")
+		if not game.state.paused and (game.state.get("r134_end_requested",false) or game.state.players.any(func(p):return game.R134.pending(p))):
+			if advance_recruit_clock("wheel_advance"):return
 		tick_accumulator+=delta
 		if tick_accumulator>=1.0:
 			tick_accumulator=0
-			if not game.state.paused: game.act(0,"tick",{"ms":1000})
+			if not game.state.paused and advance_recruit_clock("tick",{"ms":1000}):return
 			if is_instance_valid(timer_label): timer_label.text=timer_text()
 			if int(game.state.remaining_ms)<=0:
 				if game.state.players[0].choices.is_empty(): command("end")
@@ -561,6 +643,145 @@ func _process(delta: float) -> void:
 				else:begin_battle_return()
 				render_match()
 	maybe_round_start_autosave()
+func ai_living_seats() -> Array:
+	var seats: Array=[]
+	for player in game.state.players:
+		if bool(player.get("alive",false)):seats.append(int(player.id))
+	return seats
+func pause_ai_battle(reason: String) -> void:
+	status_message="AI 观战暂停："+reason
+	if reason in ["ACTION_BUDGET","AI_OPPONENT_ACTION_BUDGET"]:
+		var current_limit=maxi(45,int(game.state.get("ai_action_limit",45)))
+		game.state["ai_action_limit"]=mini(10000,current_limit*2)
+		if int(game.state.ai_action_limit)<=current_limit:game.state["ai_battle_blocked"]=true
+	elif reason in ["CHOICE_BUDGET","AI_OPPONENT_CHOICE_BUDGET"]:
+		var current_limit=maxi(1,int(game.state.get("ai_choice_limit",128)))
+		game.state["ai_choice_limit"]=mini(10000,maxi(128,current_limit*2))
+		if int(game.state.ai_choice_limit)<=current_limit:game.state["ai_battle_blocked"]=true
+	else:
+		game.state["ai_battle_blocked"]=true
+		game.state["ai_battle_block_reason"]=reason
+	game.state.paused=true
+	render_match()
+func ai_clear_wheels() -> bool:
+	if game.state.phase!="recruit":return true
+	for player in game.state.players:
+		if not bool(player.get("alive",false)):continue
+		for task in player.get("r134",{}).get("wheel",[]):
+			task["skip_requested"]=true
+			task["ui_elapsed"]=6.2
+	if game.state.players.any(func(player):return bool(player.get("alive",false)) and game.R134.sale_blocked(player)):
+		var response=game.act(0,"wheel_advance")
+		if not response.get("accepted",false):
+			pause_ai_battle(str(response.get("error_code","WHEEL_REJECTED")))
+			return false
+	return true
+func ai_advance_cursor() -> bool:
+	if game.state.has("confirmation"):
+		var held: Dictionary=game.state.get("confirmation",{})
+		var response=game.act(0,"confirm_action",{"confirmation_id":str(held.get("id",""))})
+		if not response.get("accepted",false):
+			pause_ai_battle(str(response.get("error_code","CONFIRM_REJECTED")))
+			return false
+		render_match()
+		return true
+	if game.state.has("round_start_cursor"):
+		for player in game.state.players:
+			if not bool(player.get("alive",false)):continue
+			if not player.get("choices",[]).is_empty():
+				var choice: Dictionary=player.choices[0]
+				var indices=game.Choices.eligible(game,player,choice) if choice.get("kind","") in ["r133_route","r133_secret"] else range(choice.get("options",[]).size())
+				if indices.is_empty():
+					pause_ai_battle("回合开始没有合法选项")
+					return false
+				var response=game.act(int(player.id),"choose",{"index":int(indices[0]),"session_id":str(choice.get("session_id",""))})
+				if not response.get("accepted",false):
+					pause_ai_battle(str(response.get("error_code","CHOICE_REJECTED")))
+					return false
+				render_match()
+				return true
+		var response=game.act(0,"tick",{"ms":0})
+		if not response.get("accepted",false):
+			pause_ai_battle(str(response.get("error_code","ROUND_START_REJECTED")))
+			return false
+		render_match()
+		return true
+	if game.state.has("recruit_end_pending"):
+		var response=game.act(0,"end")
+		if not response.get("accepted",false):
+			pause_ai_battle(str(response.get("error_code","RECRUIT_END_REJECTED")))
+			return false
+		render_match()
+		return true
+	return false
+func advance_ai_battle(delta: float) -> void:
+	# UI animation and FX run here. Gameplay advancement below uses act() directly
+	# so it cannot enter the human player's normal recruit clock or playback path.
+	if not ai_clear_wheels():return
+	if ai_advance_cursor():return
+	if game.state.phase=="recruit":
+		if ai_resume_remaining>0.0:
+			ai_resume_remaining=maxf(0.0,ai_resume_remaining-delta)
+			if ai_resume_remaining>0.0:return
+		var seats=ai_living_seats()
+		if seats.size()<=1:
+			var finished=game.act(0,"end")
+			if not finished.get("accepted",false):
+				pause_ai_battle(str(finished.get("error_code","MATCH_FINISH_REJECTED")))
+				return
+			render_match()
+			return
+		if int(seats[0])==0 and bool(game.state.players[0].get("alive",false)):
+			var report=game.run_ai(0,int(game.state.get("ai_action_limit",45)),int(game.state.get("ai_choice_limit",128)))
+			if int(report.get("rejected",0))>0 or bool(report.get("stalled",false)) or game.state.has("round_start_cursor") or game.state.has("recruit_end_pending") or game.state.has("confirmation"):
+				pause_ai_battle(str(report.get("reason","HOST_NOT_READY")))
+				return
+			if game.state.phase!="recruit":render_match();return
+		var response=act_with_playback("end",{})
+		if not response.get("accepted",false):
+			pause_ai_battle(str(response.get("error_code","END_REJECTED")))
+			return
+		ai_resume_remaining=AI_RECRUIT_SECONDS
+		render_match()
+		return
+	if game.state.phase=="combat":
+		if battle_return_remaining<0.0:
+			frame_accumulator+=delta
+			var frames=game.state.get("combat_frames",[])
+			if frames.is_empty() or frame_accumulator>=AI_FRAME_SECONDS:
+				frame_accumulator=0.0
+				if frame_index<frames.size()-1:frame_index+=1
+				else:battle_return_remaining=AI_BATTLE_RETURN_SECONDS
+				render_match()
+			return
+		battle_return_remaining=maxf(0.0,battle_return_remaining-delta)
+		if battle_return_remaining<=0.0:
+			var response=game.act(0,"continue")
+			if not response.get("accepted",false):
+				pause_ai_battle(str(response.get("error_code","CONTINUE_REJECTED")))
+				return
+			ai_resume_remaining=AI_RECRUIT_SECONDS
+			render_match()
+			return
+		var label_node=screen.find_child("BattleReturnCountdown",true,false)
+		if label_node:label_node.text=battle_return_text()
+		return
+	if game.state.phase=="finished":
+		battle_return_remaining=-1.0
+		ai_resume_remaining=-1.0
+		return
+func act_with_playback(kind: String,payload: Dictionary) -> Dictionary:
+	var was_recruiting=game.state.phase=="recruit"
+	var response=game.act(0,kind,payload)
+	if response.accepted and was_recruiting and game.state.phase=="combat":
+		playback_skipped=false;battle_return_remaining=-1.0;frame_accumulator=0;frame_index=0;combat_presentation={}
+	return response
+func advance_recruit_clock(kind: String,payload: Dictionary={}) -> bool:
+	act_with_playback(kind,payload)
+	if game.state.phase=="recruit" and choice_view_identity()==choice_view_key:return false
+	render_match()
+	maybe_round_start_autosave()
+	return true
 func _input(event: InputEvent) -> void:
 	if ui_blocked():return
 	if history_open:
@@ -578,7 +799,7 @@ func timer_text() -> String:
 	return (ExternalText.ui("ui_tavern_screen.timer_text.724d359ec409", "已暂停  ") if game.state.paused else "")+"%02d:%02d" % [int(float(sec)/60.0),sec%60]
 func update_undo_button(b: Button) -> void:
 	var info=game.undo_info()
-	var names={"buy":"购买","sell":"出售","play":"打出","fast_play":"快捷打出","fast_play_sell":"打出并出售","move":"换位","shop_move":"酒馆换位","refresh":"刷新","upgrade":"升级","power":"英雄技能","activate":"随从技能","freeze":"冻结","open_choice":"打开选择","resolve_choice":"选择","refresh_choice":"刷新选项","defer_choice":"稍后选择","choose":"选择","choose_target":"选择目标","confirm_action":"确认","cancel_confirmation":"取消确认","cancel_choice":"取消选择"}
+	var names={"buy":"购买","sell":"出售","play":"打出","fast_play":"快捷打出","fast_play_sell":"打出并出售","move":"换位","shop_move":"酒馆换位","refresh":"刷新","upgrade":"升级","power":"英雄技能","activate":"随从技能","freeze":"冻结","timewarp_buy":"购买时空扭曲商品","timewarp_close":"离开时空扭曲酒馆","open_choice":"打开选择","resolve_choice":"选择","refresh_choice":"刷新选项","defer_choice":"稍后选择","choose":"选择","choose_target":"选择目标","confirm_action":"确认","cancel_confirmation":"取消确认","cancel_choice":"取消选择"}
 	b.disabled=not info.available;b.text="撤销 %d：%s" % [int(info.depth),str(names.get(info.label,info.label))] if info.available else "撤销不可用"
 	b.tooltip_text="当前可连续回退%d步；使用次数不限；不跨回合。" % int(info.depth) if info.available else info.reason
 func undo_last_operation() -> void:
@@ -594,6 +815,8 @@ func undo_last_operation() -> void:
 	status_message="已撤销上一项招募操作 · 还可回退%d步" % int(game.undo_info().depth);render_match()
 func command(kind: String,payload: Dictionary={}) -> void:
 	if kind=="continue" and (game==null or game.state.phase!="combat"):return
+	if ai_battle and kind not in ["pause","continue"]:return
+	if ai_battle and game!=null and bool(game.state.get("ai_battle_blocked",false)):return
 	if kind=="undo":undo_last_operation();return
 	if kind not in ["play","fast_play","pause","tick"]:right_spell_intent=-1
 	if not pending_play.is_empty() and kind not in ["play","pause","tick"]: clear_pending_play()
@@ -612,21 +835,28 @@ func command(kind: String,payload: Dictionary={}) -> void:
 		consumption=preload("res://ui/consumption_feedback.gd").new();consumption.host=self;add_child(consumption)
 	consumption.synchronize()
 	if kind in ["cancel_choice","continue"]:keyword_fx.cancel_intent()
-	var response=game.act(0,kind,payload)
+	var response=act_with_playback(kind,payload)
 	record_stage("authority:"+kind,started)
 	if response.accepted: clear_pending_play()
 	if not response.accepted:
-		var messages={"NOT_ENOUGH_COINS":ExternalText.ui("ui_tavern_screen.command.05107fb17ce5", "铸币不足"),"NOT_ENOUGH_HEALTH":ExternalText.ui("ui_tavern_screen.command.c07ad88dc00e", "血量不足"),"CARD_LOCKED":ExternalText.ui("ui_tavern_screen.command.0afca26b955b", "此牌尚未解锁，下一回合可以使用"),"HAND_FULL":ExternalText.ui("ui_tavern_screen.command.ea63321fc910", "手牌已满（16张）"),"RESULT_EXCEEDS_CAPACITY":ExternalText.ui("ui_tavern_screen.command.b9910ed5b471", "操作后阵容会超出容量，无法执行"),"POWER_COOLDOWN":ExternalText.ui("ui_tavern_screen.command.62fd03d79f00", "技能尚在冷却"),"POWER_LOCKED_UNTIL_TURN_3":ExternalText.ui("ui_tavern_screen.command.04d84ef8c18e", "第3回合解锁"),"BOARD_FULL":ExternalText.ui("ui_tavern_screen.command.d24839b76d03", "场上已满"),"TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.603a1408526a", "请点击一个随从作为目标"),"MANDATORY_CHOICE":ExternalText.ui("ui_tavern_screen.command.f31b89cb2ecb", "请先完成发现选择"),"FRIENDLY_UNDEAD_REQUIRED":ExternalText.ui("ui_tavern_screen.command.75806c1d0523", "请选择不同的己方场上亡灵"),"DIFFERENT_FAMILY_REQUIRED":ExternalText.ui("ui_tavern_screen.command.403ea133675e", "请选择不同基础家族的己方亡灵（普通/金色同名均不可）"),"ALREADY_ACTIVATED":ExternalText.ui("ui_tavern_screen.command.dca970e72b7e", "本回合已发动"),"MAGNETIC_TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.f28be7fae0b9", "请选择己方机械或亡灵"),"POWER_ALREADY_USED":ExternalText.ui("ui_tavern_screen.command.217352962b64", "本回合技能已使用"),"PASSIVE_POWER":ExternalText.ui("ui_tavern_screen.command.b55d3e0be186", "这是被动技能"),"WRONG_PHASE":ExternalText.ui("ui_tavern_screen.command.6825f024e91b", "当前阶段无法操作"),"SHOP_TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.8e49d221574a", "请选择合法的酒馆随从"),"BOARD_TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.80bd7dace179", "请选择己方场上随从"),"NO_LEGAL_TARGET":ExternalText.ui("ui_tavern_screen.command.8775b52557f4", "当前没有合法目标"),"NO_LEGAL_CANDIDATE":ExternalText.ui("ui_tavern_screen.command.6513c81143b9", "当前没有可生成的合法候选"),"POWER_NOT_IMPLEMENTED":ExternalText.ui("ui_tavern_screen.command.1b566465e244", "此技能效果尚未接入"),"ALREADY_GOLDEN":ExternalText.ui("ui_tavern_screen.command.9463c8f110d4", "此随从已经是金色"),"INSUFFICIENT_IMPLEMENTED_CANDIDATES":ExternalText.ui("ui_tavern_screen.command.65191cec2a88", "当前验证池候选不足；未扣币、未消耗随机状态"),"CHOICE_LOCKED":ExternalText.ui("ui_tavern_screen.command.41e115454449", "此入口尚未解锁"),"CHOICE_REFRESH_LIMIT":ExternalText.ui("ui_tavern_screen.command.6bcac3bcb82e", "本阶段刷新次数已用完"),"TRINKET_ALREADY_OWNED":ExternalText.ui("ui_tavern_screen.command.469fc79fb2c1", "已购买该阶段饰品"),"GIFT_LIMIT":ExternalText.ui("ui_tavern_screen.command.33925bcf2725", "黑赐本轮或整局购买次数已用完"),"PENDING_REWARDS":ExternalText.ui("ui_tavern_screen.command.e762c3c55c3d", "请先腾出手牌领取奖励")}
+		var messages={"NOT_ENOUGH_COINS":ExternalText.ui("ui_tavern_screen.command.05107fb17ce5", "铸币不足"),"NOT_ENOUGH_HEALTH":ExternalText.ui("ui_tavern_screen.command.c07ad88dc00e", "血量不足"),"CARD_LOCKED":ExternalText.ui("ui_tavern_screen.command.0afca26b955b", "此牌尚未解锁，下一回合可以使用"),"HAND_FULL":ExternalText.ui("ui_tavern_screen.command.ea63321fc910", "手牌已满（16张）"),"RESULT_EXCEEDS_CAPACITY":ExternalText.ui("ui_tavern_screen.command.b9910ed5b471", "操作后阵容会超出容量，无法执行"),"POWER_COOLDOWN":ExternalText.ui("ui_tavern_screen.command.62fd03d79f00", "技能尚在冷却"),"POWER_LOCKED_UNTIL_TURN_3":ExternalText.ui("ui_tavern_screen.command.04d84ef8c18e", "第3回合解锁"),"POWER_LOCKED_UNTIL_TIER_2":"酒馆等级达到2级时解锁","BOARD_FULL":ExternalText.ui("ui_tavern_screen.command.d24839b76d03", "场上已满"),"TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.603a1408526a", "请点击一个随从作为目标"),"MANDATORY_CHOICE":ExternalText.ui("ui_tavern_screen.command.f31b89cb2ecb", "请先完成发现选择"),"FRIENDLY_UNDEAD_REQUIRED":ExternalText.ui("ui_tavern_screen.command.75806c1d0523", "请选择不同的己方场上亡灵"),"DIFFERENT_FAMILY_REQUIRED":ExternalText.ui("ui_tavern_screen.command.403ea133675e", "请选择不同基础家族的己方亡灵（普通/金色同名均不可）"),"ALREADY_ACTIVATED":ExternalText.ui("ui_tavern_screen.command.dca970e72b7e", "本回合已发动"),"MAGNETIC_TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.f28be7fae0b9", "请选择己方机械或亡灵"),"POWER_ALREADY_USED":ExternalText.ui("ui_tavern_screen.command.217352962b64", "本回合技能已使用"),"PASSIVE_POWER":ExternalText.ui("ui_tavern_screen.command.b55d3e0be186", "这是被动技能"),"WRONG_PHASE":ExternalText.ui("ui_tavern_screen.command.6825f024e91b", "当前阶段无法操作"),"SHOP_TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.8e49d221574a", "请选择合法的酒馆随从"),"BOARD_TARGET_REQUIRED":ExternalText.ui("ui_tavern_screen.command.80bd7dace179", "请选择己方场上随从"),"NO_LEGAL_TARGET":ExternalText.ui("ui_tavern_screen.command.8775b52557f4", "当前没有合法目标"),"NO_LEGAL_CANDIDATE":ExternalText.ui("ui_tavern_screen.command.6513c81143b9", "当前没有可生成的合法候选"),"POWER_NOT_IMPLEMENTED":ExternalText.ui("ui_tavern_screen.command.1b566465e244", "此技能效果尚未接入"),"ALREADY_GOLDEN":ExternalText.ui("ui_tavern_screen.command.9463c8f110d4", "此随从已经是金色"),"INSUFFICIENT_IMPLEMENTED_CANDIDATES":ExternalText.ui("ui_tavern_screen.command.65191cec2a88", "当前验证池候选不足；未扣币、未消耗随机状态"),"CHOICE_LOCKED":ExternalText.ui("ui_tavern_screen.command.41e115454449", "此入口尚未解锁"),"CHOICE_REFRESH_LIMIT":ExternalText.ui("ui_tavern_screen.command.6bcac3bcb82e", "本阶段刷新次数已用完"),"TRINKET_ALREADY_OWNED":ExternalText.ui("ui_tavern_screen.command.469fc79fb2c1", "已购买该阶段饰品"),"GIFT_LIMIT":ExternalText.ui("ui_tavern_screen.command.33925bcf2725", "黑赐本轮或整局购买次数已用完"),"PENDING_REWARDS":ExternalText.ui("ui_tavern_screen.command.e762c3c55c3d", "请先腾出手牌领取奖励")}
 		status_message=messages.get(response.error_code,response.error_code)
 		if response.error_code=="WHEEL_ANIMATION_PENDING":status_message=ExternalText.ui("ui_tavern_screen.command.bec66a43f103", "轮盘尚未结束，请等待或跳过动画；暂停时请先恢复")
 		if response.error_code=="STALE_TRINKET_CANDIDATE":status_message=ExternalText.ui("ui_tavern_screen.command.6b5f76660049", "当前技能不允许选择这件饰品，请选择其他选项")
 		if response.error_code=="NO_TOUCH_TARGET":status_message=ExternalText.ui("ui_tavern_screen.command.60f352399be2", "BG28_830无法使用：酒馆中没有可点金的普通随从")
 	else:
 		status_message=ExternalText.ui("ui_tavern_screen.command.1a6a3e81fa61", "请选择合法目标，随后继续本次快捷结算") if game.state.get("auto_chain",{}).get("stage","")=="manual_target" else ExternalText.ui("ui_tavern_screen.command.9c550d3380cb", "操作已完成"); selected_spell=-1; right_spell_intent=-1; power_target=false; activated_source=-1
+		if kind=="choose":
+			for event in game.events.slice(int(response.event_start),int(response.event_end)):
+				if event.kind!="HolmesGuessResolved" or int(event.owner)!=0:continue
+				var id=str(event.payload.answer_id)
+				var answer=ExternalText.ui("ui_tavern_screen.holmes.empty_name", "空阵容") if id==game.R16.TimewarpHolmes.EMPTY_BOARD else str(registry.get_def(id).name)
+				status_message=ExternalText.ui("ui_tavern_screen.holmes.correct", "猜对了") if event.payload.correct else ExternalText.ui("ui_tavern_screen.holmes.incorrect", "猜错了，正确答案是%s") % answer
 		if kind in ["resolve_choice","defer_choice","end","continue"]: active_choice=""
 		if kind=="open_choice": active_choice=game.R136Slots.normalize(game,game.state.players[0],str(payload.category))
 		if kind=="power":active_choice=game.R136Slots.power_op(game,game.state.players[0],int(payload.get("slot_id",0)))
-		if kind=="end": playback_skipped=false; battle_return_remaining=-1.0; frame_accumulator=0; frame_index=0; status_message=ExternalText.ui("ui_tavern_screen.command.cfa14dd6ab7a", "自动战斗 · 可加速或跳过")
+		if kind=="end" and game.state.phase!="recruit":status_message=ExternalText.ui("ui_tavern_screen.command.cfa14dd6ab7a", "自动战斗 · 可加速或跳过")
+		if ai_battle and (kind=="end" or kind=="continue"):ai_resume_remaining=AI_RECRUIT_SECONDS
 		if kind in ["play","sell","continue"]: selected_board=-1
 		maybe_round_start_autosave()
 	started=Time.get_ticks_usec(); render_match(); record_stage("render:"+kind,started)
@@ -650,7 +880,7 @@ func battle_return_text() -> String:
 	if game.state.paused:return "已暂停 · %d 秒" % seconds
 	return ("自动查看结算 · %d 秒" if game.state.get("match_over",false) else "自动返回招募 · %d 秒") % seconds
 func begin_battle_return() -> void:
-	if battle_return_remaining<0.0:battle_return_remaining=BATTLE_RETURN_SECONDS
+	if battle_return_remaining<0.0:battle_return_remaining=AI_BATTLE_RETURN_SECONDS if ai_battle else BATTLE_RETURN_SECONDS
 func skip_combat() -> void:
 	if game==null or game.state.phase!="combat" or battle_return_remaining>=0.0:return
 	begin_battle_return()
@@ -658,6 +888,10 @@ func skip_combat() -> void:
 	frame_index=maxi(0,game.state.get("combat_frames",[]).size()-1)
 	render_match()
 func render_match() -> void:
+	if not ai_battle and not last_warband_saved and (game.state.phase=="finished" or not game.state.players[0].alive):
+		last_warband_saved=true
+		var error=MatchEngine.TimewarpSpells.store_warband(game)
+		if error!=OK:push_warning("Could not save the previous warband: "+error_string(error))
 	keyword_fx.synchronize(game)
 	if game.state.players[0].choices.is_empty():keyword_fx.active=keyword_fx.active.filter(func(v):return v.role!="choice")
 	sync_preferences()
@@ -697,8 +931,9 @@ func render_match() -> void:
 	header.add_child(label(ExternalText.ui("ui_tavern_screen.render_match.83932cc76f60", "  第 %d 回合") % game.state.round,23))
 	var s=stretch(); header.add_child(s)
 	timer_label=label(timer_text() if game.state.phase=="recruit" else ExternalText.ui("ui_tavern_screen.render_match.b896f7e006a8", "自动战斗") if game.state.phase=="combat" else ExternalText.ui("ui_tavern_screen.render_match.35fe6feef012", "对局结算"),24,GOLD); header.add_child(timer_label)
-	header.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.e55d2d5fac4f", "保存"),func():save_game(),"Save"))
-	header.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.c008f063456a", "返回"),request_menu,"Menu"))
+	header.add_child(button("⚙ 设置",menu_ui.open_settings,"ResultSettings"))
+	if not ai_battle:header.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.e55d2d5fac4f", "保存"),func():save_game(),"Save"))
+	header.add_child(button("结束观战" if ai_battle else ExternalText.ui("ui_tavern_screen.render_match.c008f063456a", "返回"),request_menu,"Menu"))
 	var status=label(ExternalText.ui("ui_tavern_screen.render_match.6e0d9b4aaf95", "开发验证池  ·  正式完整内容未全部实现  ·  种子 %d") % game.state.seed,14,MUTED); root.add_child(status)
 	var middle=HBoxContainer.new(); middle.size_flags_vertical=Control.SIZE_EXPAND_FILL; middle.add_theme_constant_override("separation",12); root.add_child(middle)
 	var standings=panel(middle); standings.get_parent().custom_minimum_size.x=185
@@ -721,7 +956,7 @@ func render_match() -> void:
 	else:
 		var winner=int(game.state.champion)
 		center.add_child(label(ExternalText.ui("ui_tavern_screen.render_match.d88b8af99e6e", "冠军：")+game.state.players[winner].name if winner>=0 else ExternalText.ui("ui_tavern_screen.render_match.041c9c03ef56", "对局结束"),40,GOLD))
-		center.add_child(label(ExternalText.ui("ui_tavern_screen.render_match.75d5ea25f2b0", "你的名次：第 %d 名") % p.rank,26))
+		center.add_child(label("0 号观战席名次：第 %d 名" % p.rank if ai_battle else ExternalText.ui("ui_tavern_screen.render_match.75d5ea25f2b0", "你的名次：第 %d 名") % p.rank,26))
 		center.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.b655f4a259f9", "再来一局"),request_menu,"NewMatch"))
 	var controls=panel(middle); controls.get_parent().custom_minimum_size.x=205
 	controls.add_theme_constant_override("separation",4)
@@ -733,7 +968,8 @@ func render_match() -> void:
 		var disabled=not p.alive
 		var refresh_node=button("",func():command("refresh"),"Refresh",disabled);controls.add_child(refresh_node);decorate_refresh(refresh_node)
 		controls.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.947d8165ab93", "解冻") if p.frozen else ExternalText.ui("ui_tavern_screen.render_match.9735bab88cd6", "冻结 · 免费"),func():command("freeze"),"Freeze",disabled))
-		controls.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.d04536d28a80", "升级 · %d币") % p.upgrade_cost if p.tier<6 else ExternalText.ui("ui_tavern_screen.render_match.c3cf5f7160cd", "已达6本"),func():command("upgrade"),"Upgrade",disabled or p.tier>=6))
+		var max_tier=game.max_tavern_tier(p)
+		controls.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.d04536d28a80", "升级 · %d币") % p.upgrade_cost if p.tier<max_tier else ExternalText.ui("ui_tavern_screen.render_match.c3cf5f7160cd", "已达%d本") % p.tier,func():command("upgrade"),"Upgrade",disabled or p.tier>=max_tier))
 		controls.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.81e0013c77ef", "英雄技能 · %d币") % game.power_cost(p),request_power,"Power",disabled))
 		controls.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.a71566015971", "继续计时") if game.state.paused else ExternalText.ui("ui_tavern_screen.render_match.37dd55a59866", "暂停"),func():command("pause"),"Pause"))
 		controls.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.88702828015b", "结束回合") if p.alive else ExternalText.ui("ui_tavern_screen.render_match.ec19581d35f8", "观战下一轮"),func():command("end"),"EndTurn"))
@@ -743,9 +979,14 @@ func render_match() -> void:
 		controls.add_child(button(ExternalText.ui("ui_tavern_screen.render_match.8735770c2979", "下一回合") if not game.state.get("match_over",false) else ExternalText.ui("ui_tavern_screen.render_match.9351b5bd3d24", "查看结算"),func():command("continue"),"Continue"))
 	controls.add_child(stretch())
 	if game.state.phase=="recruit" and p.alive:
-		controls.add_child(button(ExternalText.phrase("ui_tavern_screen.render_match.05c1ab510a31", "说明待补充"),func():command("open_choice",{"category":"lesser"}),"Lesser",game.state.round<6))
-		controls.add_child(button(ExternalText.phrase("ui_tavern_screen.render_match.1c050e066f89", "说明待补充"),func():command("open_choice",{"category":"greater"}),"Greater",game.state.round<9))
-		controls.add_child(button(ExternalText.phrase("ui_tavern_screen.render_match.34dd27d31117", "说明待补充"),func():command("open_choice",{"category":"gift"}),"Gift",game.state.round<3))
+		# S15 disables match-wide Trinkets (lesser/greater) and Dark Gifts; gate the
+		# buttons on matchwide() so they never appear in a Season-15 match.
+		if game.Timewarp.matchwide("lesser"):
+			controls.add_child(button(ExternalText.phrase("ui_tavern_screen.render_match.05c1ab510a31", "小型饰品"),func():command("open_choice",{"category":"lesser"}),"Lesser",game.state.round<6))
+		if game.Timewarp.matchwide("greater"):
+			controls.add_child(button(ExternalText.phrase("ui_tavern_screen.render_match.1c050e066f89", "大型饰品"),func():command("open_choice",{"category":"greater"}),"Greater",game.state.round<9))
+		if game.Timewarp.matchwide("gift"):
+			controls.add_child(button(ExternalText.phrase("ui_tavern_screen.render_match.34dd27d31117", "选择赐福"),func():command("open_choice",{"category":"gift"}),"Gift",game.state.round<3))
 	for item in p.trinkets:
 		controls.add_child(label(registry.get_def(item.id).name,13,GOLD))
 	toast=label(status_message.split("\n")[0],17,GOLD); toast.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; root.add_child(toast)
@@ -759,7 +1000,7 @@ func row_cards(parent: Node,title: String,cards: Array,zone: String) -> void:
 	scroll.custom_minimum_size.y=173; parent.add_child(scroll)
 	var row=HBoxContainer.new(); row.add_theme_constant_override("separation",8); scroll.add_child(row)
 	for c in cards: row.add_child(card_button(c,zone))
-	if cards.is_empty(): row.add_child(label(ExternalText.ui("ui_tavern_screen.row_cards.2979c78cac3c", "这里暂时没有随从"),18,MUTED))
+	if cards.is_empty(): row.add_child(label(ExternalText.ui("ui_tavern_screen.row_cards.2979c78cac3c", "此处暂无随从"),18,MUTED))
 func visible_spell_history() -> Array:
 	return game.spell_history.filter(func(entry):return int(entry.seq)<=history_cutoff)
 func open_spell_history() -> void:
@@ -806,6 +1047,20 @@ func render_hand(parent: Node,p: Dictionary) -> void:
 	if not p.pending_rewards.is_empty(): title+=ExternalText.ui("ui_tavern_screen.render_hand.d09372fb9963", "  ·  奖励已保留，腾出手牌后发放")
 	row_cards(parent,title+ExternalText.ui("ui_tavern_screen.render_hand.a430d64e3412", "  ·  点击打出；法术再点击目标"),p.hand,"hand")
 func card_button(card: Dictionary,zone: String,inline_description: bool=false) -> Button:
+	if zone=="choice" and card.def_id==game.R16.TimewarpHolmes.EMPTY_BOARD:
+		var empty=Button.new()
+		empty.name="HolmesEmptyBoard"
+		empty.text=ExternalText.ui("ui_tavern_screen.holmes.empty_name", "空阵容")
+		var definition=registry.get_def(card.def_id)
+		var body=str(definition.get("text", "")).strip_edges() if definition.get("_external_text", false) else ""
+		empty.tooltip_text=ExternalText.ui("ui_tavern_screen.holmes.empty_guess", "选择空阵容，答对可领取铸币奖励。") if body.is_empty() else body.replace("<i>", "").replace("</i>", "")
+		empty.custom_minimum_size=Vector2(190,280)
+		UISkin.button(empty,"option_card")
+		var art=image_for(card.def_id,Vector2(176,115))
+		art.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		art.offset_left=-88;art.offset_right=88;art.offset_top=14;art.offset_bottom=129
+		empty.add_child(art)
+		return empty
 	var d=game.play_definition(card) if game!=null and in_match else registry.get_def(card.def_id)
 	var b: Button
 	if inline_description:
@@ -832,16 +1087,19 @@ func card_button(card: Dictionary,zone: String,inline_description: bool=false) -
 	if d.get("golden",false) or highlighted: b.add_theme_stylebox_override("normal",box(Color("#3c3527"),GOLD,9))
 	var v=VBoxContainer.new(); v.mouse_filter=Control.MOUSE_FILTER_IGNORE; b.add_child(v)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT); v.offset_left=5; v.offset_right=-5; v.offset_top=5; v.offset_bottom=-5
-	var name_label=label(d.name,13,GOLD if d.get("golden",false) else TEXT)
+	var card_name=str(d.name)
+	if d.id==game.R16.TimewarpHolmes.COIN_POUCH and card_name==str(d.id):card_name=ExternalText.ui("ui_tavern_screen.holmes.pouch_name", "铸币奖励")
+	var name_label=label(card_name,13,GOLD if d.get("golden",false) else TEXT)
 	name_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS; name_label.custom_minimum_size.x=96; v.add_child(name_label)
-	v.add_child(image_for(d.id,Vector2(94,64 if gold_badge!="" else 80)))
+	v.add_child(image_for(game.Creation.art_id(card),Vector2(94,64 if gold_badge!="" else 80)))
 	if d.kind=="minion":
 		var stats=game.stats(card) if not card.has("attack") else Vector2i(int(card.attack),int(card.health))
 		v.add_child(label("%s / %s  ★%d" % [Presentation.number(stats.x),Presentation.number(stats.y),d.tier],17,GOLD))
 		var kw=Presentation.effective(card,game)
 		var tags=[]
+		var creation_option=card.get("creation_option",false)
+		var names=Presentation.names_map() if creation_option else {"TAUNT":ExternalText.ui("ui_tavern_screen.card_button.0238d1e3da2c", "嘲讽"),"REBORN":ExternalText.ui("ui_tavern_screen.card_button.b5a9c20568b6", "复生"),"DIVINE_SHIELD":ExternalText.ui("ui_tavern_screen.card_button.364ecf3c3959", "圣盾"),"WINDFURY":ExternalText.ui("ui_tavern_screen.card_button.bc1cb4e341a4", "风怒"),"VENOMOUS":ExternalText.ui("ui_tavern_screen.card_button.7d83e2137b93", "烈毒")}
 		for k in kw:
-			var names={"TAUNT":ExternalText.ui("ui_tavern_screen.card_button.0238d1e3da2c", "嘲讽"),"REBORN":ExternalText.ui("ui_tavern_screen.card_button.b5a9c20568b6", "复生"),"DIVINE_SHIELD":ExternalText.ui("ui_tavern_screen.card_button.364ecf3c3959", "圣盾"),"WINDFURY":ExternalText.ui("ui_tavern_screen.card_button.bc1cb4e341a4", "风怒"),"VENOMOUS":ExternalText.ui("ui_tavern_screen.card_button.7d83e2137b93", "烈毒")}
 			if k in names: tags.append(ExternalText.term(str(k),names[k]))
 		if not gift_counts.is_empty(): tags.append(ExternalText.ui("ui_tavern_screen.card_button.bdbc594d0d6f", "黑赐×")+str(shown_gifts.size()))
 		var tags_label=label(" ".join(tags),11,MUTED); tags_label.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS; v.add_child(tags_label)
@@ -849,8 +1107,12 @@ func card_button(card: Dictionary,zone: String,inline_description: bool=false) -
 			var gift_label=label(ExternalText.ui("ui_tavern_screen.card_button.1c77cae0f2d2", "黑赐 · ")+preload("res://ui/dynamic_state_presentation.gd").gifts(game,card),12,GOLD)
 			gift_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 			v.add_child(gift_label)
+		if creation_option:
+			var component_label=label(content_body(card),14,TEXT)
+			component_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+			v.add_child(component_label)
 	else:
-		v.add_child(label(ExternalText.phrase("ui_tavern_screen.card_button.a80a9437e4bd", "说明待补充 · %d") % int(d.prize_tier) if d.get("is_darkmoon_prize",false) else ExternalText.phrase("ui_tavern_screen.card_button.bd5cda029c79", "说明待补充 · %d / %s") % [d.get("cost",0),ExternalText.phrase("ui_tavern_screen.card_button.7b6e54ac41a3", "说明待补充") if d.get("payment_resource","")=="health" else ExternalText.phrase("ui_tavern_screen.card_button.3ebb80ebb72c", "说明待补充")],15,GOLD))
+		v.add_child(label(ExternalText.phrase("ui_tavern_screen.card_button.a80a9437e4bd", "奖励等级 %d") % int(d.prize_tier) if d.get("is_darkmoon_prize",false) else ExternalText.phrase("ui_tavern_screen.card_button.bd5cda029c79", "花费 %d %s") % [d.get("cost",0),ExternalText.phrase("ui_tavern_screen.card_button.7b6e54ac41a3", "生命") if d.get("payment_resource","")=="health" else ExternalText.phrase("ui_tavern_screen.card_button.3ebb80ebb72c", "铸币")],15,GOLD))
 		var effect_body=rich_label(spell_description(card,true),10)
 		effect_body.custom_minimum_size.x=180 if zone=="choice" else 96
 		effect_body.mouse_filter=Control.MOUSE_FILTER_IGNORE; v.add_child(effect_body)
@@ -907,10 +1169,15 @@ func card_clicked(card: Dictionary,zone: String) -> void:
 			command("play",args); return
 		clear_pending_play(); selected_spell=-1
 	if activated_source>=0:
-		if zone in ["board","shop"]:command("activate",{"instance_id":activated_source,"target_id":card.instance_id,"ability":activated_ability})
+		var targets=game.activate_availability(0,activated_source,activated_ability).targets
+		if int(card.instance_id) in targets:command("activate",{"instance_id":activated_source,"target_id":card.instance_id,"ability":activated_ability})
 		return
-	if power_target and zone in ["board","shop"]:
-		command("power",{"slot_id":selected_power_slot,"epoch":game.Powers.selected(game,game.state.players[0],selected_power_slot).epoch,"target_id":card.instance_id}); return
+	if power_target:
+		var availability=power_availability(selected_power_slot)
+		if availability.available and int(card.instance_id) in availability.targets:
+			var slot=game.Powers.selected(game,game.state.players[0],selected_power_slot)
+			command("power",{"slot_id":selected_power_slot,"epoch":slot.epoch,"target_id":card.instance_id})
+		return
 	if selected_spell>=0 and zone in ["board","shop"]:
 		var from_right=right_spell_intent==selected_spell and fast_mode_level==2
 		command("fast_play" if from_right else "play",{"instance_id":selected_spell,"target_id":card.instance_id,"right_click":from_right}); return
@@ -921,7 +1188,7 @@ func card_clicked(card: Dictionary,zone: String) -> void:
 		var d=game.play_definition(card) if game!=null and in_match else registry.get_def(card.def_id)
 		if d.kind=="minion" and game.requires_battlecry_target(d):
 			begin_minion_placement(int(card.instance_id),game.state.players[0].board.size())
-		elif (d.kind=="spell" and d.effects[0].get("target","none") in ["minion","friendly_minion","friendly_undead"]) or d.effects.any(func(e):return e.handler=="magnetic"):
+		elif (d.kind=="spell" and not d.effects.is_empty() and d.effects[0].get("target","none") in ["minion","friendly_minion","friendly_undead"]) or d.effects.any(func(e):return e.handler=="magnetic"):
 			selected_spell=int(card.instance_id); status_message=ExternalText.ui("ui_tavern_screen.card_clicked.9e73bb64d0a3", "已选择 ")+d.name+ExternalText.ui("ui_tavern_screen.card_clicked.fa6677491627", "：点击己方或酒馆随从"); render_match()
 		else: command("play",{"instance_id":card.instance_id})
 	elif zone=="board":
@@ -933,6 +1200,11 @@ func request_activate(ability: String="native") -> void:
 	if available.targets==[-1]: command("activate",{"instance_id":selected_board,"ability":ability});return
 	clear_pending_play()
 	activated_source=selected_board; selected_spell=-1; power_target=false
+	var target_prompt = str(available.get("target_prompt", ""))
+	if not target_prompt.is_empty() or available.get("target_zone", "") == "hand":
+		status_message = target_prompt if not target_prompt.is_empty() else "请选择手牌中的一张属性酒馆法术"
+		render_match()
+		return
 	var source=game.find_target(game.state.players[0],selected_board)
 	var r6=registry.get_def(source.def_id).effects.any(func(e):return e.get("handler","")=="round6")
 	var shop_target=available.targets.any(func(id):return game.find_index(game.state.players[0].shop,int(id))>=0)
@@ -947,12 +1219,15 @@ func request_power(slot_id: int=0) -> void:
 	selected_power_slot=slot_id
 	clear_pending_play()
 	activated_source=-1
+	power_target=false
 	var handler=game.Powers.handler(game,game.state.players[0],selected_power_slot)
-	var availability=ActionAvailability.power(game,game.state.players[0],selected_power_slot)
+	var availability=power_availability(selected_power_slot)
 	if not availability.available:
 		status_message=power_feedback_text(str(availability.reason)); render_match(); return
 	if not availability.targets.is_empty():
 		power_target=true; selected_spell=-1
+		if availability.get("target_zone","")=="hand":
+			status_message="英雄技能：点击一张手牌作为目标";render_match();return
 		if handler=="BG20_HERO_301p":
 			status_message="吞噬：点击要出售的己方场上随从；售后随机传递属性";render_match();return
 		status_message=ExternalText.ui("ui_tavern_screen.request_power.24b493a4fa2d", "英雄技能：点击")+(ExternalText.ui("ui_tavern_screen.request_power.d8bc4f49a922", "己方场上或酒馆") if handler=="reborn" else ExternalText.ui("ui_tavern_screen.request_power.8ebeca1ad080", "酒馆") if handler=="xyrella" else ExternalText.ui("ui_tavern_screen.request_power.f704bde0830b", "己方场上"))+ExternalText.ui("ui_tavern_screen.request_power.ca45d10ace47", "随从"); render_match()
@@ -1010,9 +1285,10 @@ func modal(title: String) -> VBoxContainer:
 		var toggle=button("",func():set_choice_view_hidden(not choice_view_hidden),"ChoiceVisibility")
 		overlay.add_child(toggle);toggle.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		toggle.offset_left=-190;toggle.offset_right=-18;toggle.offset_top=75;toggle.offset_bottom=121;toggle.z_index=1
-		var save=button(ExternalText.ui("ui_tavern_screen.render_match.e55d2d5fac4f", "保存"),save_game,"ChoiceSave")
-		overlay.add_child(save);save.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		save.offset_left=-304;save.offset_right=-202;save.offset_top=75;save.offset_bottom=121;save.z_index=1
+		if not ai_battle:
+			var save=button(ExternalText.ui("ui_tavern_screen.render_match.e55d2d5fac4f", "保存"),save_game,"ChoiceSave")
+			overlay.add_child(save);save.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+			save.offset_left=-304;save.offset_right=-202;save.offset_top=75;save.offset_bottom=121;save.z_index=1
 		var undo_button=button("",undo_last_operation,"ChoiceUndo");update_undo_button(undo_button)
 		overlay.add_child(undo_button);undo_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		undo_button.offset_left=-552;undo_button.offset_right=-316;undo_button.offset_top=75;undo_button.offset_bottom=121;undo_button.z_index=1
@@ -1037,7 +1313,7 @@ func render_power_choice(choice: Dictionary) -> void:
 		var detail=label(str(d.get("text","")),16);detail.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;detail.custom_minimum_size.x=520;row.add_child(detail)
 func render_choice(p: Dictionary) -> void:
 	var choice=p.choices[0]
-	if choice.kind=="r136_teach":preload("res://ui/round136_presentation.gd").teaching_choice(self,choice);return
+	if choice.kind in ["r136_teach","timewarp_teach_spell"]:preload("res://ui/round136_presentation.gd").teaching_choice(self,choice);return
 	if choice.kind=="r136_evidence":preload("res://ui/round136_presentation.gd").evidence_choice(self,choice);return
 	if choice.kind=="quest_offer":preload("res://ui/round135_presentation.gd").choice(self,choice);return
 	if choice_target_pending():return
@@ -1050,11 +1326,14 @@ func render_choice(p: Dictionary) -> void:
 			var overlay=get_node("ChoiceOverlay")
 			v.add_child(button(ExternalText.phrase(str(choice.options[i]),"说明待补充") if choice.kind=="quilboar_gold" else ExternalText.term(str(choice.options[i])),func():choose_visible(choice,i,overlay)))
 		return
-	var v=modal((ExternalText.phrase("ui_tavern_screen.render_choice.7f26d28bcc9f", "说明待补充 · %d") % int(choice.tier)) if choice.kind=="r134_prize" else ExternalText.phrase("ui_tavern_screen.render_choice.99a3e19f6d71", "说明待补充") if choice.kind=="r136_teach" else ExternalText.phrase("ui_tavern_screen.render_choice.45e99ddb4d6b", "说明待补充") if choice.kind=="r136_locket" else ExternalText.phrase("ui_tavern_screen.render_choice.8e2133b40a5b", "说明待补充") if choice.kind=="r134_spell" else ExternalText.phrase("ui_tavern_screen.render_choice.077507190051", "说明待补充") if choice.kind=="choose_one" and choice.get("double",false) else ExternalText.phrase("ui_tavern_screen.render_choice.e4d2bdef85e0", "说明待补充") if p.choices[0].kind=="choose_one" else ExternalText.phrase("ui_tavern_screen.render_choice.3bf0f4f28da9", "说明待补充") if p.choices[0].kind=="triple" else ExternalText.phrase("ui_tavern_screen.render_choice.5da062598b2d", "说明待补充"))
+	var creation_title=""
+	if choice.kind==game.Creation.FIRST:creation_title=ExternalText.ui("ui.undead_creation.first","构造亡灵 · 选择第一个组件")
+	if choice.kind==game.Creation.SECOND:creation_title=ExternalText.ui("ui.undead_creation.second","构造亡灵 · 选择第二个组件")
+	var v=modal(ExternalText.phrase("ui_tavern_screen.render_choice.buddy_friend", "发现一个伙伴") if choice.kind==game.Buddies.FRIEND_CHOICE else (ExternalText.phrase("ui_tavern_screen.render_choice.buddy_dice", "掷出 %d 点 · 发现一张酒馆法术") % int(choice.tier)) if choice.kind==game.Buddies.DICE_CHOICE else ExternalText.phrase("ui_tavern_screen.render_choice.timewarp_zerus", "选择要变成的随从") if choice.kind in [game.Zerus.CHOICE,game.StarCraft.ZERG_CHOICE] else ExternalText.phrase("ui_tavern_screen.render_choice.buddy_scout_gold", "选择一张要变为金色的伙伴") if choice.kind==game.Buddies.SCOUT_CHOICE else creation_title if creation_title!="" else ExternalText.ui("ui_tavern_screen.holmes.prompt", "猜猜下一位对手上一战带了哪个随从") if choice.kind=="timewarp_holmes" else (ExternalText.phrase("ui_tavern_screen.render_choice.7f26d28bcc9f", "选择 %d 级奖励") % int(choice.tier)) if choice.kind=="r134_prize" else ExternalText.phrase("ui_tavern_screen.render_choice.99a3e19f6d71", "选择教学法术") if choice.kind=="r136_teach" else ExternalText.phrase("ui_tavern_screen.render_choice.45e99ddb4d6b", "选择饰品") if choice.kind=="r136_locket" else ExternalText.phrase("ui_tavern_screen.render_choice.8e2133b40a5b", "选择法术") if choice.kind=="r134_spell" else ExternalText.phrase("ui_tavern_screen.render_choice.077507190051", "选择效果顺序") if choice.kind=="choose_one" and choice.get("double",false) else ExternalText.phrase("ui_tavern_screen.render_choice.e4d2bdef85e0", "选择一个效果") if p.choices[0].kind=="choose_one" else ExternalText.phrase("ui_tavern_screen.render_choice.3bf0f4f28da9", "选择三连奖励") if p.choices[0].kind=="triple" else ExternalText.phrase("ui_tavern_screen.render_choice.5da062598b2d", "请选择一项"))
 	var row=HBoxContainer.new(); v.add_child(row)
 	var overlay=get_node("ChoiceOverlay")
 	for i in p.choices[0].options.size():
-		var b=card_button(p.choices[0].options[i],"choice",choice.kind=="choose_one")
+		var b=card_button(p.choices[0].options[i],"choice",choice.kind=="choose_one" or creation_title!="")
 		if choice.kind=="choose_one":
 			
 			b.tooltip_text=""
@@ -1067,7 +1346,7 @@ func render_choice(p: Dictionary) -> void:
 	if choice.get("round8",false) and choice.get("from_hand",false):v.add_child(button(ExternalText.ui("ui_tavern_screen.render_choice.4fa6cdbf1307", "取消"),func():command("cancel_choice")))
 func render_selection(p: Dictionary) -> void:
 	var session=p.sessions[active_choice]
-	var title=ExternalText.phrase("ui_tavern_screen.render_selection.8921e8b69e51", "说明待补充") if active_choice=="gift" else ExternalText.phrase("ui_tavern_screen.render_selection.18d805e02a79", "说明待补充") if session.get("offered_size","")=="lesser" else ExternalText.phrase("ui_tavern_screen.render_selection.29f996f31d64", "说明待补充")
+	var title=ExternalText.phrase("ui_tavern_screen.render_selection.8921e8b69e51", "选择赐福") if active_choice=="gift" else ExternalText.phrase("ui_tavern_screen.render_selection.18d805e02a79", "选择小型饰品") if session.get("offered_size","")=="lesser" else ExternalText.phrase("ui_tavern_screen.render_selection.29f996f31d64", "选择大型饰品")
 	var v=modal(title+ExternalText.ui("ui_tavern_screen.render_selection.2a548f4b9255", " · 选项已锁定"))
 	if active_choice!="gift":v.add_child(label(preload("res://ui/round136_presentation.gd").session_status(game,p,session),18,GOLD))
 	var row=HBoxContainer.new();row.add_theme_constant_override("separation",12);v.add_child(row)
@@ -1085,7 +1364,7 @@ func render_selection(p: Dictionary) -> void:
 				if gd.kind=="dark_gift" and int(gd.numeric_id)==int(option.gift_id):detail=gd.name+"\n"+gd.text
 		else:
 			var price_color=Color("8bea9f") if int(option.cost)<int(option.get("base_cost",d.cost)) else GOLD
-			var price_label=label(ExternalText.phrase("ui_tavern_screen.render_selection.493191676e1a", "说明待补充 · %d") % int(option.cost),20,price_color);price_label.name="TrinketPrice_"+str(i);column.add_child(price_label)
+			var price_label=label(ExternalText.phrase("ui_tavern_screen.render_selection.493191676e1a", "费用：%d 枚铸币") % int(option.cost),20,price_color);price_label.name="TrinketPrice_"+str(i);column.add_child(price_label)
 			if int(option.get("pivot_discount",0))>0:column.add_child(label("转型优惠 −%d币" % int(option.pivot_discount),14,Color("9de3b0")))
 			detail=ExternalText.describe(d,option,game.state.players[0],detail,"body",{"effective_cost":int(option.cost),"bound_tribe":str(option.bound_tribe)})
 		var scroll=ScrollContainer.new();scroll.custom_minimum_size=Vector2(210,210);column.add_child(scroll)
@@ -1101,40 +1380,163 @@ func render_selection(p: Dictionary) -> void:
 	var hint=label(status_message,16,MUTED);hint.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;hint.custom_minimum_size.x=600;v.add_child(hint)
 func encyclopedia() -> void:
 	in_match=false; clear_screen()
+	if registry==null: registry=Registry.new()
 	var v=VBoxContainer.new(); screen.add_child(v)
 	var bar=HBoxContainer.new(); v.add_child(bar)
 	bar.add_child(label(ExternalText.ui("ui_tavern_screen.encyclopedia.3b1050730c3e", "内容百科 / 实现进度"),30,GOLD))
 	bar.add_child(button(ExternalText.ui("ui_tavern_screen.encyclopedia.c008f063456a", "返回"),menu))
-	var search=LineEdit.new(); search.placeholder_text=ExternalText.ui("ui_tavern_screen.encyclopedia.390c2b1036d8", "搜索名称、稳定 ID 或类型"); search.name="Search"; v.add_child(search)
+	# Category / Tribe / Tier filters, search and pagination over every definition.
+	var filters=HBoxContainer.new(); v.add_child(filters)
+	var categories=["all","minion","spell","hero","hero_power","trinket","dark_gift","dependency"]
+	var category=OptionButton.new(); category.name="CategoryFilter"
+	for value in categories: category.add_item(encyclopedia_filter_label(value,"category"))
+	filters.add_child(category)
+	var tribes=["all"]+tribes_for_type("minion")
+	var tribe=OptionButton.new(); tribe.name="TribeFilter"
+	for value in tribes: tribe.add_item(encyclopedia_filter_label(value,"tribe"))
+	filters.add_child(tribe)
+	var tiers=["all","1","2","3","4","5","6","7"]
+	var tier=OptionButton.new(); tier.name="TierFilter"
+	for value in tiers: tier.add_item(encyclopedia_filter_label(value,"tier"))
+	filters.add_child(tier)
+	var search=LineEdit.new(); search.placeholder_text=ExternalText.ui("ui_tavern_screen.encyclopedia.390c2b1036d8", "搜索名称、稳定 ID 或类型"); search.name="Search"; filters.add_child(search)
 	var scroll=ScrollContainer.new(); scroll.size_flags_vertical=Control.SIZE_EXPAND_FILL; v.add_child(scroll)
 	var list=VBoxContainer.new(); list.size_flags_horizontal=Control.SIZE_EXPAND_FILL; scroll.add_child(list)
-	var update=func(query: String):
+	var pager=HBoxContainer.new(); v.add_child(pager)
+	var summary=label("",15,MUTED); summary.name="EncyclopediaSummary"; v.add_child(summary)
+	var page_label=label("",15,MUTED); page_label.name="EncyclopediaPage"
+	var state={"query":"","category":"all","tribe":"all","tier":"all","page":0}
+	var render := func():
+		var matched=encyclopedia_entries().filter(func(entry):return encyclopedia_match(entry,state))
+		var pages=maxi(1,int(ceil(float(matched.size())/ENCYCLOPEDIA_PAGE_SIZE)))
+		state.page=clampi(int(state.page),0,pages-1)
 		for child in list.get_children(): child.queue_free()
-		var n=0
-		for id in registry.definitions:
-			var d=registry.definitions[id]
-			if query!="" and not query.to_lower() in (d.name+" "+id+" "+d.kind).to_lower(): continue
-			if n>=120: break
-			n+=1
-			var item=rich_label(("%s   %s   [lb]%s[rb]\n%s\n%s" % [d.name,id,ExternalText.ui("ui_tavern_screen.encyclopedia.1a78986f77bd", "验证池") if d.implemented else ExternalText.ui("ui_tavern_screen.encyclopedia.9b84dd35ccd6", "未实现 · 未进入验证池"),ExternalText.describe(d,{}, {},SpellText.body(d,{},true) if d.kind=="spell" else SpellText.escape(str(d.get("text","")))),GoldenText.describe(d,{},registry.rules.validation_tribes)]),15,TEXT if d.implemented else MUTED)
+		var begin=int(state.page)*ENCYCLOPEDIA_PAGE_SIZE
+		for entry in matched.slice(begin,begin+ENCYCLOPEDIA_PAGE_SIZE):
+			var d=entry.definition
+			var status=encyclopedia_status(d)
+			var text_value="%s   %s   [lb]%s[rb]
+%s
+%s" % [d.name,entry.id,status,encyclopedia_body(d),GoldenText.describe(d,{},registry.rules.validation_tribes)]
+			var item=rich_label(text_value,15,TEXT if d.implemented else MUTED)
 			item.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; item.custom_minimum_size.x=800; list.add_child(item)
-	search.text_changed.connect(update); update.call("")
-	v.add_child(label(ExternalText.ui("ui_tavern_screen.encyclopedia.41edfaf8848d", "共有 %d 个定义（含金色和依赖）；每次显示前120项。导入、实现、验证在逐ID报告中分别记录。") % registry.definitions.size(),15,MUTED))
+		page_label.text=ExternalText.ui("ui_tavern_screen.encyclopedia.page", "第 %d / %d 页") % [int(state.page)+1,pages]
+		summary.text=ExternalText.ui("ui_tavern_screen.encyclopedia.41edfaf8848d", "共 %d 个定义（含金色和依赖），当前筛选显示 %d 个，每页 %d 项。导入、实现、验证在逐ID报告中分别记录。") % [registry.definitions.size(),matched.size(),ENCYCLOPEDIA_PAGE_SIZE]
+	set_meta("encyclopedia_render",render)
+	search.text_changed.connect(func(value):state.query=value; state.page=0; render.call())
+	category.item_selected.connect(func(index):state.category=categories[index]; state.page=0; render.call())
+	tribe.item_selected.connect(func(index):state.tribe=tribes[index]; state.page=0; render.call())
+	tier.item_selected.connect(func(index):state.tier=tiers[index]; state.page=0; render.call())
+	pager.add_child(button(ExternalText.ui("ui_tavern_screen.encyclopedia.prev", "上一页"),func():state.page=maxi(0,int(state.page)-1);render.call(),"EncyclopediaPrev"))
+	pager.add_child(page_label)
+	pager.add_child(button(ExternalText.ui("ui_tavern_screen.encyclopedia.next", "下一页"),func():state.page+=1;render.call(),"EncyclopediaNext"))
+	render.call()
+func encyclopedia_status(definition: Dictionary) -> String:
+	if definition.id=="KW_TW_POWER_OF_SYLVANAS":return "S15 首发禁用"
+	if definition.get("project_reward_excluded",false):return "已移出任务奖励池"
+	if not definition.implemented:
+		if registry.power_sources.get("scope_ids",{}).get(definition.id)=="REFERENCE_ONLY":return "仅供查阅"
+		if definition.kind=="dependency":return "历史条目 · 本赛季不可获取"
+		return ExternalText.ui("ui_tavern_screen.encyclopedia.9b84dd35ccd6", "未实现 · 未进入验证池")
+	if definition.get("timewarp_excluded",false):return "S15 首发禁用"
+	if definition.get("acquisition_policy","")=="dependency_only" and definition.kind in ["minion","spell"]:return "衍生牌"
+	return ExternalText.ui("ui_tavern_screen.encyclopedia.1a78986f77bd", "验证池")
 
+func encyclopedia_body(definition: Dictionary) -> String:
+	var text=str(definition.get("text",""))
+	if definition.kind=="hero" and (text.is_empty() or text.begins_with("说明待补充")):
+		var power=registry.get_def(str(definition.get("initial_power_id","")))
+		if not power.is_empty():return SpellText.escape(str(power.name)+"\n"+str(power.text))
+	if text.is_empty() and definition.kind in ["minion","dependency"] and definition.effects.is_empty() and definition.get("keywords",[]).is_empty():return ""
+	if text.begins_with("任务：") and "_Quest_" in definition.id:
+		return SpellText.escape(preload("res://ui/round135_presentation.gd").encyclopedia_condition(registry,definition))
+	if text.begins_with("发现一个等级0"):return "发现一个随从，等级由获得这张牌时的奖励决定。"
+	if text.ends_with("（还剩0只！）"):return SpellText.escape(text.trim_suffix("（还剩0只！）"))
+	var body=SpellText.body(definition,{},true) if definition.kind=="spell" else SpellText.escape(text)
+	var params=Dynamic.protoss_parameters(definition)
+	params.merge(Dynamic.minion_progress_parameters(definition))
+	return ExternalText.describe(definition,{}, {},body,"body",params)
 
+func encyclopedia_entries() -> Array:
+	var entries=[]
+	# Indexed traversal: element loops over these nested dictionaries can hand the
+	# test harness half-read dictionaries even though registry state is correct.
+	var ids: Array = registry.definitions.keys()
+	for index in ids.size():
+		var id: String = ids[index]
+		var d=registry.definitions[id]
+		if d.has("alias_of"):continue
+		entries.append({"id":id,"definition":d,"text":(str(d.name)+" "+str(id)+" "+str(d.kind)).to_lower()})
+	return entries
+func encyclopedia_match(entry: Dictionary,state: Dictionary) -> bool:
+	var d=entry.definition
+	if str(state.category)!="all" and str(d.get("kind",""))!=str(state.category): return false
+	if str(state.tier)!="all" and int(d.get("tier",0))!=int(state.tier): return false
+	if str(state.tribe)!="all" and not encyclopedia_tribe_match(d,str(state.tribe)): return false
+	var query=str(state.query).to_lower()
+	return query=="" or query in str(entry.text) or query in encyclopedia_search_extra(d)
+func encyclopedia_search_extra(d: Dictionary) -> String:
+	var parts=[]
+	for tribe in d.get("card_types",[]): parts.append(str(tribe))
+	for keyword in d.get("keywords",[]): parts.append(str(keyword))
+	return " ".join(parts)
+func encyclopedia_tribe_match(d: Dictionary, tribe: String) -> bool:
+	if tribe=="all": return true
+	var types=d.get("card_types",[])
+	if tribe in types: return true
+	if tribe=="all_tribes": return "全部种族" in types
+	return false
+func tribes_for_type(kind: String) -> Array:
+	var seen={"all_tribes":true}
+	for id in registry.definitions:
+		var d=registry.definitions[id]
+		if str(d.get("kind",""))!=kind: continue
+		for tribe in d.get("card_types",[]):
+			if tribe!="全部种族": seen[str(tribe)]=true
+	return seen.keys()
+func encyclopedia_filter_label(value: String,axis: String) -> String:
+	if value=="all":
+		if axis=="category": return ExternalText.ui("ui_tavern_screen.encyclopedia.all_categories", "全部类别")
+		if axis=="tribe": return ExternalText.ui("ui_tavern_screen.encyclopedia.all_tribes", "全部种族")
+		return ExternalText.ui("ui_tavern_screen.encyclopedia.all_tiers", "全部等级")
+	if axis=="category":
+		var names={"minion":"随从","spell":"酒馆法术","hero":"英雄","hero_power":"英雄技能","trinket":"饰品","dark_gift":"黑暗赠礼","dependency":"依赖"}
+		return ExternalText.ui("ui_tavern_screen.encyclopedia.category."+value, str(names.get(value,value)))
+	if axis=="tribe":
+		return ExternalText.term(value) if value!="all_tribes" else ExternalText.ui("ui_tavern_screen.encyclopedia.all_tribes_value", "全部种族")
+	return ExternalText.ui("ui_tavern_screen.encyclopedia.tier", "%d 级") % int(value)
+func displayed_stats(card: Dictionary) -> Vector2i:
+	if card.has("attack"):
+		return Vector2i(int(card.attack),int(card.health))
+	return game.stats(card)
 func card_description(card: Dictionary) -> String:
-	var definition=registry.get_def(card.def_id)
+	var definition=game.play_definition(card) if card.has("creation_parts") or card.get("creation_option",false) else registry.get_def(card.def_id)
 	var text_value=definition.name+"\n"+content_body(card)
 	if definition.kind=="minion":
-		var stats=game.stats(card) if not card.has("attack") else Vector2i(int(card.attack),int(card.health))
-		text_value+=ExternalText.ui("ui_tavern_screen.card_description.f5c3972a3b37", "\n精确属性：攻击 %d / 生命 %d\n") % [stats.x,stats.y]+Presentation.status(card,game)
-		var gifts=preload("res://ui/dynamic_state_presentation.gd").gifts(game,card)
-		if gifts!="":text_value+=(ExternalText.phrase("ui_tavern_screen.card_description.8e23e6477c89", "\n说明待补充") if card.has("r13_gift_id") and game.card_gifts(card).is_empty() else ExternalText.phrase("ui_tavern_screen.card_description.bd778b1b416f", "\n说明待补充"))+gifts
-	if Presentation.grave_warning(card,game,"hand"): text_value+=ExternalText.phrase("ui_tavern_screen.card_description.a15c110aa250", "\n说明待补充")
-	if definition.effects.any(func(e):return e.get("handler","")=="round10"):
+		var layers=0
+		var skeletons=0
+		for effect in card.get("attached_effects",[]):
+			if effect.get("trigger","")!="deathrattle" or effect.get("handler","")!="summon" or effect.get("id","")!="BG_SKELETON":continue
+			if effect.has("expires_round") and int(effect.expires_round)<=int(game.state.round):continue
+			layers+=1
+			skeletons+=int(effect.amount)
+		if layers>0:
+			text_value+=ExternalText.ui("ui_tavern_screen.card_description.skeletons", "\n附加亡语 ×%d，每轮额外召唤 %d 个骷髅。") % [layers,skeletons]
+		var stats=displayed_stats(card)
+		var stat_text=ExternalText.ui("status.stats", "属性 %d/%d") % [stats.x,stats.y]
+		if stat_text not in text_value:
+			text_value+="\n"+stat_text
+		text_value+="\n"+Presentation.status(card,game)
+		var player=presentation_player(card)
+		if definition.effects.any(func(effect):return effect.get("op","")=="death_counter"):
+			text_value+=ExternalText.ui("ui_tavern_screen.card_description.deathrattle_count", "\n本局已触发 %d 次亡语。") % int(player.get("deathrattle_count",0))
+		var gifts=Dynamic.gifts(game,card,false,player)
+		if gifts!="":text_value+=(ExternalText.phrase("ui_tavern_screen.card_description.8e23e6477c89", "\n待应用的赐福：") if card.has("r13_gift_id") and game.card_gifts(card).is_empty() else ExternalText.phrase("ui_tavern_screen.card_description.bd778b1b416f", "\n附加赐福："))+gifts
+	if Presentation.grave_warning(card,game,"hand"): text_value+=ExternalText.phrase("ui_tavern_screen.card_description.a15c110aa250", "\n注意：这张牌打出后会被消灭。")
+	if not definition.get("_guide_text",false) and definition.effects.any(func(e):return e.get("handler","")=="round10"):
 		text_value+="\n"+preload("res://ui/demon_presentation.gd").progress(definition,card,game.state.players[int(card.owner)],int(game.state.round))
 	if definition.effects.any(func(e):return e.get("trigger","")=="activate"):
-		if not definition.effects.any(func(e):return e.get("handler","")=="round10"):text_value+=ExternalText.phrase("ui_tavern_screen.card_description.6f7adc61ecf5", "\n说明待补充")+(ExternalText.phrase("ui_tavern_screen.card_description.7bae3f54bc28", "说明待补充") if int(card.get("activated_round",0))==int(game.state.round) else ExternalText.phrase("ui_tavern_screen.card_description.e545d85465bf", "说明待补充 · %d") % int(definition.effects.filter(func(e):return e.get("trigger","")=="activate")[0].get("cost",1)))
+		if not definition.effects.any(func(e):return e.get("handler","")=="round10"):text_value+=ExternalText.phrase("ui_tavern_screen.card_description.6f7adc61ecf5", "\n发动：")+(ExternalText.phrase("ui_tavern_screen.card_description.7bae3f54bc28", "本轮已用") if int(card.get("activated_round",0))==int(game.state.round) else ExternalText.phrase("ui_tavern_screen.card_description.e545d85465bf", "需要%d枚铸币") % int(definition.effects.filter(func(e):return e.get("trigger","")=="activate")[0].get("cost",1)))
 	var zone="combat" if card.has("keywords") else "board" if game.find_index(game.state.players[0].board,int(card.instance_id))>=0 else "hand"
 	var extra=GoldenText.describe(definition,card,game.state.enabled_tribes,zone)
 	if extra!="": text_value+="\n"+extra
@@ -1151,11 +1553,19 @@ func elemental_card_body(card: Dictionary) -> String:
 	return ExternalText.describe(registry.get_def(card.def_id), card, presentation_player(card), _computed_elemental_card_body(card), "compact", content_parameters(card))
 
 func content_parameters(card: Dictionary) -> Dictionary:
-	var result={}
+	var definition=registry.get_def(card.def_id)
+	var player=presentation_player(card)
+	var result=Dynamic.timewarp_parameters(definition,player,card)
+	result.merge(Dynamic.protoss_parameters(definition,card))
+	result.merge(Dynamic.buddy_parameters(definition,card,int(player.get("presentation_round",1))))
+	result.merge(Dynamic.minion_progress_parameters(definition,card,int(player.get("presentation_round",1))))
+	if card.get("zerg_fixed",false):result["display_text"]=Dynamic.minion_body(definition,card,registry,int(player.get("presentation_round",1)))
 	if game!=null and in_match:
 		var p=game.state.players[int(card.get("owner",0))]
-		if registry.get_def(card.def_id).kind=="minion":
-			var value=game.stats(card);result.attack=value.x;result.health=value.y
+		if registry.get_def(card.def_id).get("kind","")=="minion":
+			var value=displayed_stats(card)
+			result.attack=value.x
+			result.health=value.y
 		result.round=int(game.state.round)
 		if game.find_index(p.shop,int(card.get("instance_id",-1)))>=0:result.effective_cost=game.Payment.buy(game,p,card).cost
 	return result

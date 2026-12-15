@@ -3,10 +3,13 @@ const RNG=preload("res://domain/rules/deterministic_rng.gd")
 const U=preload("res://domain/rules/undead_rules.gd")
 const MAGNETIC=["BG26_146","BG_DEEP_015","BG26_147","BG_BOT_911","BG32_172","BG35_341"]
 const DEATHRATTLE_GIFTS=[3,20,24,26,39]
+const TURN_END_GIFTS=[2,9,11,21,25]
 static func has_deathrattle(engine,c: Dictionary) -> bool:
 	return engine.card_gifts(c).any(func(g):return int(g.id) in DEATHRATTLE_GIFTS)
 static func count(engine,c: Dictionary,id: int) -> int:
 	return engine.card_gifts(c).filter(func(g):return int(g.id)==id).size()
+static func activate_times(engine,c: Dictionary) -> int:
+	return 1 + count(engine,c,45)
 static func acquire(engine,p: Dictionary,c: Dictionary,id: int,source: String="regular_button") -> void:
 	var gift={"id":id,"acquired_round":int(engine.state.round),"source":source,"progress":0}
 	if id==2:
@@ -19,8 +22,9 @@ static func acquire(engine,p: Dictionary,c: Dictionary,id: int,source: String="r
 		10:
 			var d=engine.content.get_def(c.def_id)
 			if not d.golden and d.get("golden_id","")!="":
-				c.def_id=d.golden_id;engine.qualify_gold(c,"gift10",true)
+				c.def_id=d.golden_id;engine.Kwnum.refresh_mission_reward(engine,c);engine.qualify_gold(c,"gift10",true)
 				engine.Naga.recruit_entered(engine,p,c)
+				engine.reprint_stats(p)
 		15: engine.add_keyword(c,"STEALTH")
 		16:
 			var clone=c.duplicate(true)
@@ -31,7 +35,7 @@ static func acquire(engine,p: Dictionary,c: Dictionary,id: int,source: String="r
 		24: engine.buff(c,10,0)
 		26: engine.buff(c,0,10)
 		27: engine.buff(c,4,4)
-		38: c["all_tribes"]=true
+		38: c["all_tribes"]=true; engine.reprint_stats(p)
 		41: engine.add_keyword(c,"VENOMOUS")
 		42: engine.add_keyword(c,"REBORN"); c["enhanced_reborn_available"]=true
 		43: engine.buff(c,1000,0)
@@ -80,17 +84,24 @@ static func end_one(engine,p: Dictionary,c: Dictionary,g: Dictionary) -> void:
 				var v=engine.stats(c); engine.buff(c,v.x,v.y)
 static func boundary(engine,p: Dictionary,phase: String) -> void:
 	var previous_phase=engine.resolution_phase;engine.resolution_phase=phase
-	var repeats=engine.Triggers.times(engine,p,"turn_end") if phase=="turn_end" else 1
-	for c in p.board.duplicate():
-		if phase=="turn_start":
+	if phase=="turn_start":
+		for c in p.board.duplicate():
 			for unused in count(engine,c,19):
 				engine.run_effects(p,c,"turn_end",{},true,1)
 				for g in engine.card_gifts(c):
 					if int(g.id)!=19: end_one(engine,p,c,g)
-		else:
-			for unused in repeats:
-				for g in engine.card_gifts(c): end_one(engine,p,c,g)
+	else:
+		minion_turn_end(engine,p)
 	engine.resolution_phase=previous_phase
+static func has_turn_end(engine,c: Dictionary) -> bool:
+	return engine.card_gifts(c).any(func(g):return int(g.id) in TURN_END_GIFTS)
+static func minion_turn_end(engine,p: Dictionary,selected: Dictionary={}) -> void:
+	var repeats=engine.Triggers.times(engine,p,"turn_end")
+	var sources=p.board.duplicate() if selected.is_empty() else [selected]
+	for c in sources:
+		for unused in repeats:
+			for g in engine.card_gifts(c):
+				if selected.is_empty() or int(g.id) in TURN_END_GIFTS:end_one(engine,p,c,g)
 static func rally(engine,p: Dictionary,c: Dictionary) -> void:
 	for unused in count(engine,c,8):
 		for i in 2: engine.receive_card(p,engine.make_card("BG20_GEM",int(p.id)),c)
@@ -107,10 +118,9 @@ static func rally(engine,p: Dictionary,c: Dictionary) -> void:
 			elif int(counts[tribe])==highest:best.append(tribe)
 		if not best.is_empty():cards(engine,p,{"tribe":best[RNG.next(engine.state.streams,"effects",best.size())]},c)
 static func essence_pool(engine,p: Dictionary) -> Array:
-	return engine.content.pool("spell",engine.state.enabled_tribes).filter(func(id):
-		var d=engine.content.get_def(id)
-		return d.get("is_tavern_spell",false) and int(d.tier)<=int(p.tier))
-static func death(engine,p: Dictionary,c: Dictionary) -> void:
+	return engine.tavern_spell_pool(p).filter(func(id):
+		return engine.content.get_def(id).get("is_tavern_spell",false))
+static func death(engine,p: Dictionary,c: Dictionary,summon_index: int=-1) -> void:
 	var board=U.board(engine,p)
 	for g in engine.card_gifts(c):
 		match int(g.id):
@@ -123,11 +133,20 @@ static func death(engine,p: Dictionary,c: Dictionary) -> void:
 					var target=board[RNG.next(engine.state.streams,"effects",board.size())]
 					U.local_buff(engine,target,int(c.get("attack",engine.stats(c).x)) if int(g.id)==24 else 0,int(c.get("max_health",engine.stats(c).y)) if int(g.id)==26 else 0)
 			39:
-				if not engine.combat_context.is_empty() and board.size()<int(engine.combat_context.get("capacities",[7,7])[engine.combat_context.players.find(p)]):
+				if not U.is_combat(engine):
+					var id="PROJECT_R6_GIFT39_GOLEM"
+					var token=engine.make_card(id,int(p.id));var value=engine.stats(c)
+					token["base_override"]={"attack":value.x,"health":value.y}
+					var position=board.find(c)
+					if summon_index>=0:position=summon_index-1
+					engine.Beasts.summon(engine,p,id,position+1 if position>=0 else -1,false,token)
+				elif U.summon_space(engine,p,{"def_id":"PROJECT_R6_GIFT39_GOLEM"}):
 					var token=engine.make_card("PROJECT_R6_GIFT39_GOLEM",int(p.id));var base=engine.stats(token)
 					engine.buff(token,int(c.attack)-base.x,int(c.max_health)-base.y)
 					var unit=preload("res://domain/rules/combat_service.gd").unit(engine,token);board.append(unit)
+					U.summoned(engine,p,unit)
 					engine.emit("MinionSummoned",int(p.id),{"instance_id":unit.instance_id,"source_instance":c.instance_id,"origin":"gift39_same_stats_only"})
+		if int(g.id) in DEATHRATTLE_GIFTS:preload("res://domain/rules/timewarp_minion_effects.gd").on_deathrattle_resolved(engine,p)
 static func opening(engine,p: Dictionary,c: Dictionary) -> void:
 	for g in engine.card_gifts(c):
 		match int(g.id):

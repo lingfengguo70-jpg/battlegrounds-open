@@ -1,6 +1,6 @@
 extends RefCounted
 
-const FINITE=["BG31_HERO_005p","TB_BaconShop_HP_046","TB_BaconShop_HP_048","TB_BaconShop_HP_076","TB_BaconShop_HP_102"]
+const FINITE=["BG25_HERO_100p","BG31_HERO_005p","TB_BaconShop_HP_046","TB_BaconShop_HP_048","TB_BaconShop_HP_076","TB_BaconShop_HP_102"]
 # Borrowed powers that still own work in the upcoming battle or its settlement.
 # Recruit-only powers keep their existing end-of-recruit boundary (BR-86).
 const COMBAT_BORROWS=["BG20_HERO_282p","BG21_HERO_000p","BG22_HERO_000p_Alt","BG22_HERO_001p","BG22_HERO_002p","BG22_HERO_003p","BG22_HERO_200p","BG25_HERO_103p","TB_BaconShop_HP_036","TB_BaconShop_HP_036t","TB_BaconShop_HP_053","TB_BaconShop_HP_069","TB_BaconShop_HP_080","TB_BaconShop_HP_086","TB_BaconShop_HP_107"]
@@ -19,6 +19,8 @@ static func validate(engine,p: Dictionary,enabled: Array=[]) -> String:
 	if r134_error!="":return r134_error
 	var r133_error=engine.R133.validate(p)
 	if r133_error!="":return r133_error
+	var timewarp_error=engine.Timewarp.validate(p)
+	if timewarp_error!="":return timewarp_error
 	if engine.content.get_def(str(p.get("hero_id",""))).get("kind","")!="hero":return "INVALID_SAVE_HERO"
 	if not p.has("power_slots"):return ""
 	if not p.power_slots is Array or p.power_slots.size()<1 or p.power_slots.size()>2:return "INVALID_SAVE_POWER_SLOTS"
@@ -54,7 +56,9 @@ static func selected(engine,p: Dictionary,slot_id: int=-1) -> Dictionary:
 		if int(s.slot_id)==wanted:return s
 	return {}
 static func active(engine,p: Dictionary) -> Array:
-	ensure(engine,p)
+	if not p.has("power_slots"):
+		p=p.duplicate()
+		ensure(engine,p)
 	return p.power_slots.map(func(s):return str(s.active_power_id))
 static func owns(engine,p: Dictionary,id: String) -> bool:
 	return id in active(engine,p)
@@ -62,14 +66,14 @@ static func definition(engine,p: Dictionary,slot_id: int=-1) -> Dictionary:
 	var s=selected(engine,p,slot_id)
 	return {} if s.is_empty() else engine.content.get_def(s.active_power_id)
 static func handler(engine,p: Dictionary,slot_id: int=-1) -> String:
-	var d=definition(engine,p,slot_id)
+	return definition_handler(definition(engine,p,slot_id))
+static func definition_handler(d: Dictionary) -> String:
 	var es=d.get("effects",[])
 	if es.is_empty():return ""
 	var e=es[0]
 	return str(e.get("op","")) if e.get("handler","") in ["round12","round10","round11","round13_item","round132","round133","round134"] else str(e.get("handler",""))
 static func has_handler(engine,p: Dictionary,value: String) -> bool:
-	ensure(engine,p)
-	return p.power_slots.any(func(s):return handler(engine,p,int(s.slot_id))==value)
+	return active(engine,p).any(func(id):return definition_handler(engine.content.get_def(id))==value)
 static func ledger(engine,p: Dictionary,slot_id: int=-1) -> Dictionary:
 	var s=selected(engine,p,slot_id)
 	if s.is_empty():return {}
@@ -79,6 +83,8 @@ static func ledger(engine,p: Dictionary,slot_id: int=-1) -> Dictionary:
 	var entry=p.power_ledger[id]
 	if int(entry.round)!=int(engine.state.round):entry.round=int(engine.state.round);entry.used=0
 	return entry
+static func turn_limit(engine,p: Dictionary,base: int=1) -> int:
+	return base+engine.Buddies.total(engine,p.board,"extra_power_use")
 static func used(engine,p: Dictionary,whole_game: bool=false) -> int:
 	var entry=ledger(engine,p)
 	return int(entry.get("game_used" if whole_game else "used",0))
@@ -88,6 +94,10 @@ static func consume(engine,p: Dictionary,whole_game: bool=false) -> void:
 	if whole_game:entry.game_used=int(entry.get("game_used",0))+1
 	
 	p.power_used=int(entry.used)>0;p.power_used_game=int(entry.get("game_used",0))>0
+static func release_ammo(engine,progress: Dictionary) -> void:
+	if not progress.has("ammo"):return
+	engine.return_pool(progress.ammo.card)
+	progress.erase("ammo")
 static func loss(engine,p: Dictionary,s: Dictionary,id: String) -> void:
 	engine.R136Slots.loss(engine,p,s)
 	engine.R135.loss(engine,p,s,id)
@@ -95,7 +105,7 @@ static func loss(engine,p: Dictionary,s: Dictionary,id: String) -> void:
 	if id=="BG28_HERO_800p":p.erase("tavern_bought")
 	if id in FINITE and id not in p.identity_lost_limited:p.identity_lost_limited.append(id)
 	for key in PROGRESS.get(id,[]):p.erase(key)
-	if id=="BG22_HERO_000p_Alt" and s.progress.has("ammo"):engine.return_pool(s.progress.ammo.card)
+	release_ammo(engine,s.progress)
 	s.progress={}
 	engine.emit("HeroPowerLost",int(p.id),{"power_id":id,"slot_id":s.slot_id,"epoch":s.epoch})
 static func replace(engine,p: Dictionary,index: int,id: String,temporary: bool=false) -> String:
@@ -112,7 +122,7 @@ static func replace(engine,p: Dictionary,index: int,id: String,temporary: bool=f
 	else:
 		loss(engine,p,s,old)
 		if s.has("temporary_restore"):
-			var prior=s.duplicate(true);prior.epoch=s.temporary_restore.epoch
+			var prior=s.duplicate(true);prior.epoch=s.temporary_restore.epoch;prior.progress=s.temporary_restore.progress
 			loss(engine,p,prior,str(s.persistent_power_id))
 		s.erase("temporary_restore");s.persistent_power_id=id
 	s.active_power_id=id;s.epoch+=1;s.progress={}
@@ -134,6 +144,32 @@ static func restore_temporary(engine,p: Dictionary,boundary: String="all") -> vo
 		s["acquired_order"]=int(restore.get("acquired_order",0))
 		engine.R136Slots.restore(engine,p,s,int(restore.epoch))
 		engine.emit("HeroPowerRestored",int(p.id),{"power_id":s.active_power_id,"slot_id":s.slot_id,"epoch":s.epoch})
+# Season 15: mount a 2nd Hero Power won in the Timewarped Tavern into slot 2.
+# This is not a power loss, so finite and identity-limited bookkeeping (kept in
+# loss()) is not touched; replace() handles the ordinary swap semantics.
+static func timewarp_power(engine,p: Dictionary,id: String) -> String:
+	ensure(engine,p)
+	if engine.content.get_def(id).get("kind","")!="hero_power":return "INVALID_POWER"
+	if owns(engine,p,id):return "POWER_ALREADY_OWNED"
+	var s=selected(engine,p,1)
+	if s.is_empty():
+		s=slot(id,1)
+		p.power_slots.append(s)
+	else:
+		var old=str(s.active_power_id)
+		release_ammo(engine,s.progress)
+		if s.has("temporary_restore"):
+			var prior=s.duplicate(true);prior.epoch=s.temporary_restore.epoch;prior.progress=s.temporary_restore.progress
+			loss(engine,p,prior,str(s.persistent_power_id))
+			s.erase("temporary_restore")
+		s.persistent_power_id=id;s.active_power_id=id;s.epoch+=1;s.progress={}
+		engine.emit("HeroPowerBindingReplaced",int(p.id),{"power_id":id,"previous":old,"slot_id":1,"epoch":s.epoch,"timewarp":true})
+	s["acquired_order"]=engine.StartRewards.stamp(engine)
+	if not p.power_ledger.has(id):p.power_ledger[id]={"round":int(engine.state.round),"used":0,"game_used":0}
+	engine.emit("HeroPowerBound",int(p.id),{"power_id":id,"slot_id":1,"epoch":s.epoch,"temporary":false,"timewarp":true})
+	engine.R132.bound(engine,p,s)
+	engine.R136Slots.sync(engine,p)
+	return ""
 static func receipt(engine,p: Dictionary,s: Dictionary,event_id: String) -> bool:
 	var key="%d:%d:%s" % [int(s.slot_id),int(s.epoch),event_id]
 	if p.power_event_receipts.has(key):return false

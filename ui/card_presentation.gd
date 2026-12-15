@@ -1,7 +1,7 @@
 extends RefCounted
 const ExternalText = preload("res://domain/resources/external_content.gd")
 static func names_map() -> Dictionary:
- return {"DIVINE_SHIELD":ExternalText.ui("ui_card_presentation.<module>.364ecf3c3959", "圣盾"),"WINDFURY":ExternalText.ui("ui_card_presentation.<module>.bc1cb4e341a4", "风怒"),"REBORN":ExternalText.ui("ui_card_presentation.<module>.b5a9c20568b6", "复生"),"DEATHRATTLE":ExternalText.ui("ui_card_presentation.<module>.aa4caf1c9b7c", "亡语"),"TAUNT":ExternalText.ui("ui_card_presentation.<module>.0238d1e3da2c", "嘲讽"),"VENOMOUS":ExternalText.ui("ui_card_presentation.<module>.7d83e2137b93", "烈毒"),"POISONOUS":ExternalText.ui("ui_card_presentation.<module>.5fd90d5a7cd9", "剧毒"),"STEALTH":ExternalText.ui("ui_card_presentation.<module>.5aa6ed6e8167", "潜行")}
+ return {"DIVINE_SHIELD":ExternalText.ui("ui_card_presentation.<module>.364ecf3c3959", "圣盾"),"WINDFURY":ExternalText.ui("ui_card_presentation.<module>.bc1cb4e341a4", "风怒"),"REBORN":ExternalText.ui("ui_card_presentation.<module>.b5a9c20568b6", "复生"),"DEATHRATTLE":ExternalText.ui("ui_card_presentation.<module>.aa4caf1c9b7c", "亡语"),"TAUNT":ExternalText.ui("ui_card_presentation.<module>.0238d1e3da2c", "嘲讽"),"VENOMOUS":ExternalText.ui("ui_card_presentation.<module>.7d83e2137b93", "烈毒"),"POISONOUS":ExternalText.ui("ui_card_presentation.<module>.5fd90d5a7cd9", "剧毒"),"STEALTH":ExternalText.ui("ui_card_presentation.<module>.5aa6ed6e8167", "潜行"),"RESILIENT":ExternalText.ui("ui_card_presentation.<module>.8f2b1c94ab03", "坚韧"),"MISSION":ExternalText.ui("ui_card_presentation.<module>.9a3c2d05bc14", "使命"),"DEITY":ExternalText.ui("ui_card_presentation.<module>.ab4d3e16cd25", "神祇")}
 
 static func number(value: int) -> String:
  if value>-1000 and value<1000: return str(value)
@@ -40,7 +40,8 @@ static func turtle_sale_coins(card: Dictionary,engine,zone: String) -> int:
  return 1+extra if extra>0 else 0
 static func status(card: Dictionary,engine) -> String:
  var active=[]
- if card.has("temporary_gold"):active.append(ExternalText.phrase("card_presentation.109944448a1f", "说明待补充 · %d") % int(card.temporary_gold.expires_round))
+ if card.has(engine.Zerus.SHIFTED_ROUND):active.append(ExternalText.phrase("ui_card_presentation.status.timewarp_zerus", "变幻 · 每回合可变形一次"))
+ if card.has("temporary_gold"):active.append(ExternalText.phrase("card_presentation.109944448a1f", "临时金色，至第%d回合") % int(card.temporary_gold.expires_round))
  if engine.CardLock.locked(engine,engine.state.players[int(card.owner)],card):active.append(engine.CardLock.description(engine,engine.state.players[int(card.owner)],card))
  var keys=effective(card,engine)
  var names=names_map()

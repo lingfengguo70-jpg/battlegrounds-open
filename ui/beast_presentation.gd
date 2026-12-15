@@ -19,7 +19,8 @@ static func summon_body(d: Dictionary,p: Dictionary,rich: bool=false) -> String:
 			for earlier in previous:
 				if earlier.get("op","")=="beetle_growth" and earlier.get("trigger","")==e.get("trigger",""):prior+=Vector2i(int(earlier.attack),int(earlier.health))
 			var values={"count":int(e.get("amount",1)),"attack":a+int(p.get("beetle_attack",0))+prior.x,"health":h+int(p.get("beetle_health",0))+prior.y}
-			text+="\n"+ExternalText.named("beetle.summon",values,"%d · %d/%d" % [values.count,values.attack,values.health])
+			var fallback="甲虫 ×%d · 攻血 %d/%d" if d.get("_guide_text",false) else "%d · %d/%d"
+			text+="\n"+ExternalText.named("beetle.summon",values,fallback % [values.count,values.attack,values.health])
 		previous.append(e)
 	return text
 static func body(d: Dictionary,c: Dictionary,p: Dictionary,rich: bool=false) -> String:
@@ -35,11 +36,11 @@ static func item(d: Dictionary,c: Dictionary,p: Dictionary={}) -> String:
 	var text=summon_body(d,p,true)
 	for e in d.effects:
 		match str(e.get("op","")):
-			"babyfood":text=ExternalText.phrase("beast_presentation.2992c9c3ed4e", "说明待补充 · %d") % (3*(1+int(c.get("babyfood_count",0))))
-			"anklet":text=ExternalText.phrase("beast_presentation.db3a5180c89c", "说明待补充 · %d / %d") % [1+int(c.get("anklet_count",0)),1+int(c.get("anklet_count",0))]
-			"duster":text+=ExternalText.phrase("ui_beast_presentation.item.76aa9fe9aba6", "\n说明待补充 · %d") % (6-int(c.get("duster_count",0)))
-			"cat":text+=ExternalText.phrase("ui_beast_presentation.item.3621eecd55ee", "\n说明待补充 · %d") % (7-int(c.get("cat_count",0)))
-			"beetle_ring":text+=ExternalText.phrase("ui_beast_presentation.item.fa4ad8ca87d2", "\n说明待补充 · %d") % (int(e.threshold)-int(c.get("avenge_round12",0)))
+			"babyfood":text=ExternalText.phrase("beast_presentation.2992c9c3ed4e", "下次攻击 +%d") % (3*(1+int(c.get("babyfood_count",0))))
+			"anklet":text=ExternalText.phrase("beast_presentation.db3a5180c89c", "当前加成 +%d/+%d") % [1+int(c.get("anklet_count",0)),1+int(c.get("anklet_count",0))]
+			"duster":text+=ExternalText.phrase("ui_beast_presentation.item.76aa9fe9aba6", "\n再召唤%d个野兽") % (6-int(c.get("duster_count",0)))
+			"cat":text+=ExternalText.phrase("ui_beast_presentation.item.3621eecd55ee", "\n再阵亡%d个友军") % (7-int(c.get("cat_count",0)))
+			"beetle_ring":text+=ExternalText.phrase("ui_beast_presentation.item.fa4ad8ca87d2", "\n还需%d次阵亡") % (int(e.threshold)-int(c.get("avenge_round12",0)))
 	return text
 static func hero(engine,p: Dictionary) -> String:
 	match engine.hero_handler(p):

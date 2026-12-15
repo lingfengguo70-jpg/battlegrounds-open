@@ -111,7 +111,11 @@ static func summary(engine,p: Dictionary) -> Dictionary:
 	return {"round":int(engine.state.round),"sample":"combat_start","leaders":leaders,"count":maximum,"all_tribe_count":all_count,"board_count":p.board.size()}
 static func capture(engine) -> void:
 	for p in engine.state.players:
-		if p.alive:p["public_combat_summary"]=summary(engine,p)
+		if not p.alive:continue
+		p["public_combat_summary"]=summary(engine,p)
+		p["last_combat_minion_ids"]=p.board.map(func(card):return str(card.def_id))
+		p["buddy_last_warband"]=p.board.map(func(card):
+			return {"def_id":card.def_id,"creation_parts":card.creation_parts.duplicate(),"damage_star":card.damage_star} if card.has("creation_parts") else {"def_id":card.def_id})
 static func record(engine,a: Dictionary,b: Dictionary,result: Dictionary,ghost: bool) -> void:
 	if not engine.state.has("pairing_history"):engine.state["pairing_history"]={}
 	for side in (1 if ghost else 2):

@@ -6,9 +6,11 @@ const TICKETS="TB_BaconShop_HP_101"
 const TOKEN="TB_BaconShop_HP_101t2"
 const ROOTS=[FLIGHT,ENHANCE,MAGIC,TICKETS]
 const SECRETS=["TB_Bacon_Secrets_01","TB_Bacon_Secrets_15","TB_Bacon_Secrets_07","TB_Bacon_Secrets_10"]
-const WORDS=["TAUNT","REBORN","WINDFURY","DIVINE_SHIELD","STEALTH","VENOMOUS"]
+const BETTER_SECRETS=["TB_Bacon_Secrets_01b","TB_Bacon_Secrets_15b","TB_Bacon_Secrets_07b","TB_Bacon_Secrets_10b"]
+# Patch 37.2: Resilient joins the random Bonus Keyword pool; Stealth rotates out.
+const WORDS=["TAUNT","REBORN","WINDFURY","DIVINE_SHIELD","RESILIENT","VENOMOUS"]
 static func supports(d: Dictionary,e: Dictionary) -> bool:
-	return e.get("handler","")=="round133" and (d.id in ROOTS or d.id==TOKEN or d.id in SECRETS or str(d.id).begins_with(FLIGHT+"_t") or d.kind=="hero" and e.get("op","") in ROOTS)
+	return e.get("handler","")=="round133" and (d.id in ROOTS or d.id==TOKEN or d.id in SECRETS or d.id in BETTER_SECRETS or str(d.id).begins_with(FLIGHT+"_t") or d.kind=="hero" and e.get("op","") in ROOTS)
 static func ensure(p: Dictionary) -> void:
 	for key in ["r133_transfers","r133_rewards","r133_anomalies"]:
 		if not p.has(key):p[key]={}
@@ -21,8 +23,18 @@ static func validate(p: Dictionary) -> String:
 		if p.has(key) and not p[key] is Array:return "INVALID_SAVE_R133_TASKS"
 	var seen=[]
 	for s in p.get("secrets",[]):
-		if not s is Dictionary or s.get("id","") not in SECRETS or s.get("id","") in seen or str(s.get("receipt","")).is_empty():return "INVALID_SAVE_R133_SECRET"
+		if not s is Dictionary or s.get("id","") not in SECRETS + BETTER_SECRETS or s.get("id","") in seen or str(s.get("receipt","")).is_empty():return "INVALID_SAVE_R133_SECRET"
 		seen.append(s.id)
+	for choice in p.get("choices",[]):
+		if not choice is Dictionary or choice.get("kind", "")!="r133_secret":continue
+		var use_better=choice.get("better",false)
+		var remaining=choice.get("remaining",1)
+		if not use_better is bool or typeof(remaining) not in [TYPE_INT,TYPE_FLOAT] or float(remaining)!=floor(float(remaining)) or int(remaining)<1 or (not use_better and int(remaining)!=1) or not choice.get("options") is Array or choice.options.is_empty():return "INVALID_SAVE_R133_SECRET_CHOICE"
+		var pool=BETTER_SECRETS if use_better else SECRETS
+		var option_ids=[]
+		for option in choice.options:
+			if not option is Dictionary or option.get("def_id","") not in pool or option.def_id in option_ids:return "INVALID_SAVE_R133_SECRET_CHOICE"
+			option_ids.append(option.def_id)
 	return ""
 static func ticket_slot(engine,p: Dictionary) -> Dictionary:
 	for s in p.power_slots:
@@ -44,7 +56,7 @@ static func shop_sync(engine,p: Dictionary) -> void:
 	var s=ticket_slot(engine,p)
 	for c in p.shop:
 		if s.is_empty():strip(c);continue
-		if engine.content.get_def(c.def_id).kind not in ["minion","spell"]:continue
+		if str(engine.content.get_def(c.def_id).get("kind","")) not in ["minion","spell"]:continue
 		var identity="%d:%d:%d" % [int(c.instance_id),int(s.slot_id),int(s.epoch)]
 		if c.get("r133_offer","")==identity:continue
 		strip(c);c["r133_offer"]=identity
@@ -56,15 +68,23 @@ static func refreshed(engine,p: Dictionary) -> void:
 	if not engine.has_power(p,ENHANCE):return
 	var results=[]
 	for step in 2:
-		var targets=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and not legal_words(engine,c).is_empty())
+		var targets=p.shop.filter(func(c):return engine.content.get_def(str(c.get("def_id",""))).get("kind","")=="minion" and not legal_words(engine,c).is_empty())
 		if targets.is_empty():continue
 		var c=targets[engine.RNG.next(engine.state.streams,"effects",targets.size())]
 		var words=legal_words(engine,c);var word=words[engine.RNG.next(engine.state.streams,"effects",words.size())]
 		engine.add_keyword(c,word);results.append({"instance_id":c.instance_id,"keyword":word,"step":step})
 	engine.emit("EnhancementResolved",int(p.id),{"steps":results})
+static func bonus_words(engine,c: Dictionary) -> Array:
+	var current: Array=c.keywords if c.has("keywords") else engine.keywords(c)
+	return WORDS.filter(func(word):
+		match word:
+			"DIVINE_SHIELD":return c.get("shield",word in current)
+			"VENOMOUS":return c.get("venom",word in current)
+			"WINDFURY":return word in current or "SUPER_WINDFURY" in current
+		return word in current)
 static func legal_words(engine,c: Dictionary) -> Array:
-	var current=engine.keywords(c)
-	return WORDS.filter(func(word):return word not in current and not (word=="WINDFURY" and "SUPER_WINDFURY" in current))
+	var current=bonus_words(engine,c)
+	return WORDS.filter(func(word):return word not in current)
 static func capture(engine,p: Dictionary,c: Dictionary) -> Dictionary:
 	var s=ticket_slot(engine,p)
 	if s.is_empty() or not c.get("r133_ticket",false):return {}
@@ -115,23 +135,32 @@ static func query(engine,p: Dictionary) -> Dictionary:
 	if id in [ENHANCE,TICKETS]:reason="PASSIVE_POWER"
 	elif id==FLIGHT and s.progress.has("flight"):reason="FLIGHT_IN_PROGRESS"
 	elif id==MAGIC:
-		if engine.Powers.used(engine,p)>0:reason="POWER_ALREADY_USED"
-		elif secret_count(p)>=5 or SECRETS.all(func(v):return mounted(p,v)):reason="SECRET_LIMIT"
+		if engine.power_used(p):reason="POWER_ALREADY_USED"
+		elif secret_count(p)>=5 or secret_options(engine,p).all(func(v):return mounted(p,v)):reason="SECRET_LIMIT"
 	return {"available":reason=="","reason":reason,"targets":[],"cost":0,"handler":id,"slot_id":s.slot_id,"epoch":s.epoch}
 static func use(engine,p: Dictionary) -> String:
 	var q=query(engine,p)
 	if not q.get("available",false):return q.get("reason","POWER_NOT_IMPLEMENTED")
-	var s=engine.Powers.selected(engine,p);var options=[]
-	for id in ([FLIGHT+"_t1",FLIGHT+"_t2",FLIGHT+"_t3"] if q.handler==FLIGHT else SECRETS):
-		options.append({"def_id":id,"instance_id":-1,"modifiers":[],"extra_keywords":[],"gifts":[]})
-	engine.enqueue_choice(p,{"kind":"r133_route" if q.handler==FLIGHT else "r133_secret","slot_id":s.slot_id,"epoch":s.epoch,"options":options})
+	var s=engine.Powers.selected(engine,p)
+	if q.handler==FLIGHT:
+		engine.enqueue_choice(p,{"kind":"r133_route","slot_id":s.slot_id,"epoch":s.epoch,"options":opts([FLIGHT+"_t1",FLIGHT+"_t2",FLIGHT+"_t3"])})
+	else:
+		var better=engine.Buddies.total(engine,p.board,"better_secrets")
+		engine.enqueue_choice(p,{"kind":"r133_secret","slot_id":s.slot_id,"epoch":s.epoch,"options":opts(BETTER_SECRETS if better>0 else SECRETS),"better":better>0,"remaining":maxi(1,better)})
 	return ""
+static func opts(ids: Array) -> Array:
+	return ids.map(func(id):return {"def_id":id,"instance_id":-1,"modifiers":[],"extra_keywords":[],"gifts":[]})
+static func secret_options(engine,p: Dictionary) -> Array:
+	return BETTER_SECRETS if engine.Buddies.total(engine,p.board,"better_secrets")>0 else SECRETS
 static func option_error(engine,p: Dictionary,choice: Dictionary,index: int) -> String:
 	var s=engine.Powers.selected(engine,p,int(choice.slot_id))
 	if s.is_empty() or int(s.epoch)!=int(choice.epoch):return "STALE_POWER_EPOCH"
 	var id=str(choice.options[index].def_id)
 	if choice.kind=="r133_route":
 		return "SAME_FLIGHT_ROUTE" if engine.Powers.ledger(engine,p,int(s.slot_id)).get("last_route","")==id else ""
+	if s.active_power_id!=MAGIC:return "STALE_POWER_EPOCH"
+	var pool=BETTER_SECRETS if choice.get("better",false) else SECRETS
+	if id not in pool:return "INVALID_OPTION"
 	return "SECRET_ALREADY_MOUNTED" if mounted(p,id) else "SECRET_LIMIT" if secret_count(p)>=5 else ""
 static func resolve(engine,p: Dictionary,choice: Dictionary,index: int) -> String:
 	if choice.kind not in ["r133_route","r133_secret"]:return "UNHANDLED"
@@ -143,8 +172,15 @@ static func resolve(engine,p: Dictionary,choice: Dictionary,index: int) -> Strin
 		s.progress["flight"]={"id":id,"remaining":int(id.right(1)),"advanced_round":int(engine.state.round),"receipt":"flight:%d:%d" % [int(p.id),int(ledger.flight_serial)]}
 	else:
 		p.secrets.append({"id":id,"receipt":"secret:%d:%d" % [int(p.id),int(engine.state.event_seq)]})
-		var old=engine.power_context.get(int(p.id),0);engine.power_context[int(p.id)]=int(s.slot_id);engine.consume_power(p);engine.power_context[int(p.id)]=old
+		if not choice.get("consumed_power",false):
+			var old=engine.power_context.get(int(p.id),0);engine.power_context[int(p.id)]=int(s.slot_id);engine.consume_power(p);engine.power_context[int(p.id)]=old
 		engine.emit("SecretMounted",int(p.id),{"id":id})
+		var remaining=int(choice.get("remaining",1))-1
+		var options=choice.options.filter(func(c):return not mounted(p,str(c.def_id)))
+		if remaining>0 and secret_count(p)<5 and not options.is_empty():
+			p.choices.pop_front()
+			engine.Choices.enqueue(engine,p,{"kind":choice.kind,"slot_id":s.slot_id,"epoch":s.epoch,"options":options,"better":true,"remaining":remaining,"consumed_power":true},choice)
+			return ""
 	p.choices.pop_front();return ""
 static func secret_count(p: Dictionary) -> int:
 	return p.get("secrets",[]).size()+int(p.get("iceblock",false))
@@ -181,9 +217,13 @@ static func flight_start(engine,p: Dictionary,s: Dictionary,card_rewards: bool) 
 	f.advanced_round=int(engine.state.round);f.remaining-=1
 	if int(f.remaining)>0:return
 	s.progress.erase("flight")
+	var multiplier: int=engine.Buddies.flight_multiplier(engine,p)
 	if coins:
-		if not p.r133_rewards.has(f.receipt):engine.gain_coins(p,2);p.r133_rewards[f.receipt]="coins"
-	else:p.r133_tasks.append({"receipt":f.receipt,"kind":"spell" if str(f.id).ends_with("1") else "minion","tier":int(p.tier)})
+		if not p.r133_rewards.has(f.receipt):engine.gain_coins(p,2*multiplier);p.r133_rewards[f.receipt]="coins"
+	else:
+		for i in multiplier:
+			var receipt: String=f.receipt if i==0 else f.receipt+":"+str(i)
+			p.r133_tasks.append({"receipt":receipt,"kind":"spell" if str(f.id).ends_with("1") else "minion","tier":int(p.tier)})
 	engine.emit("FlightArrived",int(p.id),{"receipt":f.receipt,"tier":p.tier,"route":f.id})
 	if card_rewards:changed(engine,p)
 static func changed(engine,p: Dictionary) -> void:

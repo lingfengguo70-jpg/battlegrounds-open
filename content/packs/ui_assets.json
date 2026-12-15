@@ -2046,6 +2046,66 @@
       "content_id": "ui:r133_secret_mount",
       "path": "res://assets/ui/project_feedback/r133_secret_mount.png",
       "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_resilient.svg:texture:normal:neutral",
+      "content_id": "RESILIENT",
+      "path": "res://assets/ui/round143_icons/svg/freeze__normal.svg",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_resilient:texture:normal:neutral",
+      "content_id": "RESILIENT",
+      "path": "res://assets/ui/round143_icons/png/freeze__normal.png",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_mission.svg:texture:normal:neutral",
+      "content_id": "MISSION",
+      "path": "res://assets/ui/round143_icons/svg/upgrade__normal.svg",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_mission:texture:normal:neutral",
+      "content_id": "MISSION",
+      "path": "res://assets/ui/round143_icons/png/upgrade__normal.png",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_deity.svg:texture:normal:neutral",
+      "content_id": "DEITY",
+      "path": "res://assets/ui/round143_icons/svg/dark_gift__normal.svg",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_deity:texture:normal:neutral",
+      "content_id": "DEITY",
+      "path": "res://assets/ui/round143_icons/png/dark_gift__normal.png",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_aberration.svg:texture:normal:neutral",
+      "content_id": "ui",
+      "path": "res://assets/ui/round143_icons/svg/ghost__normal.svg",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_aberration:texture:normal:neutral",
+      "content_id": "ui",
+      "path": "res://assets/ui/round143_icons/png/ghost__normal.png",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_chronum.svg:texture:normal:neutral",
+      "content_id": "ui",
+      "path": "res://assets/ui/round143_icons/svg/refresh__normal.svg",
+      "status": "project_authored_builtin"
+    },
+    {
+      "asset_key": "ui:phase2_chronum:texture:normal:neutral",
+      "content_id": "ui",
+      "path": "res://assets/ui/round143_icons/png/refresh__normal.png",
+      "status": "project_authored_builtin"
     }
   ]
 }

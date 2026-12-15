@@ -11,7 +11,7 @@ static func context(engine,p: Dictionary,size_value: String) -> Dictionary:
 	for tribe in engine.state.enabled_tribes:counts[tribe]=0;board_counts[tribe]=0
 	for zone in ["hand","board"]:
 		for c in p[zone]:
-			if engine.content.get_def(c.def_id).kind!="minion":continue
+			if str(engine.content.get_def(c.def_id).get("kind",""))!="minion":continue
 			var types=engine.card_types(c)
 			if types.is_empty():no_type+=1
 			for tribe in engine.state.enabled_tribes:
@@ -44,13 +44,20 @@ static func in_affinity(types: Array,ctx: Dictionary) -> bool:return types.any(f
 static func condition(engine,p: Dictionary,rule: String) -> bool:
 	match rule:
 		"no_demon_lobby":return "恶魔" not in engine.state.enabled_tribes
-		"under_five_minions":return (p.hand+p.board).filter(func(c):return engine.content.get_def(c.def_id).kind=="minion").size()<5
+		"under_five_minions":return (p.hand+p.board).filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").size()<5
 		"board_tier_three":return p.board.any(func(c):return int(engine.content.get_def(c.def_id).get("tier",0))==3)
 		"health_under_sixteen":return int(p.health)+int(p.armor)<16
 		"health_rewinder":return p.board.any(func(c):return not engine.Demons.specs(engine,c,"rewind").is_empty() or not engine.Demons.specs(engine,c,"corrosion").is_empty())
 		"baller_sold":return int(p.get("ball_sold_count",0))>0
 		"multiple_battlecries":return int(p.get("battlecry_count",0))>=2
 	return true
+# The definition and current hero restrictions must also hold when a quote is bought.
+static func selectable(engine,p: Dictionary,d: Dictionary,size_value: String) -> bool:
+	if d.get("kind","")!="trinket" or d.get("size","")!=size_value or not d.get("implemented",false):return false
+	if d.get("round132_excluded",false) or d.get("acquisition_policy","") in ["dependency_only","excluded_round6","excluded_round7","structural_alias","initial_power_only"]:return false
+	var rotated: Array = policy().get("rotation", {}).get("excluded_paid_offer_ids", [])
+	if d.id in rotated: return false
+	return engine.R13Items.allowed(engine,p,d)
 static func eligible(engine,p: Dictionary,d: Dictionary,ctx: Dictionary) -> bool:
 	var meta=metadata(d.id);var types=meta.types
 	if not types.is_empty() and not types.any(func(t):return t in engine.state.enabled_tribes or t in ["MENAGERIE","NONE"]):return false
@@ -89,8 +96,8 @@ static func generate(engine,p: Dictionary,size_value: String,excluded: Array) ->
 	if not ctx.main_candidates.is_empty():ctx.main_type=ctx.main_candidates[RNG.next(engine.state.streams,"choice",ctx.main_candidates.size())] if ctx.main_candidates.size()>1 else ctx.main_candidates[0]
 	var candidates=[];var owned=p.trinkets.map(func(t):return t.id)
 	for d in engine.content.definitions.values():
-		if d.kind!="trinket" or d.size!=size_value or not d.implemented or d.get("round132_excluded",false) or d.get("acquisition_policy","") in ["dependency_only","excluded_round6","excluded_round7","structural_alias","initial_power_only"]:continue
-		if d.id in owned or d.id in excluded or not engine.R13Items.allowed(engine,p,d) or not eligible(engine,p,d,ctx):continue
+		if d.id in owned or d.id in excluded or not selectable(engine,p,d,size_value):continue
+		if not eligible(engine,p,d,ctx):continue
 		candidates.append(quote(d,ctx))
 	if candidates.size()<4:
 		last_diagnostics={"reason":"fewer_than_four_eligible","context":ctx,"eligible":candidates.size()};engine.state.streams.choice=previous_choice;return []

@@ -17,13 +17,13 @@ static func trinket(engine,p: Dictionary,c: Dictionary) -> String:
 	var d=engine.content.get_def(c.id);var text=str(d.text)
 	for e in d.effects:
 		match str(e.get("op","")):
-			"murky":text=ExternalText.phrase("murloc_presentation.0dcb6dd9a7be", "说明待补充 · %d / %d / %d") % [1+int(p.get("battlecry_count",0)),2+2*int(p.get("battlecry_count",0)),int(p.get("battlecry_count",0))]
-			"teach":text=ExternalText.phrase("murloc_presentation.5c8e9bcf514d", "说明待补充 · %d") % engine.Fish.quota(engine,c,"teach",int(e.amount))
-			"typewriter":text=ExternalText.phrase("murloc_presentation.5766c54f5703", "说明待补充 · %d") % maxi(0,int(e.amount)-int(c.get("typewriter_used",0)))
-			"sinstone":text=ExternalText.phrase("murloc_presentation.a4ecb1b45548", "说明待补充 · %d") % engine.Fish.quota(engine,c,"sinstone",2)
-			"warcry_free":text=ExternalText.phrase("murloc_presentation.cc017a3c9662", "说明待补充 · %d") % engine.Fish.quota(engine,c,"warcry",2)
-			"stir":text=ExternalText.phrase("murloc_presentation.930bb93ecda0", "说明待补充 · %d") % (5-int(c.get("stir_progress",0)))
-			"conch_portrait":text=ExternalText.phrase("murloc_presentation.d7246e947490", "说明待补充 · %d") % maxi(0,int(c.get("conch_due",int(engine.state.round)+2))-int(engine.state.round))
+			"murky":text=ExternalText.phrase("murloc_presentation.0dcb6dd9a7be", "回合末左侧两名友军各 +%d/+%d，战吼累计%d次") % [1+int(p.get("battlecry_count",0)),2+2*int(p.get("battlecry_count",0)),int(p.get("battlecry_count",0))]
+			"teach":text=ExternalText.phrase("murloc_presentation.5c8e9bcf514d", "买入酒馆法术后获得会施放它的学徒，本轮剩余%d次") % engine.Fish.quota(engine,c,"teach",int(e.amount))
+			"typewriter":text=ExternalText.phrase("murloc_presentation.5766c54f5703", "买入随从可多得一份副本，剩余%d次") % maxi(0,int(e.amount)-int(c.get("typewriter_used",0)))
+			"sinstone":text=ExternalText.phrase("murloc_presentation.a4ecb1b45548", "额外复制发现的牌，本轮剩余%d次") % engine.Fish.quota(engine,c,"sinstone",2)
+			"warcry_free":text=ExternalText.phrase("murloc_presentation.cc017a3c9662", "购买战吼随从免付铸币，本轮剩余%d次") % engine.Fish.quota(engine,c,"warcry",2)
+			"stir":text=ExternalText.phrase("murloc_presentation.930bb93ecda0", "再打出%d个鱼人，随机领两张酒馆法术") % (5-int(c.get("stir_progress",0)))
+			"conch_portrait":text=ExternalText.phrase("murloc_presentation.d7246e947490", "获得鱼人复制法术，距下次领取还有%d轮") % maxi(0,int(c.get("conch_due",int(engine.state.round)+2))-int(engine.state.round))
 			"memory":text="回合结束时，获得 %d 张最近从手牌主动施放的酒馆法术的复制。" % int(e.amount)
 	return text
 static func hero(_engine,p: Dictionary) -> String:

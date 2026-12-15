@@ -10,11 +10,11 @@ config_version=5
 
 [application]
 
-config/name="battlegrounds-open"
-config/version="15.0.0"
+config/name="battlegrounds-open-s15-draft"
+config/version="15.1.0-draft"
 run/main_scene="res://app/main.tscn"
 config/use_custom_user_dir=true
-config/custom_user_dir_name="battlegrounds-open"
+config/custom_user_dir_name="battlegrounds-open-s15-draft"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://assets/placeholder.svg"
 resources/external_pack_path=""

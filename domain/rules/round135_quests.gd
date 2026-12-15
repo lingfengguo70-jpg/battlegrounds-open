@@ -1,8 +1,14 @@
 extends RefCounted
 
 const POWER="BG24_HERO_100p"
+const POUCHES=["BG24_HERO_100_Buddyt","BG24_HERO_100_Buddy_Gt"]
+# Quest offers can override the printed threshold. These values were seen in 258741.
+const POUCH_QUESTS={
+	"BG24_Quest_123":[14], "BG24_Quest_124":[12], "BG24_Quest_126":[25], "BG24_Quest_151":[4],
+	"BG24_Quest_313":[4,5], "BG24_Quest_352":[9], "BG27_Quest_801":[25], "BG27_Quest_802":[9,12],
+}
 const PARTS=["BG24_Reward_715t","BG24_Reward_715t2","BG24_Reward_715t3","BG24_Reward_715t4"]
-const DISCOVERIES=["triple","undead","tavern_spell","fish","demon_damage","tagged_minion","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r132_start","r132_cookie","r132_naga","r132_elise","r133_ticket_discovery","r133_flight_discovery","r134_spell","r134_prize"]
+const DISCOVERIES=["triple","undead","tavern_spell","fish","demon_damage","tagged_minion","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r132_start","r132_cookie","r132_naga","r132_elise","r133_ticket_discovery","r133_flight_discovery","r134_spell","r134_prize","s15_fixed_zerg"]
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
 	return e.get("handler","")=="round135" and e.get("op","") in ["quest","reward","part","wind","purse"]
 static func ensure(p: Dictionary) -> void:
@@ -20,8 +26,10 @@ static func active(engine,p: Dictionary,reward: String) -> Array:
 	if not owned(engine,p):return []
 	return engine.R136.views(engine,p).filter(func(q):return (q.status=="reward_active" or q.get("reward_id","")==engine.R136.LOOP and q.status=="completion_pending") and q.get("reward_id","")==reward and valid_slot(engine,p,q))
 static func has(engine,p: Dictionary,reward: String) -> bool:
-	return not active(engine,p,reward).is_empty()
+	return p.has("r135") and not active(engine,p,reward).is_empty()
 static func valid_slot(engine,p: Dictionary,q: Dictionary) -> bool:
+	if q.get("reward_id","") in POUCHES:
+		return q.get("slot_id",0)==-1 and q.get("instance","") in p.get("r135",{}).get("pouches",{})
 	var slots=p.get("power_slots",[]).filter(func(s):return int(s.slot_id)==int(q.slot_id))
 	var s={} if slots.is_empty() else slots[0]
 	return not s.is_empty() and s.active_power_id==POWER and int(s.epoch)==int(q.epoch)
@@ -53,25 +61,32 @@ static func reward_legal(engine,p: Dictionary,id: String) -> bool:
 	return true
 static func quest_legal(engine,id: String) -> bool:
 	return legal(engine,id) and (id!="BG24_Quest_151" or engine.state.enabled_tribes.size()>=2)
+static func quest_threshold(engine,quest: String,reward: String) -> int:
+	var definition: Dictionary=config(engine).rewards[reward]
+	# Some rewards have a specifically observed quest/threshold combination.
+	if definition.has("quest_thresholds"):return int(definition.quest_thresholds.get(quest,0))
+	return int(config(engine).quests[quest][definition.tier])
 static func start(engine,p: Dictionary,s: Dictionary) -> bool:
 	ensure(p)
 	var slot_key=str(s.slot_id)
 	if p.r135.slots.has(slot_key) and int(p.r135.slots[slot_key].epoch)==int(s.epoch):return true
 	var rewards=config(engine).rewards.keys().filter(func(id):return reward_legal(engine,p,id))
 	var quests=config(engine).quests.keys().filter(func(id):return quest_legal(engine,id))
-	if rewards.size()<2 or quests.is_empty():
+	rewards=rewards.filter(func(reward):return quests.any(func(quest):return engine.R136.pair_legal(quest,reward) and quest_threshold(engine,quest,reward)>0))
+	if rewards.size()<2:
 		p.r135["diagnostic"]="INSUFFICIENT_QUEST_REWARD_FAMILIES";return false
 	p.r135.erase("diagnostic");var options=[];var first=""
 	for unused in 2:
 		var reward=rewards.pop_at(engine.RNG.next(engine.state.streams,"choice",rewards.size()))
-		var candidates=quests.filter(func(id):return id!=first and engine.R136.pair_legal(id,reward))
-		if candidates.is_empty():candidates=quests.filter(func(id):return engine.R136.pair_legal(id,reward))
+		var legal_quests=quests.filter(func(id):return engine.R136.pair_legal(id,reward) and quest_threshold(engine,id,reward)>0)
+		var candidates=legal_quests.filter(func(id):return id!=first)
+		if candidates.is_empty():candidates=legal_quests
 		var quest=candidates[engine.RNG.next(engine.state.streams,"choice",candidates.size())];first=quest
 		var domain=bindings(engine,p,reward);var bound=domain[engine.RNG.next(engine.state.streams,"choice",domain.size())]
 		var tribes=[]
 		if quest=="BG24_Quest_151":tribes=engine.RNG.shuffle(engine.state.enabled_tribes,engine.state.streams,"choice").slice(0,2)
 		var tier=config(engine).rewards[reward].tier
-		options.append({"quest_id":quest,"reward_id":reward,"tier":tier,"threshold":int(config(engine).quests[quest][tier]),"bound":bound,"bound_tribes":tribes,"rule_revision":int(engine.content.pack.rule_revision)})
+		options.append({"quest_id":quest,"reward_id":reward,"tier":tier,"threshold":quest_threshold(engine,quest,reward),"bound":bound,"bound_tribes":tribes,"rule_revision":int(engine.content.pack.rule_revision)})
 	p.r135.seq+=1
 	var q={"instance":"quest:%d:%d:%d:%d" % [int(p.id),int(s.slot_id),int(s.epoch),int(p.r135.seq)],"slot_id":s.slot_id,"epoch":s.epoch,"status":"offered","progress":0,"seen":{},"options":options,"grant_parts":{},"reward_state":{}}
 	p.r135.slots[slot_key]=q
@@ -81,15 +96,47 @@ static func start(engine,p: Dictionary,s: Dictionary) -> bool:
 static func option_valid(engine,p: Dictionary,o: Dictionary) -> bool:
 	if not config(engine).rewards.has(o.get("reward_id","")) or not config(engine).quests.has(o.get("quest_id","")):return false
 	if not engine.R136.pair_legal(o.quest_id,o.reward_id) or not reward_legal(engine,p,o.reward_id) or not quest_legal(engine,o.quest_id):return false
-	if o.tier!=config(engine).rewards[o.reward_id].tier or int(o.threshold)!=int(config(engine).quests[o.quest_id][o.tier]):return false
+	var required:=quest_threshold(engine,o.quest_id,o.reward_id)
+	if required<=0 or o.tier!=config(engine).rewards[o.reward_id].tier or int(o.threshold)!=required:return false
 	if o.bound not in bindings(engine,p,o.reward_id):return false
 	return o.quest_id!="BG24_Quest_151" or (o.bound_tribes.size()==2 and o.bound_tribes[0]!=o.bound_tribes[1] and o.bound_tribes.all(func(t):return t in engine.state.enabled_tribes))
+static func offer_coin_pouch(engine,p: Dictionary,amount: int) -> void:
+	ensure(p)
+	var reward: String=POUCHES[amount-1]
+	var available:=POUCH_QUESTS.keys().filter(func(id):return quest_legal(engine,id))
+	var ids: Array=engine.RNG.shuffle(available,engine.state.streams,"choice").slice(0,3)
+	if ids.is_empty():return
+	var options:=[]
+	for id in ids:
+		var tribes: Array=[]
+		if id=="BG24_Quest_151":tribes=engine.RNG.shuffle(engine.state.enabled_tribes,engine.state.streams,"choice").slice(0,2)
+		var thresholds: Array=POUCH_QUESTS[id]
+		var threshold: int=thresholds[engine.RNG.next(engine.state.streams,"choice",thresholds.size())] if thresholds.size()>1 else thresholds[0]
+		options.append({"quest_id":id,"reward_id":reward,"threshold":threshold,"bound_tribes":tribes})
+	p.r135.seq+=1
+	var instance: String="pouch:%d:%d" % [int(p.id),int(p.r135.seq)]
+	var q: Dictionary={"instance":instance,"slot_id":-1,"epoch":1,"status":"offered","progress":0,"seen":{},"options":options,"reward_id":reward,"grant_parts":{},"reward_state":{}}
+	if not p.r135.has("pouches"):p.r135["pouches"]={}
+	p.r135.pouches[instance]=q
+	engine.enqueue_choice(p,{"kind":"quest_offer","slot_id":-1,"quest_instance":instance,"options":options})
+	q["session_id"]=p.choices[-1].session_id
+	p.choices[-1].auto_policy="manual"
+
+static func pouch_option_valid(o: Dictionary,reward: String,enabled: Array) -> bool:
+	var id: String=str(o.get("quest_id",""))
+	if o.get("reward_id","")!=reward or int(o.get("threshold",-1)) not in POUCH_QUESTS.get(id,[]):return false
+	var tribes=o.get("bound_tribes",[])
+	return tribes is Array and (tribes.is_empty() if id!="BG24_Quest_151" else tribes.size()==2 and tribes[0]!=tribes[1] and tribes.all(func(t):return t in enabled))
+
 static func resolve(engine,p: Dictionary,choice: Dictionary,index: int) -> String:
 	if choice.kind!="quest_offer":return "UNHANDLED"
-	ensure(p);var q=p.r135.slots.get(str(choice.slot_id),{})
+	ensure(p)
+	var is_pouch: bool=int(choice.slot_id)==-1
+	var q=p.r135.get("pouches",{}).get(choice.quest_instance,{}) if is_pouch else p.r135.slots.get(str(choice.slot_id),{})
 	if q.is_empty() or not valid_slot(engine,p,q) or q.status!="offered" or q.instance!=choice.quest_instance or q.session_id!=choice.session_id:return "STALE_QUEST_OFFER"
 	var o=choice.options[index]
-	if o!=q.options[index] or not option_valid(engine,p,o):return "INVALID_QUEST_BINDING"
+	var valid=pouch_option_valid(o,q.reward_id,engine.state.enabled_tribes) if is_pouch else option_valid(engine,p,o)
+	if index>=q.options.size() or o!=q.options[index] or not valid:return "INVALID_QUEST_BINDING"
 	q.merge(o,true);q.status="active";q.erase("options");p.choices.pop_front()
 	engine.emit("QuestSelected",int(p.id),{"quest_instance":q.instance,"quest_id":q.quest_id,"reward_id":q.reward_id})
 	return ""
@@ -107,7 +154,7 @@ static func progress(engine,p: Dictionary,q: Dictionary,n: int,key: String) -> v
 	if int(q.progress)>=int(q.threshold):q.status="completion_pending";q["completion_root"]=engine.state.get("active_root",engine.cause);q["completed_seq"]=int(engine.state.event_seq)
 static func gauge(engine,p: Dictionary) -> void:
 	ensure(p)
-	for q in p.r135.slots.values():
+	for q in p.r135.slots.values()+p.r135.get("pouches",{}).values():
 		if q.status!="active" or q.quest_id!="BG27_Quest_801" or not valid_slot(engine,p,q):continue
 		var total=0
 		for c in engine.Undead.board(engine,p):
@@ -125,10 +172,10 @@ static func event(engine,e: Dictionary) -> void:
 			var other=engine.state.players[int(local.id)]
 			if not owned(engine,other):continue
 			ensure(other)
-			for q in other.r135.slots.values():
+			for q in other.r135.slots.values()+other.r135.get("pouches",{}).values():
 				if q.get("quest_id","")=="BG27_Quest_802" and valid_slot(engine,other,q):progress(engine,other,q,1,key)
 	if not owned(engine,p):return
-	for q in p.r135.slots.values():
+	for q in p.r135.slots.values()+p.r135.get("pouches",{}).values():
 		if (q.status!="active" and not (q.get("reward_id","")==engine.R136.LOOP and q.status in ["reward_active","completion_pending"])) or not valid_slot(engine,p,q):continue
 		var n=0
 		match str(q.quest_id):
@@ -147,7 +194,7 @@ static func event(engine,e: Dictionary) -> void:
 			"BG24_Quest_313":
 				if kind=="CardBought" and payload.get("kind","")=="minion":n=1
 			"BG24_Quest_314":
-				if kind=="HandEntered":n=1
+				if kind=="HandEntered" and not payload.get("timewarp_redelivery",false):n=1
 			"BG24_Quest_352":
 				if kind=="AttackResolved":n=1
 			"BG28_Quest_500":
@@ -178,6 +225,12 @@ static func safe(engine,p: Dictionary,combat: bool=false) -> void:
 			for part in q.reward_state.get("unresolved",{}).keys():
 				var pool=minions(engine,p,str(q.bound)) if q.reward_id=="BG24_Reward_134" else spells(engine,p) if q.reward_id in ["BG28_Reward_504","BG28_Reward_515"] else []
 				if not pool.is_empty():generate(engine,p,q,pool,int(q.reward_state.unresolved[part].count),part)
+	for q in p.r135.get("pouches",{}).values():
+		if q.status!="completion_pending":continue
+		deliver(engine,p,q,str(q.reward_id),"purse")
+		if q.grant_parts.purse.committed:
+			p.r135.pouches.erase(q.instance)
+			engine.emit("QuestCompleted",int(p.id),{"quest_instance":q.instance,"reward_id":q.reward_id,"completion_seq":q.get("completed_seq",0)})
 	
 	for q in p.r135.removed:
 		for part in q.get("grant_parts",{}):
@@ -185,10 +238,11 @@ static func safe(engine,p: Dictionary,combat: bool=false) -> void:
 			if not record.get("committed",false) and record.has("card"):deliver(engine,p,q,str(record.card.def_id),part)
 static func origin(engine,q: Dictionary) -> Dictionary:
 	return {"origin_kind":"quest_reward","producer_id":q.reward_id,"quest_instance":q.instance,"slot_id":q.slot_id,"epoch":q.epoch,"root_action_id":engine.cause}
-static func deliver(engine,p: Dictionary,q: Dictionary,id: String,part: String) -> void:
+static func deliver(engine,p: Dictionary,q: Dictionary,id: String,part: String,source: Dictionary={}) -> void:
 	if q.grant_parts.has(part) and q.grant_parts[part].get("committed",false):return
 	if not q.grant_parts.has(part):
-		var card=engine.make_card(id,int(p.id));engine.Naga.generated(engine,p,card)
+		var card=engine.Creation.fresh(engine,source,int(p.id)) if source.has("creation_parts") else engine.make_card(id,int(p.id))
+		engine.Naga.generated(engine,p,card)
 		card["quest_grant_receipt"]=q.instance+":"+part
 		q.grant_parts[part]={"card":card,"committed":false}
 	var record=q.grant_parts[part]
@@ -233,8 +287,10 @@ static func copy_card(engine,p: Dictionary,q: Dictionary,c: Dictionary,receipt: 
 	engine.qualify_gold_copy(copy,"quest_copy");copy["quest_copy_depth"]=1
 	copy["quest_grant_receipt"]=q.instance+":"+receipt;q.grant_parts[receipt]={"card":copy,"committed":false}
 	deliver(engine,p,q,str(copy.def_id),receipt)
-static func discovered(engine,p: Dictionary,c: Dictionary,kind: String,receipt: String) -> void:
-	if kind not in DISCOVERIES+["r136_locket"] or int(c.get("quest_copy_depth",0))>0:return
+static func discovered(engine,p: Dictionary,c: Dictionary,kind: String,receipt: String,producer_id: String="") -> void:
+	if kind not in DISCOVERIES+["r136_locket","timewarped_amalgam","timewarp_teach_spell","timewarp_activate_discovery","timewarp_minion","timewarp_reward"] or int(c.get("quest_copy_depth",0))>0:return
+	# Rite of Atrocity uses this choice to select the gift on a predetermined copy.
+	if kind=="timewarp_reward" and engine.TimewarpSpells.purchase_kind(producer_id)=="rite_of_atrocity":return
 	var d=engine.content.get_def(c.def_id)
 	if d.get("kind","") not in ["minion","spell"]:return
 	ensure(p)
@@ -267,7 +323,7 @@ static func combat_gold(engine,c: Dictionary,retain: bool=false) -> bool:
 	var d=engine.content.get_def(c.def_id);var gid=str(d.get("golden_id",""))
 	if d.get("golden",false) or not engine.content.definitions.has(gid):return false
 	var before=engine.stats(c);var old_derived=Vector2i(int(c.get("derived_attack",0)),int(c.get("derived_health",0)))
-	c.def_id=gid;engine.exclude_gold_reward(c,"quest_combat_gold")
+	c.def_id=gid;engine.Kwnum.refresh_mission_reward(engine,c);engine.exclude_gold_reward(c,"quest_combat_gold")
 	var after=engine.stats(c);var delta=after-before
 	c.attack+=delta.x;c.health+=delta.y;c.max_health+=delta.y;c["derived_attack"]=old_derived.x+delta.x;c["derived_health"]=old_derived.y+delta.y
 	for k in engine.keywords(c):engine.add_keyword(c,k)
@@ -275,7 +331,11 @@ static func combat_gold(engine,c: Dictionary,retain: bool=false) -> bool:
 	
 	if retain and c.get("r135_retain_form_eligible",false):
 		var p=engine.state.players[int(c.owner)];var i=engine.find_index(p.board,int(c.instance_id))
-		if i>=0:p.board[i].def_id=gid;engine.exclude_gold_reward(p.board[i],"retained_combat_gold")
+		if i>=0:
+			p.board[i].def_id=gid
+			engine.Kwnum.refresh_mission_reward(engine,p.board[i])
+			engine.exclude_gold_reward(p.board[i],"retained_combat_gold")
+	engine.reprint_stats(engine.state.players[int(c.owner)])
 	return true
 static func opening(engine,p: Dictionary,q: Dictionary) -> void:
 	var ctx=engine.combat_context;var side=ctx.players.find(p);var board=ctx.boards[side]
@@ -288,7 +348,7 @@ static func opening(engine,p: Dictionary,q: Dictionary) -> void:
 			for c in targets:combat_gold(engine,c)
 		"BG24_Reward_111":
 			var candidates=board.filter(func(c):return int(c.health)>0)
-			if board.size()>=int(ctx.capacities[side]) or candidates.is_empty():return
+			if candidates.is_empty():return
 			var top=0
 			for c in candidates:top=maxi(top,int(c.health))
 			candidates=candidates.filter(func(c):return int(c.health)==top)
@@ -305,7 +365,7 @@ static func after_battle(engine,p: Dictionary) -> void:
 		var deaths=engine.combat_context.deaths.filter(func(d):return int(d.owner)==int(p.id))
 		if not deaths.is_empty():
 			var id=engine.R13Items.original_id(engine,{"def_id":deaths[-1].def_id})
-			deliver(engine,p,q,id,"battle:"+str(engine.state.round))
+			deliver(engine,p,q,id,"battle:"+str(engine.state.round),deaths[-1])
 static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bool:
 	if e.get("handler","")!="round135":return false
 	match str(e.op):
@@ -321,6 +381,17 @@ static func validate(engine,p: Dictionary,enabled: Array=[]) -> String:
 	if extra!="":return extra
 	if not p.has("r135"):return ""
 	if not p.r135 is Dictionary or not p.r135.get("slots") is Dictionary or not p.r135.get("removed") is Array or not p.r135.get("discoveries") is Dictionary:return "INVALID_QUEST_STATE"
+	var pouches=p.r135.get("pouches",{})
+	if not pouches is Dictionary:return "INVALID_QUEST_STATE"
+	for instance in pouches:
+		var q=pouches[instance]
+		if not q is Dictionary or q.get("instance","")!=instance or q.get("slot_id",0)!=-1 or q.get("epoch",0)!=1 or q.get("status","") not in ["offered","active","completion_pending"] or q.get("reward_id","") not in POUCHES:return "INVALID_QUEST_STATE"
+		if not q.get("grant_parts") is Dictionary or not q.get("reward_state") is Dictionary or not q.get("seen") is Dictionary:return "INVALID_QUEST_STATE"
+		if q.status=="offered":
+			var options=q.get("options",[])
+			if not options is Array or options.size()!=3 or options.any(func(o):return not o is Dictionary or not pouch_option_valid(o,q.reward_id,enabled)):return "INVALID_QUEST_BINDING"
+			if not p.choices.any(func(c):return c.get("kind","")=="quest_offer" and c.get("quest_instance","")==instance and c.get("session_id","")==q.get("session_id","") and c.get("options",[])==options):return "INVALID_QUEST_BINDING"
+		elif not pouch_option_valid(q,q.reward_id,enabled) or int(q.get("progress",-1)) not in range(int(q.threshold)+1):return "INVALID_QUEST_PROGRESS"
 	for q in p.r135.slots.values():
 		if not q is Dictionary or q.get("status","") not in ["offered","active","completion_pending","reward_active"] or not q.get("grant_parts") is Dictionary or not q.get("reward_state") is Dictionary or not q.get("seen") is Dictionary or int(q.get("slot_id",-1)) not in [0,1]:return "INVALID_QUEST_STATE"
 		var slot_valid=valid_slot(engine,p,q)
@@ -334,7 +405,8 @@ static func validate(engine,p: Dictionary,enabled: Array=[]) -> String:
 			if not config(engine).quests.has(o.get("quest_id","")) or not config(engine).rewards.has(o.get("reward_id","")):return "INVALID_QUEST_BINDING"
 			var tier=config(engine).rewards[o.reward_id].tier
 			if not engine.R136.pair_legal(o.quest_id,o.reward_id):return "INVALID_QUEST_PAIR"
-			if o.get("tier","")!=tier or int(o.get("threshold",-1))!=int(config(engine).quests[o.quest_id][tier]):return "INVALID_QUEST_THRESHOLD"
+			var required:=quest_threshold(engine,o.quest_id,o.reward_id)
+			if required<=0 or o.get("tier","")!=tier or int(o.get("threshold",-1))!=required:return "INVALID_QUEST_THRESHOLD"
 			if config(engine).bound_pools.has(o.reward_id) and o.get("bound","") not in config(engine).bound_pools[o.reward_id]:return "INVALID_QUEST_BINDING"
 			if o.quest_id=="BG24_Quest_151" and (not o.get("bound_tribes") is Array or o.bound_tribes.size()!=2 or o.bound_tribes[0]==o.bound_tribes[1] or o.bound_tribes.any(func(t):return t not in enabled)):return "INVALID_QUEST_BINDING"
 			if o.reward_id=="BG24_Reward_134" and o.get("bound","") not in enabled:return "INVALID_QUEST_BINDING"

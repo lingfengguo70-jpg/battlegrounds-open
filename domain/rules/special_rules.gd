@@ -15,7 +15,7 @@ static func gift_ids(minion: Dictionary,gifts: Array,turn: int,enabled: Array,po
 	if not int(minion.tier) in tiers or not Registry.eligible(minion,enabled): return []
 	var result=[]
 	var white=[]
-	for id in minion.manual_gift_ids: white.append(int(id))
+	for id in minion.get("manual_gift_ids",[]): white.append(int(id))
 	for gift in gifts:
 		if not int(gift.id) in white: continue
 		if int(gift.id)==31 and int(minion.tier)==7:continue
@@ -63,12 +63,14 @@ static func preference(hand: Array,board: Array,defs: Dictionary,enabled: Array)
 	return tie[0] if tie.size()==1 else ""
 static func extra_casts(board: Array,defs: Dictionary,spell: Dictionary,friendly_target: bool) -> int:
 	var extra=0
+	var balinda=0
 	for card in board:
+		if int(card.get("health",1))<=0:continue
 		if spell.get("is_spellcraft",false) and not spell.get("naga_repeat_excluded",false) and card.get("gold_route","")=="纳迦": extra+=1
 		if friendly_target:
 			for e in defs[card.def_id].effects:
-				if e.handler=="extra_cast": extra+=int(e.amount)
-	return extra
+				if e.handler=="extra_cast": balinda=maxi(balinda,int(e.amount))
+	return extra+balinda
 static func capacity(board: Array) -> int:
 	var n=7
 	for card in board:

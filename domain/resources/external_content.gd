@@ -140,11 +140,20 @@ static func asset_path(value: Variant) -> String:
 
 static func apply(registry) -> void:
 	var data = load_pack()
+	var built_in_guide = schema().get("built_in_guide", false)
+	var guide_pack = not str(data.get("phrases", {}).get("guide.round_remaining", "")).is_empty()
+	var joined_states = RegEx.new()
+	joined_states.compile("^(.{6,}?)(（[^（）]+）)[0-9]+\\1（[^（）]+）$")
 	for id in registry.definitions:
 		var definition: Dictionary = registry.definitions[id]
-		definition.name = str(id); definition.text = "说明待补充 · " + str(id)
+		definition.name = str(definition.get("fallback_name", id))
+		definition.text = str(definition.get("fallback_text", "说明待补充 · " + str(id)))
 		for field in schema().get("definitions", {}).get(id, {}).get("fields", {}):
 			var field_contract = schema().definitions[id].fields[field]
+			if field == "text" and built_in_guide:
+				definition.text = str(field_contract.default)
+				definition["_external_text"] = true
+				definition["_guide_text"] = true
 			if field not in ["name", "text"]: definition[field] = int(field_contract.default)
 		for field in data.get("definitions", {}).get(id, {}):
 			var value = data.definitions[id][field]
@@ -152,7 +161,14 @@ static func apply(registry) -> void:
 				if field=="name" and value.strip_edges().is_empty():continue
 				if field=="text" and data.get("schema_version",1)==1 and value.strip_edges().is_empty():continue
 				definition[field] = "" if value == null else value
-				if field == "text": definition["_external_text"] = true
+				if field == "text":
+					definition["_external_text"] = true
+					if guide_pack: definition["_guide_text"] = true
+					else: definition.erase("_guide_text")
+					var states = joined_states.search(definition.text)
+					if states:
+						var note = states.get_string(2)
+						definition.text = states.get_string(1) + ("" if note.begins_with("（还剩") else note)
 			else: definition[field] = int(value)
 	for key in data.get("assets", {}):
 		var path = "" if data.assets[key]==null else asset_path(data.assets[key])
@@ -160,9 +176,10 @@ static func apply(registry) -> void:
 		if registry.assets.has(key): registry.assets[key].path = path
 		if registry.ui_assets.has(key): registry.ui_assets[key].path = path
 
-static func numeric_hash(definitions: Dictionary) -> String:
+static func numeric_hash(definitions: Dictionary, excluded: Dictionary = {}) -> String:
 	var values: Array = []; var ids = schema().get("definitions", {}).keys(); ids.sort()
 	for id in ids:
+		if excluded.has(id): continue
 		var fields = schema().definitions[id].fields.keys(); fields.sort()
 		for field in fields:
 			if field not in ["name", "text"]: values.append([id, field, int(definitions[id][field])])
@@ -170,6 +187,8 @@ static func numeric_hash(definitions: Dictionary) -> String:
 
 static func phrase(key: String, fallback: String) -> String:
 	var value = load_pack().get("phrases", {}).get(key, "")
+	if fallback == "说明待补充" and schema().get("built_in_guide", false):
+		fallback = schema().get("phrases", {}).get(key, {}).get("fallback", fallback)
 	return value if value is String and not value.is_empty() and formats_valid(value, format_tokens(fallback)) else fallback
 
 static func ui(key: String, fallback: String) -> String:
@@ -227,7 +246,8 @@ static func parameters(d: Dictionary, c: Dictionary = {}, p: Dictionary = {}, ex
 	if int(result.used)>0: status.append(ui("status.used", "已用 %d 次") % int(result.used))
 	if not str(result.bound_tribe).is_empty(): status.append(term(str(result.bound_tribe)))
 	if not str(result.detail).is_empty(): status.append(str(result.detail))
-	result.status = ui("status.values", "状态 · %s") % ", ".join(status)
+	if not status.is_empty():
+		result.status = ui("status.values", "状态 · %s") % ", ".join(status)
 	result.status = named("content." + str(d.get("id", "")) + ".status", result, result.status)
 	return result
 
@@ -241,15 +261,25 @@ static func bound_tribe_text(value: String, tribe: String) -> String:
 		value = value.left(found.get_start()) + term(tribe) + value.substr(found.get_end())
 	return value
 static func describe(d: Dictionary, c: Dictionary, p: Dictionary, computed: String, channel: String = "body", extra: Dictionary = {}) -> String:
+	var text=str(d.get("text",""))
+	if d.get("_external_text", false) and not text.is_empty() and "说明待补充" in computed:
+		var useful = Array(computed.split("\n")).filter(func(line):return not line.is_empty() and "说明待补充" not in line)
+		computed = "\n".join(useful) if not useful.is_empty() else text
+	if d.get("generated_only",false) and d.get("kind","")=="minion" and d.get("effects",[]).is_empty() and d.get("keywords",[]).is_empty() and (text.is_empty() or text.begins_with("说明待补充")):
+		return ""
 	var params = parameters(d, c, p, extra); params.generated = computed
 	var key = "content." + str(d.get("id", "")) + "." + channel
 	var value = named(key, params, "")
+	if value.is_empty() and extra.has("display_text"): value = str(extra.display_text)
 	if value.is_empty(): value = str(d.text) if d.get("_external_text", false) else computed
 	if value.is_empty(): value = "说明待补充 · " + str(d.get("id", ""))
 	# Keep computed dynamic data even with an imported static description.
 	var template = str(load_pack().get("templates", {}).get(key, ""))
-	if d.get("_external_text", false) and template.is_empty() and computed != str(d.text) and not computed.is_empty():
+	if d.get("_external_text", false) and template.is_empty() and computed != str(d.text) and not computed.is_empty() and not extra.has("display_text"):
 		# Existing calculation branches remain visible even for a static imported body.
-		value = computed if computed.begins_with(str(d.text)) else value + "\n" + computed
-	if "status" not in placeholders(template): value += "\n" + str(params.status)
+		var dragon_card=d.get("effects",[]).any(func(effect):return effect.get("handler","")=="round15")
+		var guide_body = d.get("_guide_text", false) and (channel == "condition" or d.get("kind", "") == "spell" or text in computed)
+		value = computed if guide_body or dragon_card or computed.begins_with(text) else value + "\n" + computed
+	if not str(params.status).is_empty() and "status" not in placeholders(template):
+		value += "\n" + str(params.status)
 	return bound_tribe_text(value, str(params.bound_tribe))

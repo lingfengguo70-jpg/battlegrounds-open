@@ -2,6 +2,13 @@
   "schema_version": 2,
   "phrases": [
     {
+      "key": "guide.round_remaining",
+      "format_tokens": [
+        "%d"
+      ],
+      "fallback": "本轮剩余%d次"
+    },
+    {
       "key": "beast_presentation.8d7353a2124e",
       "format_tokens": [
         "%d",
@@ -35,7 +42,7 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "下次攻击 +%d"
     },
     {
       "key": "beast_presentation.db3a5180c89c",
@@ -43,7 +50,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "当前加成 +%d/+%d"
     },
     {
       "key": "beast_presentation.1659c910d224",
@@ -78,7 +85,7 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "临时金色，至第%d回合"
     },
     {
       "key": "demon_presentation.8d42ba84255e",
@@ -87,7 +94,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d"
+      "fallback": "商店 +%d/+%d，再刷新%d次提高加成"
     },
     {
       "key": "demon_presentation.9d1ebfe663a6",
@@ -104,7 +111,7 @@
     {
       "key": "dynamic_state_presentation.265c626d0c3d",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "每轮转盘"
     },
     {
       "key": "dynamic_state_presentation.f47dfe722a69",
@@ -127,7 +134,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "卖出发现%d个%d星随从"
     },
     {
       "key": "effect_progress_presentation.bb2b3aafe435",
@@ -135,7 +142,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "出售：发现%d个%d星随从，回合结束时提高奖励等级。"
     },
     {
       "key": "elemental_presentation.8bee2df0f2fa",
@@ -180,77 +187,77 @@
     {
       "key": "golden_ability_text.206f925ff1a0",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "花1币吞食店内随从，然后重新补货"
     },
     {
       "key": "golden_ability_text.5471fb7bf51f",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "获得风怒，售出时转移攻血"
     },
     {
       "key": "golden_ability_text.3972ea1fdb05",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "获得圣盾与风怒"
     },
     {
       "key": "golden_ability_text.949895d3e679",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "获得强化复生"
     },
     {
       "key": "golden_ability_text.845575856148",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "场地上限增加1格，最多10格"
     },
     {
       "key": "golden_ability_text.db1ff8d4a537",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择进击取牌或增强宝石"
     },
     {
       "key": "golden_ability_text.019509a9a337",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "获得不超过酒馆星级的金色随从"
     },
     {
       "key": "golden_ability_text.a77e3de0a836",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "符合条件的塑造法术多结算一次"
     },
     {
       "key": "golden_ability_text.3114d517efa6",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "金色能力（鱼人）：圣盾与风怒"
     },
     {
       "key": "golden_ability_text.c2b139bf0106",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "金色能力（"
     },
     {
       "key": "golden_ability_text.5c64f87e9afe",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "尚未开放金色能力"
     },
     {
       "key": "golden_ability_text.6dd3f9371548",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "未选择金色能力"
     },
     {
       "key": "golden_ability_text.cc4fb7585817",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "圣盾与风怒"
     },
     {
       "key": "golden_ability_text.93cc0f90eaa9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "可选金色能力：\n"
     },
     {
       "key": "golden_ability_text.613b1d5fbef3",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n以实际选择为准。"
     },
     {
       "key": "life_payment_presentation.d58f6c10dbf5",
@@ -323,49 +330,49 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d"
+      "fallback": "回合末左侧两名友军各 +%d/+%d，战吼累计%d次"
     },
     {
       "key": "murloc_presentation.5c8e9bcf514d",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "买入酒馆法术后获得会施放它的学徒，本轮剩余%d次"
     },
     {
       "key": "murloc_presentation.5766c54f5703",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "买入随从可多得一份副本，剩余%d次"
     },
     {
       "key": "murloc_presentation.a4ecb1b45548",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "额外复制发现的牌，本轮剩余%d次"
     },
     {
       "key": "murloc_presentation.cc017a3c9662",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "购买战吼随从免付铸币，本轮剩余%d次"
     },
     {
       "key": "murloc_presentation.930bb93ecda0",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "再打出%d个鱼人，随机领两张酒馆法术"
     },
     {
       "key": "murloc_presentation.d7246e947490",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "获得鱼人复制法术，距下次领取还有%d轮"
     },
     {
       "key": "murloc_presentation.426bbcf16c64",
@@ -477,26 +484,26 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d"
+      "fallback": "当前 +%d/+%d，再用%d个酒馆法术提高加成"
     },
     {
       "key": "naga_presentation.424923e00384",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已获得 +4/+4 加成"
     },
     {
       "key": "naga_presentation.acec5310ffc0",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "再施法%d次解锁 +4/+4"
     },
     {
       "key": "naga_presentation.813a832ec430",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "本轮还能重复结算%d次"
     },
     {
       "key": "naga_presentation.2a6abd0091b1",
@@ -505,7 +512,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d"
+      "fallback": "当前左一 +%d/+%d，施法累计额外 +%d 攻击"
     },
     {
       "key": "pirate_presentation.d3f57e9473e7",
@@ -566,7 +573,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d"
+      "fallback": "回合末全队 +%d/+%d，已打出%d个金色随从"
     },
     {
       "key": "pirate_presentation.d49972f245a2",
@@ -611,27 +618,27 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "本次宝石 +%d/+%d"
     },
     {
       "key": "quilboar_presentation.c5b853f977c4",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "每次刷新，给店内每个随从贴一颗"
     },
     {
       "key": "quilboar_presentation.708238ecef04",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "随机至多4名友军各获得"
     },
     {
       "key": "quilboar_presentation.fdf94b5398f0",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "下轮开始时，全队获得"
     },
     {
       "key": "quilboar_presentation.f8cb97858158",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "若下场战斗获胜，下轮再获得"
     },
     {
       "key": "quilboar_presentation.8f786b854b29",
@@ -646,27 +653,27 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "友军再攻击%d次，给全部己方野猪人各贴一颗宝石"
     },
     {
       "key": "quilboar_presentation.c611fd7c97b9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "二选一：目标获得"
     },
     {
       "key": "quilboar_presentation.e64aae102a8e",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "二选一：全队获得"
     },
     {
       "key": "quilboar_presentation.b789ac718c3d",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "；或下轮开始时结算两次相同增益。"
     },
     {
       "key": "quilboar_presentation.71c65f14410d",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "，共结算2次；或全队获得"
     },
     {
       "key": "quilboar_presentation.e80935781a06",
@@ -713,63 +720,63 @@
     {
       "key": "round135_presentation.3df8c5eec087",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "任务完成"
     },
     {
       "key": "round135_presentation.7f24453261eb",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "强化随从属性%d次"
     },
     {
       "key": "round135_presentation.2d80ce1bea90",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "全队攻击合计达到%d"
     },
     {
       "key": "round135_presentation.a0ffc4ecd1d8",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "敌方累计阵亡%d个随从"
     },
     {
       "key": "round135_presentation.4645b4411fbd",
       "format_tokens": [
         "%s"
       ],
-      "fallback": "说明待补充 · %s"
+      "fallback": "同时获得：%s"
     },
     {
       "key": "round135_presentation.c21081bb3fe2",
       "format_tokens": [
         "%s"
       ],
-      "fallback": "说明待补充 · %s"
+      "fallback": "同时获得：%s"
     },
     {
       "key": "round135_presentation.b1f61c6eeec3",
       "format_tokens": [
         "%s"
       ],
-      "fallback": "说明待补充 · %s"
+      "fallback": "同时获得：%s"
     },
     {
       "key": "round135_presentation.6d7fdcd90b69",
       "format_tokens": [
         "%s"
       ],
-      "fallback": "说明待补充 · %s"
+      "fallback": "对应随从：%s"
     },
     {
       "key": "round135_presentation.a15c4f419824",
       "format_tokens": [
         "%s"
       ],
-      "fallback": "说明待补充 · %s"
+      "fallback": "对应种族：%s"
     },
     {
       "key": "round135_presentation.2d09e6a6f535",
@@ -777,14 +784,14 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "下个买入的随从 +%d/+%d"
     },
     {
       "key": "round135_presentation.7ee1232a76b1",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "下轮领取%d币"
     },
     {
       "key": "round135_presentation.280ece55dc87",
@@ -809,51 +816,51 @@
     {
       "key": "round135_presentation.9f284f66315a",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "先选定一组任务和奖励"
     },
     {
       "key": "round135_presentation.e700780cc7a6",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n目标达成，等待发放奖励"
     },
     {
       "key": "round135_presentation.ab9e5e50c6cf",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n手牌腾出空位后补发"
     },
     {
       "key": "round135_presentation.81701b2d6fd9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n仍有奖励待结算"
     },
     {
       "key": "round135_presentation.1d216f7840eb",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择一项任务"
     },
     {
       "key": "round135_presentation.ce2c89f5b566",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "请先腾出手牌位置领取任务奖励"
     },
     {
       "key": "round135_presentation.f3287735296c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已失去任务技能"
     },
     {
       "key": "round136_presentation.d35982dc9b64",
       "format_tokens": [
         "%s"
       ],
-      "fallback": "说明待补充 · %s"
+      "fallback": "指定种族：%s"
     },
     {
       "key": "round136_presentation.a246b84e5129",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "下轮变金：%d星"
     },
     {
       "key": "round136_presentation.b18fe9f20e16",
@@ -863,32 +870,32 @@
     {
       "key": "round136_presentation.47e79986fbbc",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n下轮开始时重新选择奖励"
     },
     {
       "key": "round136_presentation.0d35c89656b1",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n先完成当前教学"
     },
     {
       "key": "round136_presentation.850ef5b3408c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n请选择接下来的奖励"
     },
     {
       "key": "round136_presentation.cbdb70e1484a",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n可选奖励不足"
     },
     {
       "key": "round136_presentation.e92f8d927dc5",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n请选择要教的法术"
     },
     {
       "key": "round136_presentation.2efc7bc05cd3",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "未领币"
     },
     {
       "key": "round136_presentation.abf5f0ff146b",
@@ -898,47 +905,47 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d / %d"
+      "fallback": "持有%d币 · 本次刷新%d/%d · 本局已刷%d次"
     },
     {
       "key": "round136_presentation.5ea9fb1cbdc7",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": " · 饰品规格已变更"
     },
     {
       "key": "round136_presentation.0d2679fc2121",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "铸币已到账"
     },
     {
       "key": "round136_presentation.28cdc73b0df9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择本轮奖励"
     },
     {
       "key": "round136_presentation.f6735d8e2cee",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本轮启用所选效果"
     },
     {
       "key": "round136_presentation.34871176b2b7",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择教学法术"
     },
     {
       "key": "round136_presentation.9da1dcd04e4c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选一张法术交给学徒"
     },
     {
       "key": "round13_presentation.b9c3c7aa9a96",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "特殊刷新可用"
     },
     {
       "key": "round13_presentation.3ac94541ba74",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "可转换"
     },
     {
       "key": "round13_presentation.13d192e0ddba",
@@ -960,43 +967,43 @@
     {
       "key": "spell_presentation.55598ce80b65",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "以后每次刷新，随机一个店内随从获得"
     },
     {
       "key": "spell_presentation.063939e2f608",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "消灭一名己方亡灵，本局己方亡灵获得"
     },
     {
       "key": "spell_presentation.d1c21e65bcf9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "各选一名不同种族的友军，分别获得"
     },
     {
       "key": "spell_presentation.1330ba95309a",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "店内随从获得"
     },
     {
       "key": "domain_rules_card_lock.description.5a1886c04742",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "第%d回合解锁"
     },
     {
       "key": "domain_rules_card_lock.description.cc8d880f9e06",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "酒馆升到%d星解锁"
     },
     {
       "key": "domain_rules_card_lock.description.db9bb3427a2b",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "再花%d币解锁"
     },
     {
       "key": "domain_rules_combat_service.fight.e52d47819a7b",
@@ -1004,12 +1011,12 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "战斗开始 · 双方场地上限 %d / %d"
     },
     {
       "key": "domain_rules_combat_service.fight.57f47d9107e9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": " · 已结算开场效果"
     },
     {
       "key": "domain_rules_core_protection.inspect.1e8cf972303b",
@@ -1049,12 +1056,12 @@
     {
       "key": "domain_rules_match_engine.start.7239450b723d",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "自己"
     },
     {
       "key": "domain_rules_match_engine.start.2bb5b7aadde5",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "对手 "
     },
     {
       "key": "domain_rules_pirate_rules.hero_description.abdfd1ffec87",
@@ -1079,7 +1086,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "\n说明待补充 · %d / %d"
+      "fallback": "\n费用%d币，已用%d次"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.ba641bb3b266",
@@ -1088,101 +1095,101 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d"
+      "fallback": "随机强化%d名友军，各 +%d/+%d"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.4e48b2a54fc6",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本轮已领取"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.e71cf0b58dc2",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "剩余进度：%d"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.89f1110ecbb0",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "本局剩余%d次"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.a3da95a2ebc3",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "距目标还差%d点"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.1f847dcda572",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本轮触发"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.c4bb2b3991f7",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "再过%d轮"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.6f02cb63a8a8",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "\n已使用"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.7aa9ae0a8e16",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "饰品已购入"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.50b425574a4a",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "可购买饰品"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.449e98eb98ee",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "等待技能选择"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.db3519b0f3bf",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已启动"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.5c9680e626fa",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "可启动"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.a615b1b72fd5",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已解锁"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.e5cb0338129b",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "还需花费%d币"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.aaab0a99f01d",
       "format_tokens": [
         "%s"
       ],
-      "fallback": "说明待补充 · %s"
+      "fallback": "本轮可发现的种族：%s"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.a16454078535",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "还差%d星"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.c9e642a680f4",
@@ -1190,31 +1197,31 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "当前%d档奖励，再过%d轮可领取"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.e6411cc205af",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "\n已集券：%d"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.290048ce7fcf",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择航线，抵达后领奖"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.5927fcdd3c78",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "，剩余%d轮"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.592f091121bb",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "英雄技能"
     },
     {
       "key": "domain_rules_round13_trinkets.power_description.f1caa26bec23",
@@ -1395,21 +1402,21 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "\n说明待补充 · %d"
+      "fallback": "\n再召唤%d个野兽"
     },
     {
       "key": "ui_beast_presentation.item.3621eecd55ee",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "\n说明待补充 · %d"
+      "fallback": "\n再阵亡%d个友军"
     },
     {
       "key": "ui_beast_presentation.item.fa4ad8ca87d2",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "\n说明待补充 · %d"
+      "fallback": "\n还需%d次阵亡"
     },
     {
       "key": "ui_beast_presentation.hero.fef48d91645c",
@@ -1430,14 +1437,14 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "本轮还可用生命刷新%d次"
     },
     {
       "key": "ui_demon_presentation.progress.518c6b47cf35",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "距下一次触发还差%d点伤害"
     },
     {
       "key": "ui_demon_presentation.progress.52bb3884e61f",
@@ -1446,46 +1453,46 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d"
+      "fallback": "商店 +%d/+%d，再触发%d次提高加成"
     },
     {
       "key": "ui_demon_presentation.progress.5e9ee9edb79a",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "剩余次数：%d"
     },
     {
       "key": "ui_demon_presentation.progress.c4842051c19c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "主动效果："
     },
     {
       "key": "ui_demon_presentation.progress.6798e9bb07fd",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本轮已用"
     },
     {
       "key": "ui_demon_presentation.progress.d8c5f8fa85f5",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本轮未用"
     },
     {
       "key": "ui_demon_presentation.progress.2480aceb6197",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "，费用%d币"
     },
     {
       "key": "ui_demon_presentation.progress.3f1b9a6ede98",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "金色能力："
     },
     {
       "key": "ui_demon_presentation.progress.da20a7681a55",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "（恶魔）"
     },
     {
       "key": "ui_demon_presentation.progress.d9ba59869acc",
@@ -1493,19 +1500,19 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "剩余%d次，每次%d个"
     },
     {
       "key": "ui_demon_presentation.progress.2205dd252637",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "吞食机会："
     },
     {
       "key": "ui_demon_presentation.progress.db46287288ab",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "，额外%d次"
     },
     {
       "key": "ui_demon_presentation.body.3c95fa4e7a78",
@@ -1556,12 +1563,12 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "距奖励还有%d轮"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.251068b91e21",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "三级奖励"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.a5edb8ead6b5",
@@ -1569,46 +1576,46 @@
         "%d",
         "%s"
       ],
-      "fallback": "说明待补充 · %d / %s"
+      "fallback": "还差%d次%s"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.fd1aea69e3fd",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "打出"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.a2ca9cddb0b2",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "卖出"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.43b8a3892fff",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "本轮还能领取%d次"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.3b3599bd2e58",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "种族未定"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.694c087be978",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已变金"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.b19c1277a132",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "可变金"
     },
     {
       "key": "ui_dynamic_state_presentation.trinket_summary.e34ebe8b9b81",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "还差%d次阵亡"
     },
     {
       "key": "ui_dynamic_state_presentation.gifts.7abe8d60fb3e",
@@ -1822,27 +1829,27 @@
     {
       "key": "ui_golden_ability_text.<module>.6096cdd96142",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "获得烈毒"
     },
     {
       "key": "ui_golden_ability_text.describe.00478f051209",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "随所选种族生效"
     },
     {
       "key": "ui_golden_ability_text.badge.f61d4d996335",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "金色 · 元素"
     },
     {
       "key": "ui_golden_ability_text.badge.ff0e0e470257",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "金色 · "
     },
     {
       "key": "ui_golden_ability_text.badge.c6ec2c40dc18",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "待选"
     },
     {
       "key": "ui_murloc_presentation.body.7b600c5288e6",
@@ -1926,27 +1933,27 @@
         "%d",
         "%s"
       ],
-      "fallback": "说明待补充 · %d / %s"
+      "fallback": "\n还差%d%s"
     },
     {
       "key": "ui_naga_presentation.item.6b2abf981966",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "币"
     },
     {
       "key": "ui_naga_presentation.item.e97e2d9cfb73",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "个纳迦"
     },
     {
       "key": "ui_naga_presentation.item.f9b8399e9afc",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "次指定目标施法"
     },
     {
       "key": "ui_naga_presentation.item.d7567c5bc296",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "次施法"
     },
     {
       "key": "ui_pirate_presentation.body.cf108347052c",
@@ -1987,12 +1994,12 @@
     {
       "key": "ui_pirate_presentation.body.630a2ff51ba5",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已领取"
     },
     {
       "key": "ui_pirate_presentation.body.6b4ed351c2a1",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "未领取"
     },
     {
       "key": "ui_pirate_presentation.body.60bb67facf9e",
@@ -2017,32 +2024,32 @@
     {
       "key": "ui_quilboar_presentation.gains.ab962f82e917",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "攻击 / "
     },
     {
       "key": "ui_quilboar_presentation.gains.2ae654064e55",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "生命"
     },
     {
       "key": "ui_quilboar_presentation.body.60bb67facf9e",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "目标获得"
     },
     {
       "key": "ui_quilboar_presentation.body.23a08ff3a050",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "的宝石"
     },
     {
       "key": "ui_quilboar_presentation.body.685f1f483a55",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "全队获得"
     },
     {
       "key": "ui_quilboar_presentation.body.adbfc7d23573",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "共结算2次。"
     },
     {
       "key": "ui_quilboar_presentation.body.18384b71b5f3",
@@ -2056,19 +2063,19 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "\n再阵亡%d个友军"
     },
     {
       "key": "ui_quilboar_presentation.body.957e2ff3448c",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "\n还需施法%d次"
     },
     {
       "key": "ui_quilboar_presentation.body.e452ff98ee7d",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "；或目标获得"
     },
     {
       "key": "ui_quilboar_presentation.body.ef4567b0b986",
@@ -2161,12 +2168,12 @@
     {
       "key": "ui_round134_wheel._ready.83b207df60fb",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "跳过转盘动画"
     },
     {
       "key": "ui_round134_wheel._ready.47869f3c3571",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "关闭"
     },
     {
       "key": "ui_round134_wheel._ready.6562592434ee",
@@ -2267,28 +2274,28 @@
     {
       "key": "ui_round134_wheel.build.b2ca34beaad2",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "上次转盘结果"
     },
     {
       "key": "ui_round135_presentation.condition.042e2afeda0a",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "让随从入场%d次"
     },
     {
       "key": "ui_round135_presentation.condition.6ffa9159c7a9",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "己方阵亡%d个随从"
     },
     {
       "key": "ui_round135_presentation.condition.37f93974ef6b",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "消费%d币"
     },
     {
       "key": "ui_round135_presentation.condition.06bfc33313fd",
@@ -2297,52 +2304,52 @@
         "%s",
         "%s"
       ],
-      "fallback": "说明待补充 · %d / %s / %s"
+      "fallback": "累计买入%d个以下种族的随从：%s、%s"
     },
     {
       "key": "ui_round135_presentation.condition.782e3fa34e32",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "从手牌打出%d个战吼随从"
     },
     {
       "key": "ui_round135_presentation.condition.544d56433c6c",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "购入%d个随从"
     },
     {
       "key": "ui_round135_presentation.condition.523fd7378808",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "累计有%d张牌入手"
     },
     {
       "key": "ui_round135_presentation.condition.23a3f666e84b",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "累计发起攻击%d次"
     },
     {
       "key": "ui_round135_presentation.condition.d8740a9e261f",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "结算法术%d次"
     },
     {
       "key": "ui_round135_presentation.summary.ba3cf6d86081",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "暂无任务"
     },
     {
       "key": "ui_round135_presentation.summary.4fa8a06f5464",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "待选任务"
     },
     {
       "key": "ui_round135_presentation.summary.b83964524492",
@@ -2350,24 +2357,24 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": " · 下次 +%d/+%d"
     },
     {
       "key": "ui_round135_presentation.summary.1427a663fe7b",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": " · 下轮%d币"
     },
     {
       "key": "ui_round135_presentation.description.63b47aadd569",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n奖励："
     },
     {
       "key": "ui_round135_presentation.choice.71d49bd8faaf",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "完成后获得："
     },
     {
       "key": "ui_round135_presentation.choice.2c169b7c7ded",
@@ -2376,34 +2383,34 @@
         "%d",
         "%s"
       ],
-      "fallback": "说明待补充 · %s / %d / %s"
+      "fallback": "关联随从：%s · %d星 · %s"
     },
     {
       "key": "ui_round135_presentation.choice.a193d8fabee9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "无种族"
     },
     {
       "key": "ui_round135_presentation.choice.14b6595cd7e9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "接受任务"
     },
     {
       "key": "ui_round136_presentation.reward.293f501a8739",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "待定"
     },
     {
       "key": "ui_round136_presentation.summary.e4224a8dcf2b",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "待选奖励"
     },
     {
       "key": "ui_round136_presentation.summary.eefc4b8edc74",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": " · 下轮%d星"
     },
     {
       "key": "ui_round136_presentation.summary.c96764a70de8",
@@ -2414,105 +2421,105 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d / %d / %d / %d"
+      "fallback": " · %d/%d，已完成%d轮，累计 +%d/+%d"
     },
     {
       "key": "ui_round136_presentation.description.6e51d293d110",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n当前奖励："
     },
     {
       "key": "ui_round136_presentation.description.87d55bdb191e",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n技能栏 "
     },
     {
       "key": "ui_round136_presentation.description.d9f28f91cc59",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已领币"
     },
     {
       "key": "ui_round136_presentation.description.fb17a31001aa",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已购买"
     },
     {
       "key": "ui_round136_presentation.description.341d66ef068b",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本次选择已取消"
     },
     {
       "key": "ui_round136_presentation.description.1287deeb6109",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "可选饰品"
     },
     {
       "key": "ui_round136_presentation.description.5a1886c04742",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "第%d轮解锁"
     },
     {
       "key": "ui_round136_presentation.session_status.1427a663fe7b",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": " · 下次花费%d币"
     },
     {
       "key": "ui_round136_presentation.session_status.87d55bdb191e",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n技能栏 "
     },
     {
       "key": "ui_round136_presentation.session_status.8ff01df5152a",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "铸币待领取"
     },
     {
       "key": "ui_round136_presentation.evidence_choice.494102092f78",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择此项"
     },
     {
       "key": "ui_round136_presentation.teaching_choice.845c4fe19b37",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "学习此项"
     },
     {
       "key": "ui_round13_presentation.summary.9af3cb4cfc7c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "可重复施法"
     },
     {
       "key": "ui_round13_presentation.summary.71e9ebae56b5",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本轮已触发"
     },
     {
       "key": "ui_round13_presentation.summary.7bd736c78358",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "剩余%d轮"
     },
     {
       "key": "ui_round13_presentation.summary.2e8a4f0f1def",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "特殊刷新还剩%d次"
     },
     {
       "key": "ui_round13_presentation.summary.7bae3f54bc28",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已使用"
     },
     {
       "key": "ui_round13_presentation.summary.e0f6e3dc9036",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已转换"
     },
     {
       "key": "ui_round13_presentation.summary.5f4525665971",
@@ -2520,32 +2527,32 @@
         "%d",
         "%d"
       ],
-      "fallback": "说明待补充 · %d / %d"
+      "fallback": "当前 +%d/+%d"
     },
     {
       "key": "ui_round13_presentation.summary.80897fd1c8a4",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已领取"
     },
     {
       "key": "ui_round13_presentation.summary.be7a95c8bb97",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "已到账"
     },
     {
       "key": "ui_round13_presentation.summary.d254a1530208",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "未到账"
     },
     {
       "key": "ui_round13_presentation.summary.c1e5fb0479c7",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "复制对象："
     },
     {
       "key": "ui_round13_presentation.summary.8c7f2dc9417c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "未选定"
     },
     {
       "key": "ui_round13_presentation.minion.b080bfcb0d4e",
@@ -2570,47 +2577,47 @@
     {
       "key": "ui_spell_presentation.stats.7b600c5288e6",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "攻击"
     },
     {
       "key": "ui_spell_presentation.stats.0ec278d99e98",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "生命"
     },
     {
       "key": "ui_spell_presentation.body.bf6388997251",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "。"
     },
     {
       "key": "ui_spell_presentation.body.0238d1e3da2c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "嘲讽"
     },
     {
       "key": "ui_spell_presentation.body.364ecf3c3959",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "圣盾"
     },
     {
       "key": "ui_spell_presentation.body.b5a9c20568b6",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "复生"
     },
     {
       "key": "ui_spell_presentation.body.bc1cb4e341a4",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "风怒"
     },
     {
       "key": "ui_spell_presentation.body.60bb67facf9e",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "目标获得"
     },
     {
       "key": "ui_spell_presentation.body.d3658c5031dc",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "和"
     },
     {
       "key": "ui_tavern_screen.spell_description.915fd634b008",
@@ -2660,71 +2667,71 @@
     {
       "key": "ui_tavern_screen.trinket_tooltip.edc179c9b3d7",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "对应种族："
     },
     {
       "key": "ui_tavern_screen.trinket_tooltip.dc93ae057ec1",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "铸币上限额外 +%d"
     },
     {
       "key": "ui_tavern_screen.trinket_tooltip.b119ab5f1a9a",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "免费刷新%d次"
     },
     {
       "key": "ui_tavern_screen.trinket_tooltip.ddbcc9d710c7",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "升级花费%d币"
     },
     {
       "key": "ui_tavern_screen.trinket_tooltip.61c2edef6538",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "现有%d币"
     },
     {
       "key": "ui_tavern_screen.trinket_tooltip.f93c684bfea7",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "本场剩余%d次"
     },
     {
       "key": "ui_tavern_screen.trinket_tooltip.efd652845e86",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "复仇进度%d/4"
     },
     {
       "key": "ui_tavern_screen.render_match.05c1ab510a31",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "小型饰品"
     },
     {
       "key": "ui_tavern_screen.render_match.1c050e066f89",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "大型饰品"
     },
     {
       "key": "ui_tavern_screen.render_match.34dd27d31117",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择赐福"
     },
     {
       "key": "ui_tavern_screen.card_button.a80a9437e4bd",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "奖励等级 %d"
     },
     {
       "key": "ui_tavern_screen.card_button.bd5cda029c79",
@@ -2732,17 +2739,17 @@
         "%d",
         "%s"
       ],
-      "fallback": "说明待补充 · %d / %s"
+      "fallback": "花费 %d %s"
     },
     {
       "key": "ui_tavern_screen.card_button.7b6e54ac41a3",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "生命"
     },
     {
       "key": "ui_tavern_screen.card_button.3ebb80ebb72c",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "铸币"
     },
     {
       "key": "ui_tavern_screen.request_activate.8538cda86b71",
@@ -2793,64 +2800,64 @@
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "选择 %d 级奖励"
     },
     {
       "key": "ui_tavern_screen.render_choice.99a3e19f6d71",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择教学法术"
     },
     {
       "key": "ui_tavern_screen.render_choice.45e99ddb4d6b",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择饰品"
     },
     {
       "key": "ui_tavern_screen.render_choice.8e2133b40a5b",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择法术"
     },
     {
       "key": "ui_tavern_screen.render_choice.077507190051",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择效果顺序"
     },
     {
       "key": "ui_tavern_screen.render_choice.e4d2bdef85e0",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择一个效果"
     },
     {
       "key": "ui_tavern_screen.render_choice.3bf0f4f28da9",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择三连奖励"
     },
     {
       "key": "ui_tavern_screen.render_choice.5da062598b2d",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "请选择一项"
     },
     {
       "key": "ui_tavern_screen.render_selection.8921e8b69e51",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择赐福"
     },
     {
       "key": "ui_tavern_screen.render_selection.18d805e02a79",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择小型饰品"
     },
     {
       "key": "ui_tavern_screen.render_selection.29f996f31d64",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "选择大型饰品"
     },
     {
       "key": "ui_tavern_screen.render_selection.493191676e1a",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "费用：%d 枚铸币"
     },
     {
       "key": "ui_tavern_screen.render_selection.5e7b2f6eb0b0",
@@ -2865,34 +2872,34 @@
     {
       "key": "ui_tavern_screen.card_description.8e23e6477c89",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n待应用的赐福："
     },
     {
       "key": "ui_tavern_screen.card_description.bd778b1b416f",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n附加赐福："
     },
     {
       "key": "ui_tavern_screen.card_description.a15c110aa250",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n注意：这张牌打出后会被消灭。"
     },
     {
       "key": "ui_tavern_screen.card_description.6f7adc61ecf5",
       "format_tokens": [],
-      "fallback": "\n说明待补充"
+      "fallback": "\n发动："
     },
     {
       "key": "ui_tavern_screen.card_description.7bae3f54bc28",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本轮已用"
     },
     {
       "key": "ui_tavern_screen.card_description.e545d85465bf",
       "format_tokens": [
         "%d"
       ],
-      "fallback": "说明待补充 · %d"
+      "fallback": "需要%d枚铸币"
     },
     {
       "key": "ui_tavern_table.build.ad4ae507c4bc",
@@ -2919,17 +2926,31 @@
     {
       "key": "ui_tavern_table.build.4f26879127b5",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "发动金色能力"
     },
     {
       "key": "quilboar.choice_gems",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "进击时获得随机抉择牌"
     },
     {
       "key": "quilboar.choice_stats",
       "format_tokens": [],
-      "fallback": "说明待补充"
+      "fallback": "本局鲜血宝石额外 +2/+2"
+    },
+    {
+      "key": "ui_tavern_screen.render_choice.buddy_friend",
+      "format_tokens": []
+    },
+    {
+      "key": "ui_tavern_screen.render_choice.buddy_dice",
+      "format_tokens": [
+        "%d"
+      ]
+    },
+    {
+      "key": "ui_tavern_screen.render_choice.buddy_scout_gold",
+      "format_tokens": []
     }
   ]
 }

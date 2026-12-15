@@ -5,7 +5,7 @@ const U=preload("res://domain/rules/undead_rules.gd")
 const A=preload("res://domain/rules/spell_attributes.gd")
 const BOUNTIES=["BG33_811","BG33_812","BG33_813","BG33_814","BG33_815"]
 const HEROES=["hogg","eudora","hooktusk"]
-const OPS=["neighbors_gold","discover_spell","lockbox","spell_bonus","next_coins","parrot","board_buff","spend_buff","ballad","cleave","bounty","extortion","give","privateer","spend_box","spend_bounty","gold_cards","discovered_buff","two_merge","wine","shard","pendant","first_free","hammer","shield","crowbar","deserter_portrait","pants","telescope","confidence","shop_growth","evolve","seafood","bounty_buff","left_buff","majority","coins","golden_buff","favor","touch","grifter","triple_reward"]
+const OPS=["neighbors_gold","discover_spell","lockbox","spell_bonus","next_coins","parrot","board_buff","spend_buff","ballad","cleave","golden_ally_shield","bounty","extortion","give","privateer","spend_box","spend_bounty","gold_cards","discovered_buff","two_merge","wine","shard","pendant","first_free","hammer","shield","crowbar","deserter_portrait","pants","telescope","confidence","shop_growth","evolve","seafood","bounty_buff","left_buff","majority","coins","golden_buff","favor","touch","grifter","triple_reward","discover_gold_tier"]
 static func supports(d: Dictionary,e: Dictionary) -> bool:
  return (e.get("handler","")=="round9" and e.get("op","") in OPS) or (d.kind in ["hero","hero_power"] and e.get("handler","") in HEROES)
 static func has_item(engine,p: Dictionary,op: String) -> bool:
@@ -107,7 +107,7 @@ static func balance(engine,p: Dictionary) -> void:
   if engine.content.get_def(item.id).effects.any(func(e):return e.get("op","")=="shard") and not item.get("shard_used",false):
    item["shard_used"]=true;gold_cards(engine,p,{"tier":5,"amount":1},item)
 static func growth(engine,p: Dictionary,c: Dictionary) -> void:
- if engine.content.get_def(c.def_id).kind!="minion":return
+ if str(engine.content.get_def(c.def_id).get("kind",""))!="minion":return
  var v=Vector2i(int(p.get("shop_growth_attack",0)),int(p.get("shop_growth_health",0)))
  for layer in p.get("shop_tribe_growth",[]):
   if engine.Naga.types(engine,c).any(func(t):return t in layer.tribes):v+=Vector2i(int(layer.attack),int(layer.health))
@@ -134,14 +134,16 @@ static func touch_targets(engine,p: Dictionary) -> Array:
 static func transform_gold(engine,c: Dictionary) -> void:
  var d=engine.content.get_def(c.def_id)
  if d.get("golden",false) or str(d.get("golden_id",""))=="":return
- c.def_id=d.golden_id;engine.qualify_gold(c,"converted");c.erase("shaker_round")
+ c.def_id=d.golden_id;engine.Kwnum.refresh_mission_reward(engine,c);engine.qualify_gold(c,"converted");c.erase("shaker_round")
  engine.emit("CardTransformed",int(c.owner),{"instance_id":c.instance_id,"id":c.def_id})
  engine.Naga.recruit_entered(engine,engine.state.players[int(c.owner)],c)
+ engine.reprint_stats(engine.state.players[int(c.owner)])
 static func evolve_pool(engine,p: Dictionary,c: Dictionary) -> Array:
  if c.is_empty():return []
  var d=engine.content.get_def(c.def_id)
- if d.get("kind","")!="minion":return []
- return engine.generation_candidates(p,{"tier":mini(int(d.tier)+1,6)},{}).filter(func(id):return not engine.content.get_def(id).golden and engine.content.get_def(id).base_id!=d.base_id)
+ if d.get("kind","")!="minion" or int(d.tier)>=7:return []
+ var tier=mini(int(d.tier)+1,engine.max_tavern_tier(p))
+ return engine.generation_candidates(p,{"tier":tier},{}).filter(func(id):return not engine.content.get_def(id).golden and engine.content.get_def(id).base_id!=d.base_id and (tier<7 or c not in p.shop or int(engine.state.pool.get(id,0))>0))
 static func valid_target(engine,p: Dictionary,d: Dictionary,c: Dictionary) -> bool:
  if d.get("unplayable",false):return false
  if d.effects.is_empty():return true
@@ -157,6 +159,9 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
   "gold_cards":gold_cards(engine,p,e,source)
   "give":
    for unused in int(e.amount):engine.receive_card(p,engine.make_card(e.id,int(p.id)),source)
+  "golden_ally_shield":
+   if U.board(engine,p).any(func(ally):return int(ally.instance_id)!=int(c.instance_id) and int(ally.get("health",1))>0 and engine.content.get_def(ally.def_id).get("golden",false)):
+    engine.add_keyword(c,"DIVINE_SHIELD")
   "next_coins":p.next_coins+=int(e.amount)
   "spell_bonus":p["spell_bonus_attack"]=int(p.get("spell_bonus_attack",0))+int(e.attack)
   "discover_spell":engine.resolve_discovery(p,engine.Naga.spell_pool(engine,p),"pirate_spell",int(e.amount),source)
@@ -195,23 +200,23 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
     if c.has("removed_keywords"):c.removed_keywords.erase("TAUNT")
     engine.add_keyword(c,"TAUNT")
   "telescope":
-   var tier=mini(int(p.tier),6);var pool=engine.generation_candidates(p,{}).filter(func(id):return int(engine.content.get_def(id).tier)<=tier)
-   
    var counts={};var best=[];var highest=0
    for t in engine.state.enabled_tribes:
     counts[t]=p.board.filter(func(x):return U.tribe(engine,x,t)).size()
     if counts[t]>highest:highest=counts[t];best=[t]
     elif counts[t]==highest and highest>0:best.append(t)
+   var pool=[]
    if not best.is_empty():
-    var tribe=pick(engine,best);pool=pool.filter(func(id):return tribe in engine.content.get_def(id).card_types or "全部种族" in engine.content.get_def(id).card_types)
-   
-   if tier<=3 and pool.is_empty():pool=["BG27_080"]
-   engine.resolve_discovery(p,pool,"telescope",1,source)
+    pool=engine.discovery_candidates(p,{"tribe":pick(engine,best)},source)
+   if pool.is_empty():
+    engine.receive_card(p,engine.make_card("BG28_521t",int(p.id)),source)
+   else:
+    engine.resolve_discovery(p,pool,"telescope",1,source)
   "confidence":p["confidence_next"]=int(p.get("confidence_next",0))+1
   "shop_growth":
    var v=A.value(engine.current_spell,e,p);p["shop_growth_attack"]=int(p.get("shop_growth_attack",0))+v.x;p["shop_growth_health"]=int(p.get("shop_growth_health",0))+v.y
    for t in p.shop:
-    if engine.content.get_def(t.def_id).kind=="minion":engine.buff(t,v.x,v.y)
+    if str(engine.content.get_def(t.def_id).get("kind",""))=="minion":engine.buff(t,v.x,v.y)
   "favor":
    var v=A.value(engine.current_spell,e,p);var types=engine.Naga.types(engine,c)
    if not p.has("shop_tribe_growth"):p["shop_tribe_growth"]=[]
@@ -223,18 +228,25 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
    if id!=null:
     var value=engine.stats(c);var old_mods=c.modifiers.duplicate(true)
     var shop_evolution=str(engine.current_spell.get("id",""))=="BG30_804" and c in p.shop
-    if shop_evolution:engine.retire_pool_unit(c,"BG30_804_shop")
-    else:engine.return_pool(c)
+    var copies := 0
+    if shop_evolution:
+     engine.retire_pool_unit(c,"BG30_804_shop")
+     if int(engine.state.pool.get(id,0))>0:
+      engine.state.pool[id]-=1;copies=1
+    else:
+     engine.return_pool(c)
+     c.erase("attached_pool")
     c.erase("parrot_damage");c.erase("parrot_done");c.erase("pirate_spent");c.erase("pirate_obtained")
-    c.def_id=id;c.pool_base=id;c.pool_copies=1 if shop_evolution else 0;c.triple_receipt=false;c.gold_route="";c.enhanced_reborn_available=false;c.extra_keywords=[];c.erase("reborn_base_health");c.erase("shaker_round");c.erase("removed_keywords");c.modifiers=old_mods
+    c.def_id=id;c.pool_base=id;c.pool_copies=copies;c.triple_receipt=false;c.gold_route="";c.enhanced_reborn_available=false;c.extra_keywords=[];c.erase("reborn_base_health");c.erase("shaker_round");c.erase("removed_keywords");c.modifiers=old_mods
     c.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1
     var base=engine.stats(c);engine.buff(c,value.x-base.x,value.y-base.y)
     engine.Naga.recruit_entered(engine,p,c)
+    engine.reprint_stats(p)
   "seafood":
    var keywords=[]
    for member in U.board(engine,p):
     for k in engine.keywords(member):
-     if k not in ["BATTLECRY","DEATHRATTLE"] and k not in keywords:keywords.append(k)
+     if k in engine.R133.WORDS and k not in keywords:keywords.append(k)
    var n=1+keywords.size();var v=A.value(engine.current_spell,e,p)
    for unused in n:engine.buff(c,v.x,v.y)
   "left_buff":
@@ -249,12 +261,20 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
    var allowed=engine.current_spell.get("reward_cast_authorized",not engine.state.reward_tokens_used.has(key))
    if key!="" and allowed and not engine.state.reward_tokens_used.has(repeat_key):
     engine.state.reward_tokens_used[key]=true;engine.state.reward_tokens_used[repeat_key]=true
-    engine.discover(p,int(engine.current_spell.get("reward_tier",mini(int(p.tier)+1,6))),engine.current_spell.get("reward_source",{}))
+    var tier=int(engine.current_spell.get("reward_tier",mini(int(p.tier)+1,engine.max_tavern_tier(p))))
+    var origin=engine.current_spell.get("reward_source",{})
+    if not engine.current_spell.has("buddy_golden_triple"):
+     engine.current_spell["buddy_golden_triple"]=engine.current_spell.get("played_from_hand",false) and not engine.current_spell.get("automatic",false) and engine.Buddies.use_golden_triple(engine,p)
+    if engine.current_spell.buddy_golden_triple:
+     engine.resolve_discovery(p,gold_pool(engine,p,{"tier":tier},origin),"triple",1,origin,false,tier)
+    else:engine.discover(p,tier,origin)
   "golden_buff":
    var v=A.value(engine.current_spell,e,p)
    for t in U.board(engine,p):
     engine.buff(t,v.x,v.y)
     if engine.content.get_def(t.def_id).golden:engine.buff(t,v.x,v.y)
+  "discover_gold_tier":
+   engine.resolve_discovery(p,gold_pool(engine,p,{"tier":int(e.tier)},source),"timewarp_minion",int(e.amount),source,false,int(e.tier))
   "touch":
    var t=pick(engine,touch_targets(engine,p))
    if t!=null:transform_gold(engine,t)
@@ -285,6 +305,8 @@ static func use_power(engine,p: Dictionary,args: Dictionary) -> String:
   var pool=engine.discovery_candidates(p,{"tier":tier})
   if pool.is_empty():return "NO_LEGAL_CANDIDATE"
   p.board.erase(c);engine.return_pool(c);engine.emit("MinionRemoved",int(p.id),{"instance_id":id})
+  var coins=engine.Buddies.total(engine,p.board,"hooktusk_coins")*int(engine.content.get_def(c.def_id).tier)
+  if coins>0:engine.gain_coins(p,coins)
   engine.resolve_discovery(p,pool,"hooktusk",1,engine.content.get_def(p.hero_id))
  else:return "PASSIVE_POWER"
  var cost=int(query.cost);p.coins-=cost;engine.consume_power(p);engine.Elementals.spent(engine,p,cost)
@@ -294,7 +316,8 @@ static func damaged(engine,c: Dictionary,n: int) -> void:
  var e=engine.Triggers.effects(engine,c).filter(func(x):return x.get("op","")=="parrot")
  if e.is_empty() or c.get("parrot_done",false):return
  c["parrot_damage"]=int(c.get("parrot_damage",0))+n
- var p=engine.state.players[int(c.owner)];var index=engine.find_index(p.board,int(c.instance_id))
+ var p=engine.state.players[int(c.owner)]
+ var index=-1 if c.get("timewarp_chameleon_form",false) else engine.find_index(p.board,int(c.instance_id))
  if index>=0:p.board[index]["parrot_damage"]=c.parrot_damage
  if int(c.parrot_damage)>=35:
   c["parrot_done"]=true

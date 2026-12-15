@@ -11,7 +11,7 @@ static func request(engine,p: Dictionary,target: Dictionary,action: String,resum
 	engine.emit("ConfirmationRequested",int(p.id),engine.state.confirmation)
 	return true
 static func effect_victim(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> Dictionary:
-	if e.get("op","")=="avalanche":return {"card":engine.effect_target,"action":"sell"}
+	if e.get("op","") in ["avalanche","nathanos_sell"]:return {"card":engine.effect_target,"action":"sell"}
 	if e.get("op","")=="invoke":return {"card":target,"action":"sell"}
 	if e.get("handler","") in ["destroy_copy","destroy_discover"]:return {"card":engine.effect_target,"action":"destroy"}
 	if e.get("handler","") in ["slaughter","destroy_generate"]:return {"card":target,"action":"destroy"}
@@ -31,16 +31,20 @@ static func resolve(engine,p: Dictionary,args: Dictionary,cancel: bool) -> Strin
 	if str(args.get("confirmation_id",""))!=str(held.id):return "STALE_CONFIRMATION"
 	engine.state.erase("confirmation")
 	if cancel:
-		
+		engine.state.effect_queue=engine.state.effect_queue.filter(func(job):return job.get("root_action_id","")!=held.root_action_id)
 		if engine.state.has("play_tail"):
 			var tail=engine.state.play_tail;var played=engine.find_target(p,int(tail.instance_id))
 			if played.is_empty():played=tail.get("card",{})
-			if not played.is_empty():engine.grant_triple_reward(p,played)
-		for choice in p.choices:
-			if choice.get("root_action_id","")==held.root_action_id and choice.kind not in ["choose_one","choose_target","gold_route","quilboar_gold","r13_replace","round13_gold_target"]:
-				for c in choice.options:engine.return_pool(c)
-		p.choices=p.choices.filter(func(c):return c.get("root_action_id","")!=held.root_action_id)
-		engine.state.effect_queue=engine.state.effect_queue.filter(func(job):return job.get("root_action_id","")!=held.root_action_id)
+			if not played.is_empty():engine.resume_minion_play(p,played)
+		if engine.state.has("cast_tail"):
+			var spell: Dictionary=engine.state.cast_tail.spell
+			if spell.get("played_from_hand",false) and not spell.get("automatic",false) and spell.get("counts_player_cast",true):
+				engine.emit("CardPlayFinished",int(p.id),{"id":spell.id})
+		for choice in p.choices.duplicate():
+			# A Cat choice belongs to an already settled elimination.
+			if choice.get("root_action_id","")==held.root_action_id and not engine.R132.cat_copy(choice):
+				for c in engine.Choices.reserved_cards(choice):engine.return_pool(c)
+				p.choices.erase(choice)
 		engine.state.erase("play_tail");engine.state.erase("cast_tail");engine.state.erase("auto_chain");engine.state.erase("active_root");engine.state["confirmation_tickets"]={}
 		engine.emit("ConfirmationCancelled",int(p.id),{"id":held.id,"preserved_committed_effects":true});return ""
 	var target=engine.find_target(p,int(held.target_instance))
@@ -73,7 +77,11 @@ static func resolve(engine,p: Dictionary,args: Dictionary,cancel: bool) -> Strin
 			var actual=engine.find_target(p,int(resume.target.get("instance_id",-1)))
 			var source=engine.find_target(p,int(resume.source.get("instance_id",-1)))
 			if source.is_empty():source=resume.source
-			engine.effect(p,resume.spec,resume.target if actual.is_empty() else actual,source)
+			if actual.is_empty():actual=resume.target
+			if resume.get("resolve_children_first",false):
+				engine.effect_with_children_first(p,resume.spec,actual,source)
+				engine.resume_cast_tail(p,true)
+			else:engine.effect(p,resume.spec,actual,source)
 			engine.effect_target=old_target;engine.current_spell=old_spell;engine.resolution_phase=old_phase
 	engine.drain_effects()
 	engine.resume_tails(p)

@@ -5,7 +5,7 @@ const Attributes=preload("res://domain/rules/spell_attributes.gd")
 const RAT="TB_BaconShop_HERO_12"
 const JAR="TB_BaconShop_HERO_37"
 const RAT_POWERS={"恶魔":"d","海盗":"g","元素":"h","野猪人":"i","纳迦":"j","亡灵":"k","鱼人":"c","野兽":"a"}
-const OPS=["weaver","rewind","corrosion","prince","satyr","feed_window","feed_one","feed_token","mud","damage_discover","consume_end","demons_eat","give","tichondrius","shop_low","escape","spell_shop","spell_strength","void","eye","cheese","uzul","shield","gauntlet","portrait","life_demon","life_spell","bloodblade","claw","eat_spell","discover_tag","invoke","perfect","gold_eye","hamul","rat","jar"]
+const OPS=["weaver","rewind","corrosion","prince","satyr","feed_window","feed_one","feed_token","mud","damage_discover","damage_and_buff_demons","consume_end","demons_eat","give","tichondrius","shop_low","escape","spell_shop","spell_strength","void","eye","cheese","uzul","shield","gauntlet","portrait","life_demon","life_spell","bloodblade","claw","eat_spell","discover_tag","invoke","perfect","gold_eye","hamul","rat","jar","consume_friendly","consume_tavern_target","resilient_demon","sell_for_stats_and_keywords"]
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
 	return e.get("handler","")=="round10" and e.get("op","") in OPS
 static func specs(engine,c: Dictionary,op: String) -> Array:
@@ -61,7 +61,8 @@ static func hurt(engine,p: Dictionary,amount: int,source: Dictionary={}) -> void
 	p.armor-=armor_loss;p.health-=int(damage.health)
 	engine.emit("HeroRecruitDamaged",int(p.id),{"amount":amount,"armor":armor_loss,"health":amount-armor_loss,"source_instance":source.get("instance_id",-1)})
 	damage_fact(engine,source,amount)
-	var rewind=false
+	var rewind=preload("res://domain/rules/timewarp_minion_effects.gd").rewind_damage(engine,p)
+	if engine.Buddies.rewind_hero_damage(engine,p,int(damage.amount)):rewind=true
 	for c in p.board.duplicate():
 		for e in specs(engine,c,"rewind"):
 			rewind=true;var n=int(e.amount);engine.buff(c,n if has(engine,p,"portrait") else 0,n)
@@ -107,17 +108,22 @@ static func refresh_payment(engine,p: Dictionary,cost: int) -> Dictionary:
 	return {"life":false}
 static func grow_shop(engine,p: Dictionary,a: int,h: int,duration: String,origin: String) -> void:
 	for c in p.shop:
-		if engine.content.get_def(c.def_id).kind=="minion":engine.buff(c,a,h,duration,origin)
+		if str(engine.content.get_def(c.def_id).get("kind",""))=="minion":engine.buff(c,a,h,duration,origin)
 static func growth(engine,p: Dictionary,c: Dictionary) -> void:
 	engine.R134.shop_growth(engine,p,c)
-	if engine.content.get_def(c.def_id).kind!="minion":return
+	if str(engine.content.get_def(c.def_id).get("kind",""))!="minion":return
 	for item in p.trinkets:
 		if not specs(engine,item,"void").is_empty():var n=int(item.get("void_bonus",2));engine.buff(c,n,n,"permanent","void")
 		if not specs(engine,item,"cheese").is_empty():var n=int(item.get("cheese_bonus",2));engine.buff(c,n,n,"permanent","cheese")
 		if not specs(engine,item,"gauntlet").is_empty():engine.buff(c,3,3,"permanent","gauntlet")
 	engine.buff(c,int(p.get("demon_shop_attack",0)),int(p.get("demon_shop_health",0)),"permanent","demon_shop")
+	var sf_bonus: int=engine.R132.saurfang_bonus(engine,p)
+	if sf_bonus>0 and not c.modifiers.any(func(m):return m.get("source","")=="saurfang"):
+		engine.buff(c,sf_bonus,sf_bonus,"permanent","saurfang")
+		engine.printed_stats(c)
 	if int(engine.content.get_def(c.def_id).tier)<=3:engine.buff(c,int(p.get("demon_low_attack",0)),int(p.get("demon_low_health",0)),"permanent","demon_low")
 	if int(p.get("corrosion_round",-1))==int(engine.state.round):var n=int(p.get("corrosion_bonus",0));engine.buff(c,n,n,"next_turn","demon_corrosion")
+	engine.Buddies.nightmare_stock(engine,p,c)
 static func window(engine,p: Dictionary,n: int) -> void:
 	if not p.has("fodder_windows"):p["fodder_windows"]=[]
 	p.fodder_windows.append({"remaining":3,"amount":n})
@@ -128,12 +134,14 @@ static func due(p: Dictionary) -> int:
 	for w in p.get("fodder_windows",[]):n+=int(w.amount);w.remaining-=1
 	p["fodder_windows"]=p.get("fodder_windows",[]).filter(func(w):return int(w.remaining)>0)
 	return n
-static func draw_minion(engine,p: Dictionary,tribe: String="") -> Dictionary:
+static func draw_minion(engine,p: Dictionary,tribe: String="",magnetic_only: bool=false) -> Dictionary:
 	var candidates=[]
 	for id in engine.state.pool:
 		var d=engine.content.get_def(id)
+		if int(d.get("tier",0))<=0:continue
 		if (engine.R13Items.has(engine,p,"BG30_MagicItem_998") and int(d.tier) in [1,2]) or (p.get("candle_drawing",false) and int(d.tier)!=6):continue
 		if int(d.tier)>(6 if p.get("candle_drawing",false) else int(p.tier)) or (tribe!="" and not (tribe in d.card_types or "全部种族" in d.card_types)):continue
+		if magnetic_only and not engine.Mechs.magnetic(engine,id):continue
 		for unused in int(engine.state.pool[id]):candidates.append(id)
 	if candidates.is_empty():return {}
 	var id=candidates[RNG.next(engine.state.streams,"shop"+str(p.id),candidates.size())]
@@ -143,7 +151,12 @@ static func draw_minion(engine,p: Dictionary,tribe: String="") -> Dictionary:
 	engine.Pirates.growth(engine,p,c);growth(engine,p,c)
 	return c
 static func draw_spell(engine,p: Dictionary) -> Dictionary:
-	var options=engine.content.pool("spell",engine.state.enabled_tribes).filter(func(id):return int(engine.content.get_def(id).tier)<=(6 if p.get("candle_drawing",false) else int(p.tier)) and (not p.get("candle_drawing",false) or int(engine.content.get_def(id).tier)==6) and (not engine.R13Items.has(engine,p,"BG30_MagicItem_998") or int(engine.content.get_def(id).tier) not in [1,2]))
+	var candle: bool=p.get("candle_drawing",false)
+	var pool: Array=engine.content.pool("spell",engine.state.enabled_tribes) if candle else engine.tavern_spell_pool(p)
+	var skip_low: bool=engine.R13Items.has(engine,p,"BG30_MagicItem_998")
+	var options=pool.filter(func(id):
+		var tier: int=int(engine.content.get_def(id).tier)
+		return (not candle or tier==6) and (not skip_low or tier>2))
 	options=options.filter(func(id):return id not in engine.Pirates.BOUNTIES)+(["BOUNTY_FAMILY"] if options.any(func(id):return id in engine.Pirates.BOUNTIES) else [])
 	if options.is_empty():return {}
 	var id=options[RNG.next(engine.state.streams,"shop"+str(p.id),options.size())]
@@ -155,14 +168,14 @@ static func bait(engine,p: Dictionary) -> Dictionary:
 	return {}
 static func fill_local(engine,p: Dictionary) -> void:
 	while p.shop.size()<7:
-		var minions=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion").size()
+		var minions=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").size()
 		var c=draw_minion(engine,p) if minions<6 else draw_spell(engine,p)
 		if c.is_empty():break
 		p.shop.append(c)
 	sort_shop(engine,p)
 	engine.R133.shop_sync(engine,p)
 static func sort_shop(engine,p: Dictionary) -> void:
-	p.shop=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and not c.get("bait",false) and not c.get("mug",false))+p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind!="minion")+p.shop.filter(func(c):return c.get("mug",false))+p.shop.filter(func(c):return c.get("bait",false))
+	p.shop=p.shop.filter(func(c):return engine.content.get_def(str(c.get("def_id",""))).get("kind","")=="minion" and not c.get("bait",false) and not c.get("mug",false))+p.shop.filter(func(c):return engine.content.get_def(str(c.get("def_id",""))).get("kind","")!="minion")+p.shop.filter(func(c):return c.get("mug",false))+p.shop.filter(func(c):return c.get("bait",false))
 static func refill(engine,p: Dictionary,keep: bool,notify: bool=true,tribe: String="",preserve_individual: bool=false,reason: String="ordinary") -> bool:
 	# Only automatic setup/start stock excludes new fodder. Keep refresh effects
 	# and pending fodder counters independent of this stock-generation choice.
@@ -181,18 +194,22 @@ static func refill(engine,p: Dictionary,keep: bool,notify: bool=true,tribe: Stri
 			if c not in frost:engine.return_pool(c)
 		p.shop=frost;keep=true
 		for c in frost:c.erase("frozen_card")
-	if not keep and engine.has_power(p,"BG22_HERO_004p") and count+1>=7:count-=1
+	if not keep and (engine.has_power(p,"BG22_HERO_004p") or engine.has_power(p,"TB_BaconShop_HP_062")) and count+1>=7:count-=1
 	if engine.has_power(p,"TB_BaconShop_HP_014"):count=maxi(0,count-1)
+	var buddy_slots=p.shop.filter(func(c):return c.has("buddy_extra_offer")).size() if keep else 0
+	var shop_limit=7+buddy_slots+int(p.shop.any(func(c):return engine.content.get_def(c.def_id).has("battlecruiser_upgrade"))) if keep else 7
 	if keep:
 		if requested_refresh and notify and not special and fodder_allowed:
-			var food=due(p);var room=maxi(0,count-p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion").size());var shown=mini(room,food);p["fodder_overflow"]=food-shown
+			var food=due(p);var room=maxi(0,count-p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not c.has("buddy_extra_offer")).size());var shown=mini(room,food);p["fodder_overflow"]=food-shown
 			for unused in shown:var c=engine.make_card("BG35_150t",int(p.id));growth(engine,p,c);p.shop.append(c)
-		while p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and not c.get("bait",false) and not c.get("mug",false)).size()<count and p.shop.size()<7:
+		while p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not c.get("bait",false) and not c.get("mug",false) and not c.has("buddy_extra_offer")).size()<count and p.shop.size()<shop_limit:
 			var c=draw_minion(engine,p,engine.R136.shop_tribe(engine,p))
 			if c.is_empty():c=draw_minion(engine,p)
 			if c.is_empty():break
 			p.shop.append(c)
-		if not p.shop.any(func(c):return engine.content.get_def(c.def_id).kind=="spell") and p.shop.size()<7:
+		if not p.shop.any(func(c):
+			var d: Dictionary=engine.content.get_def(c.def_id)
+			return d.get("kind", "")=="spell" and not d.has("battlecruiser_upgrade")) and p.shop.size()<shop_limit:
 			var c=draw_spell(engine,p)
 			if not c.is_empty():p.shop.append(c)
 	else:
@@ -202,7 +219,7 @@ static func refill(engine,p: Dictionary,keep: bool,notify: bool=true,tribe: Stri
 		var shown=mini(count,food)
 		if fodder_allowed:p["fodder_overflow"]=food-shown
 		for i in count:
-			var c=engine.make_card("BG35_150t",int(p.id)) if i<shown else draw_minion(engine,p,tribe if special else engine.R136.shop_tribe(engine,p))
+			var c=engine.make_card("BG35_150t",int(p.id)) if i<shown else draw_minion(engine,p,tribe if special else "")
 			if c.is_empty():break
 			if i<shown:growth(engine,p,c)
 			p.shop.append(c)
@@ -210,44 +227,57 @@ static func refill(engine,p: Dictionary,keep: bool,notify: bool=true,tribe: Stri
 			var spell=draw_spell(engine,p)
 			if not spell.is_empty():p.shop.append(spell)
 	if not bound.is_empty():
-		while p.shop.filter(func(c):return c.get("bait",false)).size()<2 and p.shop.size()<7:
+		while p.shop.filter(func(c):return c.get("bait",false)).size()<2 and p.shop.size()<shop_limit:
 			var c=draw_minion(engine,p,bound.bound_tribe)
 			if c.is_empty():break
 			c["bait"]=true;p.shop.append(c)
-	while p.shop.filter(func(c):return c.get("mug",false)).size()<mugs and p.shop.size()<7:
+	while p.shop.filter(func(c):return c.get("mug",false)).size()<mugs and p.shop.size()<shop_limit:
 		var c=engine.Beasts.draw_mug(engine,p)
 		if c.is_empty():break
 		p.shop.append(c)
+	if requested_refresh and not special and engine.has_power(p,"TB_BaconShop_HP_062") and p.shop.size()<7:
+		var ysera_dragon=draw_minion(engine,p,"龙")
+		if not ysera_dragon.is_empty():p.shop.append(ysera_dragon)
 	p.frozen=false
 	# Frozen stock can stay while new minions or spells enter. This refill is
 	# one refresh, even when several slots are filled; unchanged stock is not.
 	var refreshed=notify and (requested_refresh or p.shop.any(func(c):return int(c.instance_id) not in previous_instances))
 	if refreshed:
-		engine.emit("ShopRefreshed",int(p.id),{"special":"hamul" if special else "ordinary"})
+		engine.emit("ShopRefreshed",int(p.id),{"special":"hamul" if special else "ordinary","kept_instances":previous_instances if keep else []})
 		engine.trinket_effects(p,"refresh");engine.Elementals.refresh(engine,p);engine.Quilboar.refresh(engine,p)
 		feed(engine,p)
 	sort_shop(engine,p)
-	if not special:engine.R134.spare_shop(engine,p)
+	if not special:
+		engine.R134.spare_shop(engine,p)
+		engine.TimewarpSpells.fill_shop(engine,p)
 	if refreshed:engine.R133.refreshed(engine,p)
 	else:engine.R133.shop_sync(engine,p)
 	return refreshed
-static func consume(engine,p: Dictionary,c: Dictionary,eaten: Dictionary,multiplier: int=1,take_keywords: bool=false,fill: bool=true) -> bool:
-	if eaten.is_empty() or engine.find_index(p.shop,int(eaten.instance_id))<0 or engine.content.get_def(eaten.def_id).kind!="minion":return false
-	var v=engine.stats(eaten)*multiplier
-	var value=engine.Elementals.Gain.from_source(engine,p,v,{},c)
+static func consume(engine,p: Dictionary,c: Dictionary,eaten: Dictionary,multiplier: int=1,take_keywords: bool=false,fill: bool=true,bonus_keywords_only: bool=false) -> bool:
+	if eaten.is_empty() or engine.find_index(p.shop,int(eaten.instance_id))<0 or str(engine.content.get_def(eaten.def_id).get("kind",""))!="minion":return false
+	var consumed=engine.stats(eaten)
+	var value=engine.Elementals.Gain.from_source(engine,p,consumed*multiplier,{},c)
 	engine.buff(c,value.x,value.y,"permanent","consume")
 	if take_keywords:
-		for k in engine.keywords(eaten):engine.add_keyword(c,k)
+		for k in engine.keywords(eaten):
+			if not bonus_keywords_only or k in engine.R133.WORDS:engine.add_keyword(c,k)
 	if U.tribe(engine,c,"恶魔") and has(engine,p,"claw"):
 		engine.buff(c,5,5,"permanent","claw")
 		for k in engine.keywords(eaten):engine.add_keyword(c,k)
 	p.shop.erase(eaten);engine.return_pool(eaten)
-	engine.emit("ShopMinionConsumed",int(p.id),{"source_instance":c.instance_id,"target":eaten.instance_id,"attack":value.x,"health":value.y,"keywords":take_keywords,"consumed_snapshot":eaten.duplicate(true),"consumer_snapshot":c.duplicate(true)})
+	engine.emit("ShopMinionConsumed",int(p.id),{"source_instance":c.instance_id,"target":eaten.instance_id,"attack":value.x,"health":value.y,"consumed_attack":consumed.x,"consumed_health":consumed.y,"keywords":take_keywords,"consumed_snapshot":eaten.duplicate(true),"consumer_snapshot":c.duplicate(true)})
 	if engine.content.get_def(c.def_id).get("base_id","")=="BG34_500":preload("res://domain/rules/elemental_trinkets.gd").consumed(engine,p,c,value)
 	if fill and has(engine,p,"gauntlet"):fill_local(engine,p)
 	return true
+static func consume_friendly(engine,p: Dictionary,source: Dictionary,victim: Dictionary,multiplier: int,coins: int) -> void:
+	var consumed=engine.stats(victim)
+	p.board.erase(victim)
+	engine.return_pool(victim)
+	engine.buff(source,consumed.x*multiplier,consumed.y*multiplier,"permanent","consume")
+	engine.gain_coins(p,coins)
+	engine.emit("FriendlyMinionConsumed",int(p.id),{"source_instance":source.instance_id,"target":victim.instance_id,"consumed_attack":consumed.x,"consumed_health":consumed.y,"consumed_snapshot":victim.duplicate(true)})
 static func eat_random(engine,p: Dictionary,c: Dictionary,n: int,multiplier: int=1,keys: bool=false) -> void:
-	var targets=p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion").duplicate()
+	var targets=p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion").duplicate()
 	for unused in mini(n,targets.size()):var eaten=targets.pop_at(RNG.next(engine.state.streams,"effects",targets.size()));consume(engine,p,c,eaten,multiplier,keys)
 static func feed(engine,p: Dictionary) -> void:
 	var demons=p.board.filter(func(c):return U.tribe(engine,c,"恶魔"))
@@ -289,20 +319,35 @@ static func activate_query(engine,p: Dictionary,c: Dictionary,mode: String) -> D
 	var cost=1 if mode=="gold" else int(es[0].cost)
 	var round_key="demon_gold_round" if mode=="gold" else "demon_native_round"
 	var targets=[]
-	if mode=="gold":targets=[-1] if p.shop.any(func(v):return engine.content.get_def(v.def_id).kind=="minion") else []
-	elif es[0].op=="demons_eat":targets=[-1] if p.board.any(func(v):return U.tribe(engine,v,"恶魔")) and p.shop.any(func(v):return engine.content.get_def(v.def_id).kind=="minion") else []
+	if mode=="gold":targets=[-1] if p.shop.any(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion") else []
+	elif es[0].op=="demons_eat":targets=[-1] if p.board.any(func(v):return U.tribe(engine,v,"恶魔")) and p.shop.any(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion") else []
+	elif es[0].op=="consume_friendly":targets=p.board.filter(func(v):return int(v.instance_id)!=int(c.instance_id)).map(func(v):return int(v.instance_id))
+	elif es[0].op=="consume_tavern_target":targets=p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion").map(func(v):return int(v.instance_id))
+	elif es[0].op=="resilient_demon":targets=p.board.filter(func(v):return int(v.instance_id)!=int(c.instance_id) and U.tribe(engine,v,"恶魔")).map(func(v):return int(v.instance_id))
+	elif es[0].op=="sell_for_stats_and_keywords" and not engine.R134.sale_blocked(p):
+		var tribe=str(es[0].get("tribe",""))
+		targets=p.board.filter(func(v):return int(v.instance_id)!=int(c.instance_id) and U.tribe(engine,v,tribe)).map(func(v):return int(v.instance_id))
+	elif es[0].op=="sell_for_stats_and_keywords":targets=[]
 	else:targets=[-1]
 	var reason="ALREADY_ACTIVATED" if int(c.get(round_key,-1))==int(engine.state.round) else "NOT_ENOUGH_COINS" if int(p.coins)<cost else "NO_LEGAL_TARGET" if targets.is_empty() else ""
 	return {"available":reason=="","reason":reason,"targets":targets,"cost":cost,"mode":mode}
-static func activate(engine,p: Dictionary,c: Dictionary,mode: String) -> String:
+static func activate(engine,p: Dictionary,c: Dictionary,mode: String,target_id: int=-1) -> String:
 	var query=activate_query(engine,p,c,mode)
 	if not query.available:return query.reason
+	if query.targets!=[-1] and target_id not in query.targets:return "TARGET_REQUIRED"
+	var target=engine.find_target(p,target_id) if query.targets!=[-1] else {}
+	if not target.is_empty() and target in p.board:
+		var action="consume" if not specs(engine,c,"consume_friendly").is_empty() else "sell" if not specs(engine,c,"sell_for_stats_and_keywords").is_empty() else ""
+		if action!="" and engine.Continuation.request(engine,p,target,action,{"kind":"command","command":"activate","payload":{"instance_id":c.instance_id,"target_id":target_id,"ability":mode}}):return ""
 	p.coins-=int(query.cost);c["demon_gold_round" if mode=="gold" else "demon_native_round"]=int(engine.state.round);engine.Elementals.spent(engine,p,int(query.cost))
 	if mode=="gold":
 		for eaten in p.shop.duplicate():consume(engine,p,c,eaten)
 		engine.refill_shop(p,false)
 	else:
+		var old_target=engine.effect_target
+		engine.effect_target=target
 		for e in engine.Triggers.effects(engine,c).filter(func(e):return e.get("handler","")=="round10" and e.get("trigger","")=="activate"):engine.effect(p,e,c,c)
+		engine.effect_target=old_target
 	engine.emit("MinionActivated",int(p.id),{"instance_id":c.instance_id,"mode":mode});engine.drain_rewards(p)
 	return ""
 static func neighbors(engine,p: Dictionary,c: Dictionary) -> Array:
@@ -323,9 +368,14 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"damage_discover":
 			var pool=engine.discovery_candidates(p,{"tribe":"恶魔"},source)
 			engine.resolve_discovery(p,pool,"demon_damage",n,source)
+		"damage_and_buff_demons":
+			for unused in n:
+				hurt(engine,p,1,c)
+				for ally in U.board(engine,p):
+					if U.tribe(engine,ally,"恶魔"):engine.buff(ally,1,1)
 		"consume_end":engine.Elementals.consume(engine,p,c,n)
 		"demons_eat":
-			var targets=p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion").duplicate()
+			var targets=p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion").duplicate()
 			for target in p.board.duplicate():
 				if U.tribe(engine,target,"恶魔") and not targets.is_empty():
 					var eaten=targets.pop_at(RNG.next(engine.state.streams,"effects",targets.size()))
@@ -335,10 +385,10 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"shop_low":
 			p["demon_low_attack"]=int(p.get("demon_low_attack",0))+n;p["demon_low_health"]=int(p.get("demon_low_health",0))+n
 			for v in p.shop:
-				if engine.content.get_def(v.def_id).kind=="minion" and int(engine.content.get_def(v.def_id).tier)<=3:engine.buff(v,n,n,"permanent","demon_low")
+				if str(engine.content.get_def(v.def_id).get("kind",""))=="minion" and int(engine.content.get_def(v.def_id).tier)<=3:engine.buff(v,n,n,"permanent","demon_low")
 		"escape":
 			for v in p.shop:
-				if engine.content.get_def(v.def_id).kind=="minion":engine.buff(v,n,n);engine.add_keyword(v,pick(engine,["TAUNT","DIVINE_SHIELD","WINDFURY"]))
+				if str(engine.content.get_def(v.def_id).get("kind",""))=="minion":engine.buff(v,n,n);engine.add_keyword(v,pick(engine,["TAUNT","DIVINE_SHIELD","WINDFURY"]))
 		"spell_shop","bloodblade":
 			p["demon_shop_attack"]=int(p.get("demon_shop_attack",0))+n;p["demon_shop_health"]=int(p.get("demon_shop_health",0))+n;grow_shop(engine,p,n,n,"permanent","demon_shop")
 		"spell_strength":p["spell_bonus_attack"]=int(p.get("spell_bonus_attack",0))+n;p["spell_bonus_health"]=int(p.get("spell_bonus_health",0))+n
@@ -351,9 +401,21 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 				if int(source.cheese_refreshes)>=4:source.cheese_refreshes-=4;source["cheese_bonus"]=int(source.get("cheese_bonus",2))+2;grow_shop(engine,p,2,2,"permanent","cheese")
 		"uzul":
 			var targets=p.board.filter(func(v):return v.instance_id!=c.instance_id and U.tribe(engine,v,"恶魔"));var consumer=pick(engine,targets)
-			if consumer!=null:eat_random(engine,p,consumer,1)
+			if consumer!=null:eat_random(engine,p,consumer,1,n)
 		"gauntlet":grow_shop(engine,p,3,3,"permanent","gauntlet");fill_local(engine,p)
 		"eat_spell":eat_random(engine,p,c,n,1,e.get("keywords",false))
+		"consume_friendly":consume_friendly(engine,p,c,engine.effect_target,int(e.multiplier),int(e.coins))
+		"consume_tavern_target":consume(engine,p,c,engine.effect_target,int(e.multiplier),true,true,true)
+		"resilient_demon":
+			engine.buff(engine.effect_target,0,int(e.health))
+			engine.add_keyword(engine.effect_target,"RESILIENT")
+		"sell_for_stats_and_keywords":
+			var sold=engine.effect_target
+			var gain=engine.stats(sold)*int(e.multiplier)
+			var words=engine.keywords(sold).filter(func(word):return word in engine.R133.WORDS)
+			if engine.sell_card(p,sold):
+				engine.buff(c,gain.x,gain.y)
+				for word in words:engine.add_keyword(c,word)
 		"discover_tag":
 			var pool=engine.discovery_candidates(p,{},source).filter(func(id):return engine.content.get_def(id).get("mechanics",[]).has(e.tag) or engine.content.get_def(id).effects.any(func(v):return v.get("trigger","")==e.tag))
 			engine.resolve_discovery(p,pool,"tagged_minion",1,source)

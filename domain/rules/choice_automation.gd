@@ -1,6 +1,6 @@
 extends RefCounted
-const EFFECT_KINDS=["triple","undead","tavern_spell","fish","demon_damage","tagged_minion","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","choose_one","gold_route","quilboar_gold","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r13_transform","r13_replace","r132_power","r132_element","r132_conviction","r132_start","r132_copy","r132_cookie","r132_naga","r132_elise"]
-static func enqueue(engine,p: Dictionary,choice: Dictionary) -> void:
+const EFFECT_KINDS=["triple","undead","reef_explorer","tavern_spell","fish","demon_damage","tagged_minion","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","choose_one","gold_route","quilboar_gold","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r13_transform","r13_replace","r132_power","r132_element","r132_conviction","r132_start","r132_copy","r132_cookie","r132_naga","r132_elise","r132_galakrond","r132_barov","r132_holmes_hp"]
+static func enqueue(engine,p: Dictionary,choice: Dictionary,previous: Dictionary={}) -> void:
 	engine.state["selection_seq"]=int(engine.state.get("selection_seq",0))+1
 	choice["root_action_id"]=engine.state.get("active_root",engine.cause)
 	choice["session_id"]="selection:%d:%d" % [int(p.id),int(engine.state.selection_seq)]
@@ -13,9 +13,14 @@ static func enqueue(engine,p: Dictionary,choice: Dictionary) -> void:
 	var automatic=engine.state.get("automatic_spell_source",{})
 	if int(automatic.get("player_id",-1))==int(p.id):
 		choice["automatic_source"]=automatic.duplicate(true)
-		choice["input_origin"]="yogg_automatic";choice["auto_policy"]="random_legal_effect_option"
+		choice["input_origin"]=automatic.get("input_origin","yogg_automatic");choice["auto_policy"]="random_legal_effect_option"
+	if not previous.is_empty():
+		for key in ["root_action_id","input_origin","auto_policy"]:choice[key]=previous[key]
+		choice.erase("automatic_source")
+		if previous.has("automatic_source"):choice["automatic_source"]=previous.automatic_source.duplicate(true)
 	var pending=choice.has("battle_round") and engine.state.phase=="combat"
 	if pending:p.post_battle_rewards.append(choice)
+	elif not previous.is_empty():p.choices.push_front(choice)
 	else:p.choices.append(choice)
 	var payload={"kind":choice.kind,"session_id":choice.session_id,"root_action_id":choice.root_action_id,"semantics":choice.selection_semantics}
 	if pending:payload["post_battle"]=true
@@ -23,9 +28,14 @@ static func enqueue(engine,p: Dictionary,choice: Dictionary) -> void:
 static func refresh(choice: Dictionary) -> void:
 	choice["selection_semantics"]="entity_target" if choice.kind in ["choose_target","round13_gold_target","r132_target"] else "effect_option" if choice.kind in EFFECT_KINDS else "unknown"
 	if choice.kind=="quest_offer":choice.selection_semantics="quest_offer";choice.auto_policy="manual"
-	if choice.kind in ["r136_teach","r136_locket"]:choice.selection_semantics="effect_option"
+	if choice.kind in ["r136_teach","r136_locket","timewarped_amalgam","timewarp_minion","timewarp_evolution","timewarp_reward","timewarp_last_game","timewarp_teach_spell","timewarp_activate_discovery","timewarp_nellie_crew","timewarp_holmes","creation_first","creation_second","timewarp_zerus","s15_zerg_morph","s15_fixed_zerg","buddy_friend","buddy_dice","buddy_etc","buddy_clockwork","buddy_scout_gold","buddy_phyresz"]:choice.selection_semantics="effect_option"
 	if choice.kind.begins_with("r134_"):choice.selection_semantics="effect_option"
 	if choice.kind in ["r133_route","r133_secret","r133_ticket_discovery","r133_flight_discovery"]:choice.selection_semantics="effect_option"
+static func reserved_cards(choice: Dictionary) -> Array:
+	# Target and warband previews can carry another zone's stock metadata.
+	if choice.get("kind","") in ["choose_target","round13_gold_target","r132_target","buddy_scout_gold","r136_locket"]:return []
+	return choice.get("options",[]).filter(func(card):
+		return card is Dictionary and (int(card.get("pool_copies",0))>0 or card.get("attached_pool",[]).any(func(part):return int(part.copies)>0)))
 static func paid_identity(engine,p: Dictionary,session: Dictionary) -> void:
 	engine.state["selection_seq"]=int(engine.state.get("selection_seq",0))+1
 	session["session_id"]="paid:%d:%d" % [int(p.id),int(engine.state.selection_seq)]
@@ -53,7 +63,9 @@ static func eligible(engine,p: Dictionary,choice: Dictionary) -> Array:
 			if engine.find_target(p,int(choice.target_instance)).is_empty():continue
 		elif choice.kind=="round13_gold_target":
 			var c=engine.find_target(p,int(choice.options[i].instance_id))
-			if c.is_empty() or not engine.R13.gold_target(engine,p,c):continue
+			if c.is_empty() or not engine.R13.gold_target(engine,p,c,choice):continue
+		elif choice.kind==engine.Buddies.SCOUT_CHOICE:
+			if engine.Buddies.scout_targets(engine,p,[choice.options[i]]).is_empty():continue
 		result.append(i)
 	return result
 static func step(engine,kind: String,args: Dictionary,pid: int=0) -> String:

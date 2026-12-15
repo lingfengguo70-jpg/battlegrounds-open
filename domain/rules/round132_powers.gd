@@ -1,14 +1,16 @@
 extends RefCounted
 const ExternalText = preload("res://domain/resources/external_content.gd")
+const TribeHeroPowers = preload("res://domain/rules/tribe_hero_powers.gd")
+const StarCraft = preload("res://domain/rules/s15_starcraft.gd")
 # Source eligibility only; ordinary affordability, targets and passive status
 # are not unlock conditions. Other acquisition sources retain their policy.
 const NGUYEN_MIN_ROUND={"BG22_HERO_002p":7,"BG22_HERO_003p":7,"BG23_HERO_306p":3,"BG31_HERO_006p":3,"TB_BaconShop_HP_022":3}
 const NGUYEN_MIN_TIER={"TB_BaconShop_HP_015":4}
 const NGUYEN_GAME_USE_LIMITS={"BG31_HERO_005p":1,"TB_BaconShop_HP_046":1,"TB_BaconShop_HP_102":3}
-const NEW=["BG20_HERO_201p","BG20_HERO_202p","BG20_HERO_280p5","BG20_HERO_282p","BG20_HERO_301p","BG21_HERO_000p","BG21_HERO_010p","BG21_HERO_020p","BG22_HERO_000p_Alt","BG22_HERO_001p","BG22_HERO_002p","BG22_HERO_003p","BG22_HERO_004p","BG22_HERO_007p","BG22_HERO_007p2","BG22_HERO_200p","BG22_HERO_201p","BG23_HERO_305p","BG26_HERO_104p","BG27_HERO_801p2","BG31_HERO_003p","BG31_HERO_005p","BG31_HERO_006p","BG32_HERO_002p","BG34_HERO_001p","BG34_HERO_002p","BG35_HERO_001p","BG36_HERO_101p","BG36_HERO_105p","TB_BaconShop_HP_010","TB_BaconShop_HP_014","TB_BaconShop_HP_015","TB_BaconShop_HP_022","TB_BaconShop_HP_028","TB_BaconShop_HP_033","TB_BaconShop_HP_038","TB_BaconShop_HP_039t","TB_BaconShop_HP_044","TB_BaconShop_HP_047","TB_BaconShop_HP_052","TB_BaconShop_HP_053","TB_BaconShop_HP_057","TB_BaconShop_HP_068","TB_BaconShop_HP_069","TB_BaconShop_HP_080","TB_BaconShop_HP_102"]
-const PASSIVE=["BG20_HERO_202p","BG20_HERO_280p5","BG20_HERO_282p","BG22_HERO_002p","BG22_HERO_003p","BG22_HERO_004p","BG22_HERO_007p","BG22_HERO_200p","BG22_HERO_201p","BG26_HERO_104p","BG27_HERO_801p2","BG32_HERO_002p","BG34_HERO_002p","BG35_HERO_001p","BG36_HERO_101p","BG36_HERO_105p","TB_BaconShop_HP_014","TB_BaconShop_HP_033","TB_BaconShop_HP_038","TB_BaconShop_HP_039t","TB_BaconShop_HP_044","TB_BaconShop_HP_057","TB_BaconShop_HP_069","TB_BaconShop_HP_080"]
+const NEW=["BG20_HERO_100p","BG20_HERO_102p","BG20_HERO_103p","BG20_HERO_201p","BG20_HERO_202p","BG20_HERO_280p5","BG20_HERO_282p","BG20_HERO_301p","BG21_HERO_000p","BG21_HERO_010p","BG21_HERO_020p","BG22_HERO_000p_Alt","BG22_HERO_001p","BG22_HERO_002p","BG22_HERO_003p","BG22_HERO_004p","BG22_HERO_007p","BG22_HERO_007p2","BG22_HERO_200p","BG22_HERO_201p","BG23_HERO_201p","BG23_HERO_303p2","BG23_HERO_305p","BG25_HERO_105p","BG26_HERO_104p","BG27_HERO_801p2","BG31_HERO_003p","BG31_HERO_005p","BG31_HERO_006p","BG31_HERO_802p","BG32_HERO_002p","BG33_HERO_001p_ALT","BG34_HERO_000p","BG34_HERO_001p","BG34_HERO_002p","BG34_HERO_004p","BG35_HERO_001p","BG36_HERO_101p","BG36_HERO_105p","TB_BaconShop_HP_001","TB_BaconShop_HP_010","TB_BaconShop_HP_011","TB_BaconShop_HP_014","TB_BaconShop_HP_015","TB_BaconShop_HP_022","TB_BaconShop_HP_028","TB_BaconShop_HP_033","TB_BaconShop_HP_037a","TB_BaconShop_HP_038","TB_BaconShop_HP_039t","TB_BaconShop_HP_040","TB_BaconShop_HP_042","TB_BaconShop_HP_044","TB_BaconShop_HP_047","TB_BaconShop_HP_049","TB_BaconShop_HP_052","TB_BaconShop_HP_053","TB_BaconShop_HP_054","TB_BaconShop_HP_057","TB_BaconShop_HP_061","TB_BaconShop_HP_062","TB_BaconShop_HP_063","TB_BaconShop_HP_065","TB_BaconShop_HP_065t2","TB_BaconShop_HP_066","TB_BaconShop_HP_068","TB_BaconShop_HP_069","TB_BaconShop_HP_072","TB_BaconShop_HP_080","TB_BaconShop_HP_081","TB_BaconShop_HP_085t","TB_BaconShop_HP_087","TB_BaconShop_HP_087t","TB_BaconShop_HP_102","TB_BaconShop_HP_103","TB_BaconShop_HP_104","TB_BaconShop_HP_105","TB_BaconShop_HP_702t"]
+const PASSIVE=["BG20_HERO_100p","BG20_HERO_102p","BG20_HERO_202p","BG20_HERO_280p5","BG20_HERO_282p","BG22_HERO_002p","BG22_HERO_003p","BG22_HERO_004p","BG22_HERO_007p","BG22_HERO_200p","BG22_HERO_201p","BG23_HERO_201p","BG26_HERO_104p","BG27_HERO_801p2","BG31_HERO_802p","BG32_HERO_002p","BG33_HERO_001p_ALT","BG34_HERO_000p","BG34_HERO_002p","BG34_HERO_004p","BG35_HERO_001p","BG36_HERO_101p","BG36_HERO_105p","TB_BaconShop_HP_014","TB_BaconShop_HP_033","TB_BaconShop_HP_037a","TB_BaconShop_HP_038","TB_BaconShop_HP_039t","TB_BaconShop_HP_042","TB_BaconShop_HP_044","TB_BaconShop_HP_054","TB_BaconShop_HP_057","TB_BaconShop_HP_061","TB_BaconShop_HP_062","TB_BaconShop_HP_063","TB_BaconShop_HP_065","TB_BaconShop_HP_065t2","TB_BaconShop_HP_066","TB_BaconShop_HP_069","TB_BaconShop_HP_080","TB_BaconShop_HP_085t","TB_BaconShop_HP_087","TB_BaconShop_HP_087t","TB_BaconShop_HP_104","TB_BaconShop_HP_105"]
 static func supports(d: Dictionary,e: Dictionary) -> bool:
-	return e.get("handler","")=="round132" and (e.get("op","") in NEW or e.get("op","") in ["identity","TB_BaconShop_HP_077"] or e.get("op","").begins_with("BG22_HERO_001p_t")) and d.kind in ["hero","hero_power","spell"]
+	return e.get("handler","")=="round132" and (e.get("op","") in NEW or e.get("op","") in StarCraft.KERRIGAN or e.get("op","")==StarCraft.RAYNOR or e.get("op","") in ["identity","TB_BaconShop_HP_077"] or e.get("op","").begins_with("BG22_HERO_001p_t")) and d.kind in ["hero","hero_power","spell"]
 static func source_pool(engine,p: Dictionary,source: String) -> Array:
 	var data=engine.content.power_sources
 	var ids=data.get("sources",{}).get(source,[])
@@ -29,9 +31,11 @@ static func discover_power(engine,p: Dictionary,source: String,slot_id: int,n: i
 	engine.enqueue_choice(p,{"kind":"r132_power","source":source,"slot_id":slot_id,"epoch":s.epoch,"rule_version":62,"options":options,"rng_after":engine.state.streams.duplicate(true)})
 	return true
 static func original(engine,p: Dictionary,c: Dictionary) -> Dictionary:
+	if c.has("creation_parts"):return engine.Creation.fresh(engine,c,int(p.id))
 	return engine.make_card(engine.R13Items.original_id(engine,c),int(p.id))
 static func full_copy(engine,p: Dictionary,c: Dictionary,clone_exhibition: bool=false) -> Dictionary:
 	var result=c.duplicate(true);result.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1;result.owner=int(p.id)
+	if result.erase("automaton_counted") and not result.has("keywords"):engine.printed_stats(result)
 	engine.R133.strip(result)
 	result.pool_copies=0;result["attached_pool"]=[];result.erase("shop_price");result.erase("shop_price_source")
 	if clone_exhibition:
@@ -47,8 +51,9 @@ static func data(engine,p: Dictionary,s: Dictionary) -> Dictionary:
 	return p.power_ledger[id]
 static func cost(engine,p: Dictionary,s: Dictionary) -> int:
 	var id=str(s.active_power_id);var d=engine.content.get_def(id);var v=int(d.get("cost",0));var entry=data(engine,p,s)
-	if id=="TB_BaconShop_HP_047":v+=int(entry.get("price_growth",0))
-	if id in ["BG23_HERO_305p","BG31_HERO_003p"]:v=maxi(0,v-int(entry.get("price_discount",0)))
+	if id in StarCraft.KERRIGAN.slice(0,2):return StarCraft.cost(engine,s,v)
+	if id=="TB_BaconShop_HP_047":v=maxi(0,v+int(entry.get("price_growth",0))-int(entry.get("buddy_price_discount",0)))
+	if id in ["BG23_HERO_305p","BG31_HERO_003p","TB_BaconShop_HP_072"]:v=maxi(0,v-int(entry.get("price_discount",0)))
 	return v
 static func pairs(engine,p: Dictionary) -> Array:
 	var counts={}
@@ -58,44 +63,89 @@ static func pairs(engine,p: Dictionary) -> Array:
 		counts[d.id]=int(counts.get(d.id,0))+1
 	return counts.keys().filter(func(id):return int(counts[id])>=2)
 static func malygos_pool(engine,p: Dictionary,c: Dictionary) -> Array:
-	var d=engine.content.get_def(c.def_id);var tier=mini(6,int(d.get("tier",0)))
-	return engine.content.pool(d.kind,engine.state.enabled_tribes).filter(func(id):return int(engine.content.get_def(id).get("tier",0))==tier and id!=d.id and (d.kind!="minion" or int(engine.state.pool.get(id,0))>0))
+	var d=engine.content.get_def(c.def_id);var original_tier=int(d.get("tier",0))
+	var maximum=maxi(original_tier,engine.max_tavern_tier(p)) if d.kind=="minion" else 6
+	var tier=mini(maximum,original_tier+engine.Buddies.total(engine,p.board,"arcane_higher"))
+	var pool=engine.R13Items.seven_pool(engine) if tier==7 else engine.content.pool(d.kind,engine.state.enabled_tribes)
+	return pool.filter(func(id):return int(engine.content.get_def(id).get("tier",0))==tier and id!=d.id and (d.kind!="minion" or int(engine.state.pool.get(id,0))>0))
+static func galakrond_pool(engine,p: Dictionary,c: Dictionary) -> Array:
+	var original_tier=int(engine.content.get_def(c.def_id).get("tier",1))
+	var tier=mini(maxi(original_tier,engine.max_tavern_tier(p)),original_tier+1)
+	var pool=engine.R13Items.seven_pool(engine) if tier==7 else engine.Shop132.minions(engine,p,tier,true)
+	return pool.filter(func(id):return int(engine.state.pool.get(id,0))>0)
+static func saurfang_bonus(engine,p: Dictionary) -> int:
+	var total=0
+	for s in p.get("power_slots",[]):
+		if str(s.get("active_power_id",""))=="BG20_HERO_102p":
+			total+=1+int(data(engine,p,s).get("saurfang_upgrades",0))
+	return total
+static func pass_deryl_hats(engine,p: Dictionary,hats: int) -> void:
+	if hats<=0 or p.board.is_empty():return
+	for unused in hats:
+		var ally=p.board[engine.RNG.next(engine.state.streams,"effects",p.board.size())]
+		ally["deryl_hats"]=int(ally.get("deryl_hats",0))+1
+		engine.buff(ally,1,1,"permanent","TB_BaconShop_HP_042")
+static func barov_pairs(engine,p: Dictionary) -> Array:
+	engine.Pairing.ensure(engine)
+	var pairs: Array=engine.state.get("pairing_plan",{}).get("pairs",[])
+	var others: Array=[];var fallback: Array=[]
+	for pair in pairs:
+		var a=int(pair[0]);var b=int(pair[1])
+		if a<0 or b<0:continue
+		if a!=int(p.id) and b!=int(p.id):others.append([a,b])
+		else:fallback.append([a,b])
+	return others if not others.is_empty() else fallback
 static func query(engine,p: Dictionary) -> Dictionary:
 	var s=engine.Powers.selected(engine,p);var id=str(s.get("active_power_id",""))
-	if id not in NEW and id!="TB_BaconShop_HP_077":return {}
+	if id=="TB_BaconShop_HP_015":return TribeHeroPowers.availability(engine,p)
+	if id not in NEW and id not in StarCraft.KERRIGAN and id not in ["TB_BaconShop_HP_077",StarCraft.RAYNOR]:return {}
 	var targets=[];var reason="";var price=cost(engine,p,s);var used=engine.Powers.used(engine,p)
-	if id in PASSIVE:reason="PASSIVE_POWER"
+	if id in PASSIVE or id in [StarCraft.KERRIGAN[2],StarCraft.RAYNOR]:reason="PASSIVE_POWER"
 	elif id=="BG31_HERO_005p" and engine.Powers.used(engine,p,true)>0 or id=="TB_BaconShop_HP_102" and engine.Powers.used(engine,p,true)>=3:reason="POWER_ALREADY_USED"
-	elif used>=(2 if id=="TB_BaconShop_HP_052" else 1):reason="POWER_ALREADY_USED"
+	elif used>=engine.Powers.turn_limit(engine,p,2 if id in ["TB_BaconShop_HP_052","BG20_HERO_103p"] else 1):reason="POWER_ALREADY_USED"
 	elif int(p.coins)<price:reason="NOT_ENOUGH_COINS"
 	if reason!="":return {"available":false,"reason":reason,"targets":[],"cost":price,"handler":id}
 	match id:
-		"BG20_HERO_201p":targets=(p.board+p.shop).filter(func(c):return engine.content.get_def(c.def_id).kind=="minion").map(func(c):return c.instance_id);reason="NO_LEGAL_TARGET" if targets.size()<2 else ""
-		"BG20_HERO_301p":targets=p.board.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion").map(func(c):return c.instance_id);reason="NO_LEGAL_TARGET" if targets.is_empty() else ""
+		"BG20_HERO_103p":pass
+		"BG20_HERO_201p":targets=(p.board+p.shop).filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").map(func(c):return c.instance_id);reason="NO_LEGAL_TARGET" if targets.size()<2 else ""
+		"BG20_HERO_301p":targets=p.board.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").map(func(c):return c.instance_id);reason="NO_LEGAL_TARGET" if targets.is_empty() else ""
 		"BG21_HERO_000p":reason="NO_LEGAL_TARGET" if p.board.is_empty() else ""
 		"BG21_HERO_010p":reason="NO_LEGAL_CANDIDATE" if next_board(engine,p).is_empty() else ""
-		"BG21_HERO_020p":targets=(p.board+p.shop).filter(func(c):return engine.content.get_def(c.def_id).kind=="minion" and not engine.card_types(c).is_empty() and not cookie_pool(engine,p,c).is_empty()).map(func(c):return c.instance_id)
-		"BG22_HERO_000p_Alt":targets=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion").map(func(c):return c.instance_id)
+		"BG21_HERO_020p":targets=(p.board+p.shop).filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not engine.card_types(c).is_empty() and not cookie_pool(engine,p,c).is_empty()).map(func(c):return c.instance_id)
+		"BG22_HERO_000p_Alt":targets=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").map(func(c):return c.instance_id)
 		"BG22_HERO_001p":pass
 		"BG22_HERO_007p2":reason="NO_LEGAL_CANDIDATE" if engine.discovery_candidates(p,{"tribe":"纳迦"}).is_empty() else ""
+		"BG23_HERO_303p2":reason="NO_LEGAL_CANDIDATE" if not preload("res://domain/rules/timewarp_holmes.gd").available(engine,p) else ""
 		"BG23_HERO_305p":reason="NO_LEGAL_TARGET" if p.shop.is_empty() else ""
+		"BG25_HERO_105p":
+			if int(p.tier)<2:reason="POWER_LOCKED_UNTIL_TIER_2"
+			elif engine.Buddies.etc_pool(engine,int(p.tier)).is_empty():reason="NO_LEGAL_CANDIDATE"
 		"BG31_HERO_003p":reason="NO_LEGAL_CANDIDATE" if not p.has("last_tavern_spell") else ""
 		"BG31_HERO_005p":targets=p.board.map(func(c):return c.instance_id);reason="BOARD_FULL" if p.board.size()>=engine.capacity(p.board) else ""
 		"BG31_HERO_006p","TB_BaconShop_HP_022":reason="POWER_LOCKED_UNTIL_TURN_3" if int(engine.state.round)<3 else ""
 		"BG34_HERO_001p","TB_BaconShop_HP_028":reason="NO_LEGAL_CANDIDATE" if not engine.Shop132.possible(engine,p,id) else ""
-		"TB_BaconShop_HP_010":targets=(p.board+p.shop).filter(func(c):return engine.content.get_def(c.def_id).kind=="minion").map(func(c):return c.instance_id)
-		"TB_BaconShop_HP_015":reason="POWER_LOCKED" if int(p.tier)<4 else "NO_LEGAL_CANDIDATE" if engine.generation_candidates(p,{"tribe":"机械"}).is_empty() else ""
+		"TB_BaconShop_HP_001":targets=(p.board+p.shop).filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").map(func(c):return c.instance_id)
+		"TB_BaconShop_HP_010":targets=(p.board+p.shop).filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").map(func(c):return c.instance_id)
+		"TB_BaconShop_HP_011":targets=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not galakrond_pool(engine,p,c).is_empty()).map(func(c):return c.instance_id)
+		"TB_BaconShop_HP_040":reason="NO_LEGAL_TARGET" if p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion").is_empty() else ""
 		"TB_BaconShop_HP_047":reason="NO_LEGAL_CANDIDATE" if engine.discovery_candidates(p,{"tier":int(p.tier)}).is_empty() else ""
-		"TB_BaconShop_HP_052":targets=(p.board+p.shop).filter(func(c):return (c in p.shop or engine.content.get_def(c.def_id).kind=="minion") and not malygos_pool(engine,p,c).is_empty()).map(func(c):return c.instance_id)
+		"TB_BaconShop_HP_049":targets=p.shop.map(func(c):return c.instance_id)
+		"TB_BaconShop_HP_052":targets=(p.board+p.shop).filter(func(c):return (c in p.shop or str(engine.content.get_def(c.def_id).get("kind",""))=="minion") and not malygos_pool(engine,p,c).is_empty()).map(func(c):return c.instance_id)
 		"TB_BaconShop_HP_053":pass
 		"TB_BaconShop_HP_068":targets=p.shop.map(func(c):return c.instance_id)
+		"TB_BaconShop_HP_072":reason="NO_LEGAL_CANDIDATE" if engine.generation_candidates(p,{"tribe":"海盗"}).is_empty() else ""
 		"TB_BaconShop_HP_077":reason="NO_LEGAL_CANDIDATE" if p.get("previous_recruit_board",[]).is_empty() else ""
+		"TB_BaconShop_HP_081":reason="NO_LEGAL_CANDIDATE" if barov_pairs(engine,p).is_empty() else ""
 		"TB_BaconShop_HP_102":reason="NO_LEGAL_CANDIDATE" if pairs(engine,p).is_empty() else ""
+		"TB_BaconShop_HP_103":reason="NO_LEGAL_CANDIDATE" if engine.generation_candidates(p,{"tier":int(p.tier)}).is_empty() else ""
+		"TB_BaconShop_HP_702t":
+			if int(p.tier)<2:reason="POWER_LOCKED_UNTIL_TIER_2"
+			else:targets=p.board.filter(func(c):return engine.Undead.tribe(engine,c,"亡灵")).map(func(c):return c.instance_id)
 	if id=="TB_BaconShop_HP_022":targets=p.board.filter(func(c):return engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="battlecry")).map(func(c):return c.instance_id)
-	if id in ["BG21_HERO_020p","BG22_HERO_000p_Alt","BG31_HERO_005p","TB_BaconShop_HP_010","TB_BaconShop_HP_022","TB_BaconShop_HP_052","TB_BaconShop_HP_068"] and targets.is_empty() and reason=="":reason="NO_LEGAL_TARGET"
+	if id in ["BG21_HERO_020p","BG22_HERO_000p_Alt","BG31_HERO_005p","TB_BaconShop_HP_001","TB_BaconShop_HP_010","TB_BaconShop_HP_011","TB_BaconShop_HP_022","TB_BaconShop_HP_049","TB_BaconShop_HP_052","TB_BaconShop_HP_068","TB_BaconShop_HP_702t"] and targets.is_empty() and reason=="":reason="NO_LEGAL_TARGET"
 	return {"available":reason=="","reason":reason,"targets":targets,"cost":price,"handler":id,"slot_id":s.slot_id,"epoch":s.epoch}
 static func target_choice(engine,p: Dictionary,s: Dictionary,op: String,first: Dictionary) -> void:
-	var options=(p.board+p.shop if op=="soul" else p.board).filter(func(c):return c.instance_id!=first.instance_id and engine.content.get_def(c.def_id).kind=="minion")
+	var options=(p.board+p.shop if op=="soul" else p.board).filter(func(c):return c.instance_id!=first.instance_id and str(engine.content.get_def(c.def_id).get("kind",""))=="minion")
 	engine.enqueue_choice(p,{"kind":"r132_target","options":options.duplicate(true),"slot_id":s.slot_id,"epoch":s.epoch,"op":op,"first_id":first.instance_id})
 static func target_error(engine,p: Dictionary,choice: Dictionary,target_id: int,args: Dictionary={}) -> String:
 	if choice.get("op","")=="swallow":return "LEGACY_DEVOUR_CHOICE_REOPEN_POWER"
@@ -105,9 +155,10 @@ static func target_error(engine,p: Dictionary,choice: Dictionary,target_id: int,
 	var expected={"soul":"BG20_HERO_201p","swallow":"BG20_HERO_301p","battlecry":"TB_BaconShop_HP_022"}
 	if str(s.active_power_id)!=expected.get(str(choice.op),""):return "STALE_POWER_EPOCH"
 	var first=engine.find_target(p,int(choice.first_id));var target=engine.find_target(p,target_id)
-	if first.is_empty() or target.is_empty() or int(first.instance_id)==target_id:return "STALE_TARGET"
+	if first.is_empty() or target.is_empty():return "STALE_TARGET"
+	if choice.op!="battlecry" and int(first.instance_id)==target_id:return "STALE_TARGET"
 	if not choice.options.any(func(c):return int(c.instance_id)==target_id):return "INVALID_POWER_TARGET"
-	if engine.content.get_def(first.def_id).kind!="minion" or engine.content.get_def(target.def_id).kind!="minion":return "INVALID_POWER_TARGET"
+	if str(engine.content.get_def(first.def_id).get("kind",""))!="minion" or str(engine.content.get_def(target.def_id).get("kind",""))!="minion":return "INVALID_POWER_TARGET"
 	var old=engine.power_context.get(int(p.id),0);engine.power_context[int(p.id)]=s.slot_id
 	var q=query(engine,p);engine.power_context[int(p.id)]=old
 	if not q.get("available",false):return str(q.get("reason","POWER_NOT_IMPLEMENTED"))
@@ -115,7 +166,7 @@ static func target_error(engine,p: Dictionary,choice: Dictionary,target_id: int,
 	if choice.op in ["soul","swallow"] and target_id not in q.targets:return "STALE_TARGET"
 	if choice.op=="battlecry":
 		var legal=[]
-		for effect in engine.content.get_def(first.def_id).effects:
+		for effect in engine.Triggers.effects(engine,first):
 			if effect.get("trigger","")=="battlecry":legal.append_array(engine.battlecry_candidates(p,first,effect))
 		if target not in legal:return "STALE_TARGET"
 	return ""
@@ -124,11 +175,14 @@ static func use(engine,p: Dictionary,args: Dictionary) -> String:
 	if q.is_empty():return "POWER_NOT_IMPLEMENTED"
 	if not q.available:return q.reason
 	var id=str(q.handler);var s=engine.Powers.selected(engine,p);var entry=data(engine,p,s)
+	if id in StarCraft.KERRIGAN.slice(0,2):return StarCraft.unlock(engine,p,s,int(q.cost))
 	var target={}
-	for c in p.board+p.shop:
-		if int(c.instance_id)==int(args.get("target_id",-1)):target=c;break
-	if not q.targets.is_empty() and (target.is_empty() or target.instance_id not in q.targets):return "TARGET_REQUIRED"
+	if not q.targets.is_empty():
+		target=engine.find_target(p,int(args.get("target_id",-1)))
+		if target.is_empty() or target.instance_id not in q.targets:return "TARGET_REQUIRED"
 	match id:
+		"BG20_HERO_103p":
+			for unused in 2:engine.receive_card(p,engine.make_card("BG20_GEM",int(p.id)),engine.power_definition(p))
 		"BG20_HERO_201p":target_choice(engine,p,s,"soul",target);return ""
 		"BG20_HERO_301p":
 			if engine.Continuation.request(engine,p,target,"sell",{"kind":"command","command":"power","payload":{"slot_id":s.slot_id,"epoch":s.epoch,"target_id":target.instance_id}}):return ""
@@ -147,29 +201,79 @@ static func use(engine,p: Dictionary,args: Dictionary) -> String:
 			# early card/tier snapshots no longer constrain the eventual reward.
 			s.progress.cookie_inputs=s.progress.cookie_inputs.map(func(v):return {"tribe":str(v.tribe),"source_instance":v.get("source_instance",-1)})
 			s.progress.cookie_inputs.append({"tribe":tribe,"source_instance":target.instance_id})
-			p.board.erase(target);p.shop.erase(target);engine.return_pool(target)
+			# Remove by instance id: Array.erase compares Dictionary values, which can
+			# delete a different card that happens to have identical fields.
+			for zone in [p.board,p.shop]:
+				for index in range(zone.size()-1,-1,-1):
+					if int(zone[index].get("instance_id",-1))==int(target.get("instance_id",-2)): zone.remove_at(index)
+			engine.return_pool(target)
 			if s.progress.cookie_inputs.size()==3:
 				var options=cookie_options(engine,p,s.progress.cookie_inputs)
 				engine.enqueue_choice(p,{"kind":"r132_cookie","options":options,"inputs":s.progress.cookie_inputs.duplicate(true),"generated_tier":int(p.tier)});s.progress.cookie_inputs=[]
-		"BG22_HERO_000p_Alt":p.shop.erase(target);engine.R133.strip(target);s.progress["ammo"]={"card":target.duplicate(true),"epoch":s.epoch,"consumed":false}
+		"BG22_HERO_000p_Alt":
+			engine.Powers.release_ammo(engine,s.progress)
+			p.shop.erase(target);engine.R133.strip(target);s.progress["ammo"]={"card":target.duplicate(true),"epoch":s.epoch,"consumed":false}
+			for buddy in p.board.duplicate():
+				for spec in engine.Buddies.specs(engine,buddy,"ammo_copy"):
+					for unused in int(spec.amount):engine.receive_card(p,original(engine,p,target),buddy)
 		"BG22_HERO_001p":
 			engine.enqueue_choice(p,{"kind":"r132_element","slot_id":s.slot_id,"epoch":s.epoch,"options":range(1,5).map(func(n):return {"def_id":"BG22_HERO_001p_t"+str(n),"instance_id":-1,"modifiers":[],"extra_keywords":[],"gifts":[]})})
 		"BG22_HERO_007p2":engine.resolve_discovery(p,engine.discovery_candidates(p,{"tribe":"纳迦"}),"r132_naga")
+		"BG23_HERO_303p2":
+			var Holmes=preload("res://domain/rules/timewarp_holmes.gd")
+			var question=Holmes.question(engine,p)
+			if question.is_empty():return "NO_LEGAL_CANDIDATE"
+			question.merge({"kind":"r132_holmes_hp","slot_id":s.slot_id,"epoch":s.epoch})
+			p.coins-=int(q.cost);engine.consume_power(p,false);engine.Elementals.spent(engine,p,int(q.cost))
+			engine.enqueue_choice(p,question)
+			engine.emit("HeroPowerUsed",int(p.id),{"power_id":id,"slot_id":s.slot_id,"epoch":s.epoch,"cost":q.cost});return ""
 		"BG23_HERO_305p":
 			for c in p.shop.duplicate():p.shop.erase(c);engine.Fish.leave_shop(c);engine.receive_card(p,c,engine.power_definition(p))
 			entry.price_discount=0
-		"BG31_HERO_003p":engine.receive_card(p,engine.make_card(p.last_tavern_spell,int(p.id)),engine.power_definition(p));entry.price_discount=0
+		"BG25_HERO_105p":
+			engine.resolve_discovery(p,engine.Buddies.etc_pool(engine,int(p.tier)),engine.Buddies.ETC_CHOICE,1,engine.power_definition(p),false,int(p.tier))
+		"BG31_HERO_003p":engine.receive_card(p,engine.copy_tavern_spell(p.last_tavern_spell,int(p.id)),engine.power_definition(p));entry.price_discount=0
 		"BG31_HERO_005p":
 			var copy=full_copy(engine,p,target,true);p.board.append(copy)
+			engine.Undead.summon_stats(engine,p,copy)
+			engine.automaton_summoned(p,copy)
 			engine.Naga.recruit_entered(engine,p,copy)
 		"BG31_HERO_006p":p["next_spell_discount"]=int(p.get("next_spell_discount",0))+1
 		"BG34_HERO_001p","TB_BaconShop_HP_028","TB_BaconShop_HP_077":
 			var error=engine.Shop132.refresh(engine,p,id)
 			if error!="":return error
+		"TB_BaconShop_HP_001":
+			var edwin_bonus=2*(1+int(entry.get("edwin_upgrades",0)))
+			engine.buff(target,edwin_bonus,edwin_bonus)
 		"TB_BaconShop_HP_010":engine.add_keyword(target,"DIVINE_SHIELD")
+		"TB_BaconShop_HP_011":
+			var g_pool=galakrond_pool(engine,p,target).duplicate();var g_options=[]
+			while not g_pool.is_empty() and g_options.size()<3:
+				var gid=g_pool.pop_at(engine.RNG.next(engine.state.streams,"choice",g_pool.size()))
+				g_options.append(engine.make_card(gid,int(p.id)))
+			p.coins-=int(q.cost);engine.consume_power(p,false,{},true);engine.Elementals.spent(engine,p,int(q.cost))
+			engine.enqueue_choice(p,{"kind":"r132_galakrond","slot_id":s.slot_id,"epoch":s.epoch,"target_id":target.instance_id,"options":g_options})
+			engine.emit("HeroPowerUsed",int(p.id),{"power_id":id,"slot_id":s.slot_id,"epoch":s.epoch,"cost":q.cost});return ""
+		"TB_BaconShop_HP_040":
+			var minions=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion")
+			var picked=minions[engine.RNG.next(engine.state.streams,"effects",minions.size())]
+			p.shop.erase(picked);engine.Fish.leave_shop(picked)
+			engine.buff(picked,0,engine.stats(picked).y)
+			engine.receive_card(p,picked,engine.power_definition(p))
+		"TB_BaconShop_HP_049":
+			p.shop.erase(target);engine.Fish.leave_shop(target)
+			engine.receive_card(p,target,engine.power_definition(p))
+			engine.Demons.hurt(engine,p,2,engine.power_definition(p))
+		"TB_BaconShop_HP_072":
+			engine.Undead.random_cards(engine,p,{"tribe":"海盗","amount":1},engine.power_definition(p))
+			entry["price_discount"]=0
+		"TB_BaconShop_HP_702t":
+			if engine.Continuation.request(engine,p,target,"destroy",{"kind":"command","command":"power","payload":{"slot_id":s.slot_id,"epoch":s.epoch,"target_id":target.instance_id}}):return ""
+			if not engine.Undead.recruit_destroy(engine,p,target):return ""
+			engine.Undead.random_cards(engine,p,{"tribe":"亡灵","amount":1},engine.power_definition(p))
 		"TB_BaconShop_HP_022":
 			var options=[]
-			for effect in engine.content.get_def(target.def_id).effects:
+			for effect in engine.Triggers.effects(engine,target):
 				if effect.get("trigger","")=="battlecry":
 					for c in engine.battlecry_candidates(p,target,effect):
 						if c not in options:options.append(c)
@@ -182,14 +286,23 @@ static func use(engine,p: Dictionary,args: Dictionary) -> String:
 			var zone=p.shop if target in p.shop else p.board;var pos=zone.find(target);engine.return_pool(target)
 			if d.kind=="minion":engine.state.pool[chosen]-=1
 			zone[pos]=engine.make_card(chosen,int(p.id),1 if d.kind=="minion" else 0)
-			engine.Naga.recruit_entered(engine,p,zone[pos])
+			target=zone[pos]
+			engine.Naga.recruit_entered(engine,p,target)
 		"TB_BaconShop_HP_053":s.progress["rafaam_ready"]=true
 		"TB_BaconShop_HP_068":p.shop.erase(target);engine.Fish.leave_shop(target);target["card_lock"]={"round":int(engine.state.round)+2};engine.receive_card(p,target,engine.power_definition(p))
+		"TB_BaconShop_HP_081":
+			var bpairs=barov_pairs(engine,p)
+			var bpair: Array=bpairs[engine.RNG.next(engine.state.streams,"choice",bpairs.size())]
+			var b_options=bpair.map(func(pid):return {"def_id":str(engine.state.players[int(pid)].hero_id),"instance_id":-1,"player_id":int(pid),"owner":int(p.id),"modifiers":[],"extra_keywords":[],"gifts":[]})
+			p.coins-=int(q.cost);engine.consume_power(p,false);engine.Elementals.spent(engine,p,int(q.cost))
+			engine.enqueue_choice(p,{"kind":"r132_barov","slot_id":s.slot_id,"epoch":s.epoch,"pair":bpair.duplicate(),"options":b_options})
+			engine.emit("HeroPowerUsed",int(p.id),{"power_id":id,"slot_id":s.slot_id,"epoch":s.epoch,"cost":q.cost});return ""
 		"TB_BaconShop_HP_102":
 			var pool=pairs(engine,p);var chosen=pool[engine.RNG.next(engine.state.streams,"effects",pool.size())]
 			engine.receive_card(p,engine.make_card(chosen,int(p.id)),engine.power_definition(p))
+		"TB_BaconShop_HP_103":s.progress["yshaarj_ready"]=true
 		_:return "PASSIVE_POWER"
-	p.coins-=int(q.cost);engine.consume_power(p,id in ["BG31_HERO_005p","TB_BaconShop_HP_102"]);engine.Elementals.spent(engine,p,int(q.cost))
+	p.coins-=int(q.cost);engine.consume_power(p,id in ["BG31_HERO_005p","TB_BaconShop_HP_102"],target);engine.Elementals.spent(engine,p,int(q.cost))
 	engine.emit("HeroPowerUsed",int(p.id),{"power_id":id,"slot_id":s.slot_id,"epoch":s.epoch,"cost":q.cost});return ""
 static func cookie_pool(engine,p: Dictionary,c: Dictionary,tribe: String="") -> Array:
 	if engine.card_types(c).is_empty():return []
@@ -259,11 +372,39 @@ static func cat_reward_error(engine,p: Dictionary,choice: Dictionary) -> String:
 		if int(card.get("owner",-1))!=int(p.id) or int(card.get("pool_copies",-1))!=0 or engine.content.get_def(card.get("def_id","")).get("kind","")!="minion":return "INVALID_CAT_REWARD_OPTION"
 	return ""
 static func resolve(engine,p: Dictionary,choice: Dictionary,index: int) -> String:
-	if choice.kind not in ["r132_power","r132_element","r132_conviction","r132_target","r132_start"]:return "UNHANDLED"
+	if choice.kind not in ["r132_power","r132_element","r132_conviction","r132_target","r132_start","r132_galakrond","r132_barov","r132_holmes_hp"]:return "UNHANDLED"
 	var s=engine.Powers.selected(engine,p,int(choice.get("slot_id",0)))
 	if choice.kind!="r132_start" and (s.is_empty() or int(s.epoch)!=int(choice.epoch)):return "STALE_POWER_EPOCH"
 	var selected=choice.options[index]
 	match choice.kind:
+		"r132_barov":
+			var picked_pid=int(selected.get("player_id",choice.pair[index]))
+			s.progress["barov_bet"]={"picked":picked_pid,"round":int(engine.state.round)}
+			p.choices.pop_front()
+		"r132_holmes_hp":
+			var holmes_ok=index==int(choice.get("correct_index",-1))
+			p.choices.pop_front()
+			if holmes_ok:
+				engine.receive_card(p,engine.make_card("BG28_810",int(p.id)),{"def_id":"BG23_HERO_303p2"})
+				if engine.content.get_def(selected.def_id).get("kind", "") == "minion":
+					for buddy in p.board.duplicate():
+						for spec in engine.Buddies.specs(engine,buddy,"holmes_copy"):
+							for unused in int(spec.amount):engine.receive_card(p,original(engine,p,selected),buddy)
+		"r132_galakrond":
+			var chosen_id=str(selected.def_id)
+			var pos=engine.find_index(p.shop,int(choice.get("target_id",-1)))
+			p.choices.pop_front()
+			if pos>=0:
+				var old_card=p.shop[pos];var was_frozen=bool(old_card.get("frozen_card",false))
+				engine.return_pool(old_card)
+				var take=1 if int(engine.state.pool.get(chosen_id,0))>0 else 0
+				if take>0:engine.state.pool[chosen_id]-=1
+				var replacement=engine.make_card(chosen_id,int(p.id),take)
+				engine.Demons.growth(engine,p,replacement)
+				if was_frozen:replacement["frozen_card"]=true
+				p.shop[pos]=replacement;engine.R133.shop_sync(engine,p)
+				engine.Buddies.apply_power_target(engine,p,replacement)
+			else:engine.Buddies.apply_power_target(engine,p,{})
 		"r132_power":
 			var id=str(selected.def_id);var source=str(choice.source)
 			if id not in source_pool(engine,p,source):return "STALE_POWER_CANDIDATE"
@@ -282,19 +423,23 @@ static func resolve(engine,p: Dictionary,choice: Dictionary,index: int) -> Strin
 			if selected.def_id not in ["BG21_HERO_000p_t1","BG21_HERO_000_Buddyt","BG21_HERO_000_Buddyt2"]:return "INVALID_OPTION"
 			var receipt="%d:%d:conviction:%d" % [int(s.slot_id),int(s.epoch),int(choice.battle_round)]
 			if not p.power_event_receipts.has(receipt):return "STALE_COMBAT_CHOICE"
-			if not s.progress.has("conviction"):s.progress["conviction"]={"targets":1,"attack":1,"health":1}
 			var key="targets" if selected.def_id=="BG21_HERO_000p_t1" else "attack" if selected.def_id=="BG21_HERO_000_Buddyt" else "health"
-			s.progress.conviction[key]+=1;p.choices.pop_front()
+			upgrade_conviction(s,key);p.choices.pop_front()
 		"r132_target":
 			var error=target_error(engine,p,choice,int(selected.instance_id))
 			if error!="":return error
 			var first=engine.find_target(p,int(choice.first_id));var target=engine.find_target(p,int(selected.instance_id))
-			if first.is_empty() or target.is_empty() or first.instance_id==target.instance_id:return "STALE_TARGET"
-			if choice.op=="battlecry":engine.run_effects(p,first,"battlecry",target)
+			if first.is_empty() or target.is_empty():return "STALE_TARGET"
+			p.choices.pop_front()
+			if choice.op=="battlecry":
+				var previous=engine.effect_target
+				engine.effect_target=target
+				engine.run_effects(p,first,"battlecry",{},true,-1,int(p.id)==0)
+				engine.effect_target=previous
 			else:
 				var a=engine.stats(first).x;var b=engine.stats(target).x;engine.buff(first,b,0,"next_turn");engine.buff(target,a,0,"next_turn")
-			p.choices.pop_front();var old=engine.power_context.get(int(p.id),0);engine.power_context[int(p.id)]=s.slot_id
-			var price=cost(engine,p,s);p.coins-=price;engine.Elementals.spent(engine,p,price);engine.consume_power(p);engine.power_context[int(p.id)]=old
+			var old=engine.power_context.get(int(p.id),0);engine.power_context[int(p.id)]=s.slot_id
+			var price=cost(engine,p,s);p.coins-=price;engine.Elementals.spent(engine,p,price);engine.consume_power(p,false,first);engine.power_context[int(p.id)]=old
 		"r132_start":
 			if choice.get("source_policy","")=="xavius_gift_window":
 				var d=engine.content.get_def(selected.def_id)
@@ -306,6 +451,9 @@ static func resolve(engine,p: Dictionary,choice: Dictionary,index: int) -> Strin
 			engine.receive_card(p,card,engine.Acquisition.context(engine,{"def_id":choice.power_id},"hero_start"))
 			if not choice.get("remaining",[]).is_empty() and not start_discovery(engine,p,int(choice.slot_id),str(choice.power_id),choice.remaining[0],choice.remaining.slice(1),{}):hold_start(p,int(choice.slot_id),str(choice.power_id),choice.remaining[0],choice.remaining.slice(1),{})
 	return ""
+static func upgrade_conviction(slot: Dictionary,key: String) -> void:
+	if not slot.progress.has("conviction"):slot.progress["conviction"]={"targets":1,"attack":1,"health":1}
+	slot.progress.conviction[key]+=1
 static func next_board(engine,p: Dictionary) -> Array:
 	var pid=int(p.get("next_opponent",-1))
 	return engine.state.players[pid].board if pid>=0 and pid<engine.state.players.size() and engine.state.players[pid].alive else p.get("next_opponent_board",[])
@@ -328,6 +476,17 @@ static func start_power(engine,p: Dictionary,s: Dictionary,finley: bool=false) -
 		"TB_BaconShop_HP_035":
 			if finley:p.health+=30
 		"TB_BaconShop_HP_033":p.board.append(engine.make_card("TB_BaconShop_HP_033t",int(p.id)))
+		"TB_BaconShop_HP_085t":
+			p["spell_bonus_attack"]=int(p.get("spell_bonus_attack",0))+1
+			p["spell_bonus_health"]=int(p.get("spell_bonus_health",0))+1
+			entry["rakanishu_left"]=3
+		"TB_BaconShop_HP_105":p.board.append(engine.make_card("TB_BaconShop_HP_105t",int(p.id)))
+		"BG20_HERO_102p":
+			entry["saurfang_upgrades"]=0;entry["saurfang_buys"]=0
+			for sc in p.shop:
+				if str(engine.content.get_def(sc.def_id).get("kind",""))=="minion" and not sc.modifiers.any(func(m):return m.get("source","")=="saurfang"):
+					engine.buff(sc,1,1,"permanent","saurfang")
+					engine.printed_stats(sc)
 		"BG21_HERO_030p":engine.Fish.initialize(engine,p)
 		"TB_BaconShop_HP_057":
 			if not discover_power(engine,p,"finley",int(s.slot_id)):return
@@ -337,6 +496,13 @@ static func start_power(engine,p: Dictionary,s: Dictionary,finley: bool=false) -
 		"TB_BaconShop_HP_044":p["skip_recruit_until"]=3;p["afk_due"]=true
 		"BG27_HERO_801p2":
 			if not start_discovery(engine,p,int(s.slot_id),id,7,[],{"debt":60}):hold_start(p,int(s.slot_id),id,7,[],{"debt":60})
+		"BG31_HERO_802p":
+			var proto_pool=["BG31_HERO_802pt","BG31_HERO_802pt1","BG31_HERO_802pt4","BG31_HERO_802pt5","BG31_HERO_802pt7"]
+			var proto_opts=[]
+			while not proto_pool.is_empty() and proto_opts.size()<2:
+				var pid=proto_pool.pop_at(engine.RNG.next(engine.state.streams,"choice",proto_pool.size()))
+				proto_opts.append(engine.make_card(pid,int(p.id)))
+			engine.enqueue_choice(p,{"kind":"r132_start","power_id":id,"slot_id":int(s.slot_id),"options":proto_opts,"remaining":[],"lock":{"buys":14}})
 		"BG36_HERO_101p":
 			p["hero_gift_due"]={"power_id":id,"slot_id":s.slot_id,"epoch":s.epoch,"tier":5,"lock_round":7}
 			retry_hero_gift(engine,p)
@@ -366,13 +532,21 @@ static func turn_start(engine,p: Dictionary,discover_nguyen_now: bool=true,inclu
 		retry_genn(engine,p,s)
 		if id=="BG20_HERO_280p5":s.progress["blade_buys"]=[]
 		if id=="BG22_HERO_001p":s.progress.erase("element_id")
+		if id=="TB_BaconShop_HP_063":p.free_refresh+=1
+		if id=="TB_BaconShop_HP_085t" and int(engine.state.round)>1:
+			var rleft=int(entry.get("rakanishu_left",3))-1
+			if rleft<=0:
+				entry["rakanishu_left"]=3
+				p["spell_bonus_attack"]=int(p.get("spell_bonus_attack",0))+1
+				p["spell_bonus_health"]=int(p.get("spell_bonus_health",0))+1
+			else:entry["rakanishu_left"]=rleft
 		if id=="BG20_HERO_202p" and discover_nguyen_now:discover_power(engine,p,"nguyen",int(s.slot_id),2)
 		if id=="BG35_HERO_001p" and int(engine.state.round)>=4 and not entry.get("genn_started",false):
 			if discover_power(engine,p,"genn",int(s.slot_id)):entry["genn_started"]=true
-		if id in ["BG23_HERO_305p","BG31_HERO_003p"]:entry["price_discount"]=int(entry.get("price_discount",0))+1
+		if id=="BG23_HERO_305p" or (id=="BG31_HERO_003p" and int(engine.state.round)>1):entry["price_discount"]=int(entry.get("price_discount",0))+1
 		if id=="TB_BaconShop_HP_039t" and int(engine.state.round)>=3:engine.Yogg.trigger(engine,p)
 		if include_card_rewards:
-			if id==engine.StartRewards.MUKLA:
+			if id in engine.StartRewards.MUKLA:
 				for receiver in engine.state.players:
 					if receiver.alive:card_start(engine,receiver,p,s)
 			elif is_card_start(engine,p,s):
@@ -391,13 +565,13 @@ static func card_start(engine,p: Dictionary,owner: Dictionary,s: Dictionary) -> 
 		if matches_start_source(request,s) and start_discovery(engine,p,int(s.slot_id),id,int(request.tier),request.remaining,request.lock):
 			p.hero_start_due.erase(request)
 	if matches_start_source(p.get("hero_gift_due",{}),s):retry_hero_gift(engine,p)
+	if id in engine.StartRewards.MUKLA:
+		for unused in (2 if int(p.id)==int(owner.id) else 1):
+			var banana="BG28_897"
+			engine.receive_card(p,engine.make_card(banana,int(p.id)),{"def_id":id})
+			engine.emit("BananaIssued",int(p.id),{"id":banana,"power_owner":owner.id})
+		return
 	match id:
-		engine.StartRewards.MUKLA:
-			for unused in (2 if int(p.id)==int(owner.id) else 1):
-				var roll=engine.RNG.next(engine.state.streams,"effects",100)
-				var banana="BG_TB_006" if roll<33 else "BG_EX1_014t"
-				engine.receive_card(p,engine.make_card(banana,int(p.id)),{"def_id":id})
-				engine.emit("BananaIssued",int(p.id),{"roll":roll,"id":banana,"power_owner":owner.id})
 		"TB_BaconShop_HP_044":
 			if p.get("afk_due",false) and int(engine.state.round)>=3 and start_discovery(engine,p,int(s.slot_id),id,3,[4],{}):
 				p.afk_due=false
@@ -470,6 +644,19 @@ static func last_end(engine,p: Dictionary) -> void:
 		engine.receive_card(p,original(engine,p,p.hand[0]),{"def_id":"BG26_HERO_104p"})
 		engine.emit("UpbeatHarmonyResolved",int(p.id),{"round":engine.state.round})
 	if engine.has_power(p,"TB_BaconShop_HP_014"):p.frozen=true
+	for s in p.power_slots:
+		if s.active_power_id=="TB_BaconShop_HP_087t":
+			if not p.board.is_empty():
+				engine.buff(p.board[0],8,8)
+				if p.board.size()>1:engine.buff(p.board[-1],8,8)
+		if s.active_power_id!="TB_BaconShop_HP_104":continue
+		var entry=data(engine,p,s);var repeats=1+int(entry.get("cthun_upgrades",0))
+		for unused in repeats:
+			if p.board.is_empty():break
+			var picked=p.board[engine.RNG.next(engine.state.streams,"effects",p.board.size())]
+			engine.buff(picked,1,1)
+		entry["cthun_upgrades"]=int(entry.get("cthun_upgrades",0))+1
+		engine.emit("CThunPowerResolved",int(p.id),{"repeats":repeats,"next_repeats":repeats+1})
 static func changed(engine,p: Dictionary) -> void:
 	for s in p.power_slots:
 		var root=str(engine.content.get_def(s.active_power_id).get("root_power_id",s.active_power_id))
@@ -491,8 +678,42 @@ static func event(engine,event: Dictionary) -> void:
 	var p=engine.state.players[int(event.owner)]
 	if not p.has("power_slots"):return
 	if event.kind=="CardBought":
+		var bought_kind=str(event.payload.get("kind",engine.content.get_def(str(event.payload.get("id",""))).get("kind","")))
+		var bought_types: Array=event.payload.get("types",[])
 		for s in p.power_slots:
-			if s.active_power_id!="BG20_HERO_280p5" or engine.content.get_def(event.payload.id).kind!="minion" or not engine.Powers.receipt(engine,p,s,str(event.seq)):continue
+			if s.active_power_id=="TB_BaconShop_HP_066" and bought_kind=="minion" and engine.Powers.receipt(engine,p,s,"kt:"+str(event.seq)):
+				var kt_entry=data(engine,p,s);var kt_count=int(kt_entry.get("kaelthas_buys",0))+1
+				if kt_count>=3:
+					kt_entry["kaelthas_buys"]=0
+					engine.receive_card(p,engine.make_card("BG28_810",int(p.id)),{"def_id":s.active_power_id})
+					for buddy in p.board.duplicate():
+						for spec in engine.Buddies.specs(engine,buddy,"verdant_stats"):
+							var n=int(spec.amount)
+							engine.buff(buddy,n*int(event.payload.attack),n*int(event.payload.health),"permanent",buddy.def_id)
+				else:kt_entry["kaelthas_buys"]=kt_count
+			if s.active_power_id=="TB_BaconShop_HP_072" and bought_kind=="minion" and ("海盗" in bought_types or "全部种族" in bought_types) and engine.Powers.receipt(engine,p,s,"patches:"+str(event.seq)):
+				var pt_entry=data(engine,p,s)
+				pt_entry["price_discount"]=mini(3,int(pt_entry.get("price_discount",0))+1)
+			if s.active_power_id=="TB_BaconShop_HP_001" and engine.Powers.receipt(engine,p,s,"edwin:"+str(event.seq)):
+				var ed_entry=data(engine,p,s);var ed_count=int(ed_entry.get("edwin_buys",0))+1
+				if ed_count>=4:
+					ed_entry["edwin_buys"]=0;ed_entry["edwin_upgrades"]=int(ed_entry.get("edwin_upgrades",0))+1
+				else:ed_entry["edwin_buys"]=ed_count
+			if s.active_power_id=="TB_BaconShop_HP_087" and engine.Powers.receipt(engine,p,s,"rag:"+str(event.seq)):
+				var rag_entry=data(engine,p,s);var rag_count=int(rag_entry.get("rag_buys",0))+1
+				rag_entry["rag_buys"]=rag_count
+				if rag_count>=12:
+					s.active_power_id="TB_BaconShop_HP_087t"
+					engine.emit("HeroPowerTransformed",int(p.id),{"power_id":"TB_BaconShop_HP_087t","slot_id":s.slot_id,"epoch":s.epoch})
+			if s.active_power_id=="BG20_HERO_102p" and bought_kind=="minion" and engine.Powers.receipt(engine,p,s,"saurfang:"+str(event.seq)):
+				var sf_entry=data(engine,p,s);var sf_count=int(sf_entry.get("saurfang_buys",0))+1
+				if sf_count>=3:
+					sf_entry["saurfang_buys"]=0;sf_entry["saurfang_upgrades"]=int(sf_entry.get("saurfang_upgrades",0))+1
+					for sc in p.shop:
+						if str(engine.content.get_def(sc.def_id).get("kind",""))=="minion":
+							engine.buff(sc,1,1,"permanent","saurfang")
+				else:sf_entry["saurfang_buys"]=sf_count
+			if s.active_power_id!="BG20_HERO_280p5" or bought_kind!="minion" or not engine.Powers.receipt(engine,p,s,str(event.seq)):continue
 			var entry=data(engine,p,s)
 			if int(entry.get("blade_reward_round",-1))==int(engine.state.round):continue
 			if not s.progress.has("blade_buys"):s.progress["blade_buys"]=[]
@@ -501,20 +722,58 @@ static func event(engine,event: Dictionary) -> void:
 				var id=s.progress.blade_buys[engine.RNG.next(engine.state.streams,"effects",3)]
 				entry["blade_reward_round"]=int(engine.state.round);s.progress.blade_buys=[]
 				engine.receive_card(p,original(engine,p,{"def_id":id}),{"def_id":s.active_power_id})
+	if event.kind=="CoinsSpent":
+		var spent_amt=int(event.payload.get("amount",0))
+		if spent_amt>0:
+			for s in p.power_slots:
+				if s.active_power_id=="TB_BaconShop_HP_037a" and engine.Powers.receipt(engine,p,s,"wag:"+str(event.seq)):
+					var wag_entry=data(engine,p,s)
+					var wag_total=int(wag_entry.get("wax_spent",0))+spent_amt
+					while wag_total>=10:
+						wag_total-=10;wag_entry["wax_upgrades"]=int(wag_entry.get("wax_upgrades",0))+1
+					wag_entry["wax_spent"]=wag_total
+	if event.kind=="MinionPlayedFromHand":
+		var played_iid=int(event.payload.get("instance_id",-1))
+		for s in p.power_slots:
+			if s.active_power_id=="TB_BaconShop_HP_042" and engine.Powers.receipt(engine,p,s,"deryl:"+str(event.seq)):
+				var idx=engine.find_index(p.board,played_iid)
+				if idx>=0:
+					p.board[idx]["deryl_hats"]=int(p.board[idx].get("deryl_hats",0))+1
+					engine.buff(p.board[idx],1,1,"permanent","TB_BaconShop_HP_042")
+	if event.kind=="MinionSold":
+		for s in p.power_slots:
+			if s.active_power_id=="BG23_HERO_201p" and engine.Powers.receipt(engine,p,s,"ozumat:"+str(event.seq)):
+				var oz_entry=data(engine,p,s)
+				oz_entry["tentacle_size"]=int(oz_entry.get("tentacle_size",2))+1
 	if event.kind=="CombatEnded":
 		for player in engine.state.players:
 			if not player.alive:continue
 			for s in player.power_slots:
+				if s.progress.has("barov_bet"):
+					var bet=s.progress.barov_bet
+					if int(bet.get("round",-1))==int(engine.state.round):
+						s.progress.erase("barov_bet")
+						var target_pid=int(bet.get("picked",-1))
+						if target_pid>=0 and target_pid<engine.state.players.size():
+							var outcome=int(engine.state.players[target_pid].get("last_combat_outcome",0))
+							var coins_won=3 if outcome==1 else (1 if outcome==-1 else 0)
+							for unused in coins_won:
+								engine.receive_card(player,engine.make_card("BG28_810",int(player.id)),{"def_id":"TB_BaconShop_HP_081"})
 				if s.active_power_id=="BG21_HERO_000p" and engine.Powers.receipt(engine,player,s,"conviction:"+str(engine.state.round)):
 					engine.enqueue_choice(player,{"kind":"r132_conviction","slot_id":s.slot_id,"epoch":s.epoch,"battle_round":int(engine.state.round),"power_owner":engine.StartRewards.power_receipt(s),"source_order":int(s.get("acquired_order",0)),"options":["BG21_HERO_000p_t1","BG21_HERO_000_Buddyt","BG21_HERO_000_Buddyt2"].map(func(id):return {"def_id":id,"instance_id":-1,"modifiers":[],"extra_keywords":[],"gifts":[]})})
-	if event.kind=="ShopRefreshed":frost_shop(engine,p)
+	if event.kind=="ShopRefreshed":
+		frost_shop(engine,p)
+		StarCraft.on_shop_refresh(engine,p)
 static func frost_shop(engine,p: Dictionary) -> void:
 	if not engine.has_power(p,"BG22_HERO_004p") or p.shop.size()>=7:return
-	var pool=p.shop.filter(func(c):return engine.content.get_def(c.def_id).kind=="minion")
+	var pool=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion")
 	if pool.is_empty():return
 	var tier=pool.reduce(func(v,c):return maxi(v,int(engine.content.get_def(c.def_id).tier)),0);pool=pool.filter(func(c):return int(engine.content.get_def(c.def_id).tier)==tier)
 	var target=pool[engine.RNG.next(engine.state.streams,"effects",pool.size())];var copy=full_copy(engine,p,target)
 	target["frozen_card"]=true;copy["frozen_card"]=true;p.shop.append(copy)
+	var bonus=engine.Buddies.total(engine,p.board,"frost_stats")*int(p.tier)
+	if bonus>0:
+		for frozen in [target,copy]:engine.buff(frozen,bonus,bonus,"permanent","buddy_frost")
 	engine.emit("FrostShopCopied",int(p.id),{"source_instance":target.instance_id,"instance_id":copy.instance_id})
 static func description(engine,p: Dictionary,slot_id: int) -> String:
 	var old=engine.power_context.get(int(p.id),0)
@@ -527,46 +786,64 @@ static func progress_text(text: String,status: String) -> String:
 static func _computed_slot_description(engine,p: Dictionary,slot_id: int) -> String:
 	if engine.Powers.selected(engine,p,slot_id).get("active_power_id","")==engine.R135.POWER:return preload("res://ui/round135_presentation.gd").description(engine,p,slot_id)
 	var s=engine.Powers.selected(engine,p,slot_id);var d=engine.content.get_def(s.active_power_id);var entry=data(engine,p,s);var text=str(d.get("text",""))
+	if s.active_power_id==engine.Creation.POWER:
+		return str(d.name)+"\n"+text+"\n"+ExternalText.ui("ui.undead_creation.remaining","还剩 %d 件作品") % engine.Creation.remaining(engine,p,slot_id)
 
 	var legacy=engine.Heroes7.description(engine,p)
 	if legacy!="":text=legacy
+	var s15_text: String=engine.S15.description(engine,p)
+	if s15_text!="":text=s15_text
 	if engine.hero_handler(p)=="eudora":text=engine.Pirates.hero_description(engine,p)
 	if engine.hero_handler(p) in ["snake","teron","sylvanas"]:text=preload("res://ui/beast_presentation.gd").hero(engine,p)
+	var tribe_text=preload("res://domain/rules/tribe_hero_powers.gd").description(engine,p)+preload("res://domain/rules/dragon_rules.gd").hero_description(engine,p)+preload("res://domain/rules/aberration_rules.gd").hero_description(engine,p)
+	if tribe_text!="":text=tribe_text
 	if s.active_power_id=="BG21_HERO_000p":
-		var v=s.progress.get("conviction",{"targets":1,"attack":1,"health":1});text=ExternalText.phrase("domain_rules_round132_powers.slot_description.ba641bb3b266", "说明待补充 · %d / %d / %d") % [int(v.targets),int(v.attack),int(v.health)]
-	if s.active_power_id=="BG20_HERO_280p5":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.4e48b2a54fc6", "说明待补充") if int(entry.get("blade_reward_round",-1))==int(engine.state.round) else ExternalText.phrase("domain_rules_round132_powers.slot_description.e71cf0b58dc2", "说明待补充 · %d") % maxi(0,3-s.progress.get("blade_buys",[]).size()))
-	if s.active_power_id=="BG21_HERO_020p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.e71cf0b58dc2", "说明待补充 · %d") % maxi(0,3-s.progress.get("cookie_inputs",[]).size()))
-	if s.active_power_id=="TB_BaconShop_HP_102":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.89f1110ecbb0", "说明待补充 · %d") % maxi(0,3-int(entry.get("game_used",0))))
-	if s.active_power_id=="BG22_HERO_007p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a3da95a2ebc3", "说明待补充 · %d") % maxi(0,30-int(p.board.reduce(func(v,c):return v+engine.stats(c).x,0))))
-	if s.active_power_id=="BG26_HERO_104p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.1f847dcda572", "说明待补充") if int(engine.state.round)%3==0 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "说明待补充 · %d") % (3-int(engine.state.round)%3))
-	if s.active_power_id in ["BG31_HERO_005p","TB_BaconShop_HP_046"] and int(entry.get("game_used",0))>0:text+=ExternalText.phrase("domain_rules_round132_powers.slot_description.6f02cb63a8a8", "说明待补充")
-	if s.active_power_id=="BG32_HERO_002p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.7aa9ae0a8e16", "说明待补充") if p.sessions.get("buttons",{}).get("resolved",false) else ExternalText.phrase("domain_rules_round132_powers.slot_description.50b425574a4a", "说明待补充") if int(engine.state.round)>=8 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "说明待补充 · %d") % (8-int(engine.state.round)))
-	if s.active_power_id=="BG35_HERO_001p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.449e98eb98ee", "说明待补充") if s.progress.has("genn_due") and not p.choices.any(func(choice):return choice.get("source","")=="genn" and int(choice.get("slot_id",-1))==int(s.slot_id)) else ExternalText.phrase("domain_rules_round132_powers.slot_description.db3519b0f3bf", "说明待补充") if entry.get("genn_started",false) else ExternalText.phrase("domain_rules_round132_powers.slot_description.5c9680e626fa", "说明待补充") if int(engine.state.round)>=4 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "说明待补充 · %d") % (4-int(engine.state.round)))
-	if s.active_power_id=="BG36_HERO_101p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a615b1b72fd5", "说明待补充") if int(engine.state.round)>=7 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "说明待补充 · %d") % (7-int(engine.state.round)))
-	if s.active_power_id=="BG36_HERO_105p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "说明待补充 · %d") % (4-int(engine.state.round)%4))
+		var v=s.progress.get("conviction",{"targets":1,"attack":1,"health":1});text=ExternalText.phrase("domain_rules_round132_powers.slot_description.ba641bb3b266", "随机强化%d名友军，各 +%d/+%d") % [int(v.targets),int(v.attack),int(v.health)]
+	if s.active_power_id=="BG20_HERO_280p5":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.4e48b2a54fc6", "本轮已领取") if int(entry.get("blade_reward_round",-1))==int(engine.state.round) else ExternalText.phrase("domain_rules_round132_powers.slot_description.e71cf0b58dc2", "剩余进度：%d") % maxi(0,3-s.progress.get("blade_buys",[]).size()))
+	if s.active_power_id=="BG21_HERO_020p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.e71cf0b58dc2", "剩余进度：%d") % maxi(0,3-s.progress.get("cookie_inputs",[]).size()))
+	if s.active_power_id=="TB_BaconShop_HP_102":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.89f1110ecbb0", "本局剩余%d次") % maxi(0,3-int(entry.get("game_used",0))))
+	if s.active_power_id=="BG22_HERO_007p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a3da95a2ebc3", "距目标还差%d点") % maxi(0,30-int(p.board.reduce(func(v,c):return v+engine.stats(c).x,0))))
+	if s.active_power_id=="BG26_HERO_104p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.1f847dcda572", "本轮触发") if int(engine.state.round)%3==0 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "再过%d轮") % (3-int(engine.state.round)%3))
+	if s.active_power_id in ["BG31_HERO_005p","TB_BaconShop_HP_046"] and int(entry.get("game_used",0))>0:text+=ExternalText.phrase("domain_rules_round132_powers.slot_description.6f02cb63a8a8", "\n已使用")
+	if s.active_power_id=="BG32_HERO_002p":
+		var category=engine.R136Slots.key(engine.R136Slots.owner(s))
+		var opportunity=engine.R136Slots.opportunity(engine,p,category)
+		var bought=opportunity.get("purchased",false) or p.sessions.get("buttons",{}).get("resolved",false)
+		text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.7aa9ae0a8e16", "饰品已购入") if bought else ExternalText.phrase("domain_rules_round132_powers.slot_description.50b425574a4a", "可购买饰品") if int(engine.state.round)>=8 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "再过%d轮") % (8-int(engine.state.round)))
+	if s.active_power_id=="BG35_HERO_001p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.449e98eb98ee", "等待技能选择") if s.progress.has("genn_due") and not p.choices.any(func(choice):return choice.get("source","")=="genn" and int(choice.get("slot_id",-1))==int(s.slot_id)) else ExternalText.phrase("domain_rules_round132_powers.slot_description.db3519b0f3bf", "已启动") if entry.get("genn_started",false) else ExternalText.phrase("domain_rules_round132_powers.slot_description.5c9680e626fa", "可启动") if int(engine.state.round)>=4 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "再过%d轮") % (4-int(engine.state.round)))
+	if s.active_power_id=="BG36_HERO_101p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a615b1b72fd5", "已解锁") if int(engine.state.round)>=7 else ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "再过%d轮") % (7-int(engine.state.round)))
+	if s.active_power_id=="BG36_HERO_105p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.c4bb2b3991f7", "再过%d轮") % (4-int(engine.state.round)%4))
 	if s.active_power_id=="BG27_HERO_801p2":
 		var debt=0
 		for c in p.hand+p.board+p.pending_rewards:debt=maxi(debt,int(c.get("card_lock",{}).get("debt",0)))
 		for choice in p.choices:debt=maxi(debt,int(choice.get("lock",{}).get("debt",0)))
 		for due in p.get("hero_start_due",[]):debt=maxi(debt,int(due.get("lock",{}).get("debt",0)))
-		text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.e5cb0338129b", "说明待补充 · %d") % debt if debt>0 else ExternalText.phrase("domain_rules_round132_powers.slot_description.a615b1b72fd5", "说明待补充"))
-	if s.active_power_id in ["TB_BaconShop_HP_041a","TB_BaconShop_HP_041c","TB_BaconShop_HP_041d","TB_BaconShop_HP_041g","TB_BaconShop_HP_041h","TB_BaconShop_HP_041i","TB_BaconShop_HP_041j","TB_BaconShop_HP_041k"]:text=ExternalText.phrase("domain_rules_round132_powers.slot_description.aaab0a99f01d", "说明待补充 · %s") % str(s.progress.get("rat_tribe",""))
-	if s.active_power_id=="TB_BaconShop_HP_036":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a3da95a2ebc3", "说明待补充 · %d") % maxi(0,150-int(s.progress.get("jar_damage",0))))
-	if s.active_power_id=="BG20_HERO_242p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a16454078535", "说明待补充 · %d") % maxi(0,20-int(p.get("guff_progress",0))))
-	if s.active_power_id==engine.R134.POWER:text=ExternalText.phrase("domain_rules_round132_powers.slot_description.c9e642a680f4", "说明待补充 · %d / %d") % [engine.R134.tier(int(engine.state.round)),4-int(engine.state.round)%4]
-	if s.active_power_id==engine.R133.TICKETS:text+=ExternalText.phrase("domain_rules_round132_powers.slot_description.e6411cc205af", "说明待补充 · %d") % int(s.progress.get("tickets",0))
+		text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.e5cb0338129b", "还需花费%d币") % debt if debt>0 else ExternalText.phrase("domain_rules_round132_powers.slot_description.a615b1b72fd5", "已解锁"))
+	if s.active_power_id=="BG31_HERO_802p":
+		var buys_left=0
+		for c in p.hand+p.board+p.pending_rewards:buys_left=maxi(buys_left,int(c.get("card_lock",{}).get("buys",0)))
+		for choice in p.choices:buys_left=maxi(buys_left,int(choice.get("lock",{}).get("buys",0)))
+		text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.e71cf0b58dc2", "剩余进度：%d") % buys_left if buys_left>0 else ExternalText.phrase("domain_rules_round132_powers.slot_description.a615b1b72fd5", "已解锁"))
+	if s.active_power_id in ["TB_BaconShop_HP_041a","TB_BaconShop_HP_041c","TB_BaconShop_HP_041d","TB_BaconShop_HP_041g","TB_BaconShop_HP_041h","TB_BaconShop_HP_041i","TB_BaconShop_HP_041j","TB_BaconShop_HP_041k"]:text=ExternalText.phrase("domain_rules_round132_powers.slot_description.aaab0a99f01d", "本轮可发现的种族：%s") % str(s.progress.get("rat_tribe",""))
+	if s.active_power_id=="TB_BaconShop_HP_036":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a3da95a2ebc3", "距目标还差%d点") % maxi(0,150-int(s.progress.get("jar_damage",0))))
+	if s.active_power_id=="BG20_HERO_242p":text=progress_text(text,ExternalText.phrase("domain_rules_round132_powers.slot_description.a16454078535", "还差%d星") % maxi(0,20-int(p.get("guff_progress",0))))
+	if s.active_power_id==engine.R134.POWER:text=ExternalText.phrase("domain_rules_round132_powers.slot_description.c9e642a680f4", "当前%d档奖励，再过%d轮可领取") % [engine.R134.tier(int(engine.state.round)),4-int(engine.state.round)%4]
+	if s.active_power_id==engine.R133.TICKETS:text+=ExternalText.phrase("domain_rules_round132_powers.slot_description.e6411cc205af", "\n已集券：%d") % int(s.progress.get("tickets",0))
 	if s.active_power_id==engine.R133.FLIGHT:
-		var flight=s.progress.get("flight",{});text=ExternalText.phrase("domain_rules_round132_powers.slot_description.290048ce7fcf", "说明待补充") if flight.is_empty() else engine.content.get_def(flight.id).name+ExternalText.phrase("domain_rules_round132_powers.slot_description.5927fcdd3c78", "说明待补充 · %d") % int(flight.remaining)
-	return str(d.get("name",ExternalText.phrase("domain_rules_round132_powers.slot_description.592f091121bb", "说明待补充")))+"\n"+text+ExternalText.phrase("domain_rules_round132_powers.slot_description.212a1a859cb7", "\n说明待补充 · %d / %d") % [cost(engine,p,s),engine.Powers.used(engine,p)]
+		var flight=s.progress.get("flight",{});text=ExternalText.phrase("domain_rules_round132_powers.slot_description.290048ce7fcf", "选择航线，抵达后领奖") if flight.is_empty() else engine.content.get_def(flight.id).name+ExternalText.phrase("domain_rules_round132_powers.slot_description.5927fcdd3c78", "，剩余%d轮") % int(flight.remaining)
+	if d.get("_guide_text",false):return str(d.name)+"\n"+text
+	return str(d.get("name",ExternalText.phrase("domain_rules_round132_powers.slot_description.592f091121bb", "英雄技能")))+"\n"+text+ExternalText.phrase("domain_rules_round132_powers.slot_description.212a1a859cb7", "\n费用%d币，已用%d次") % [cost(engine,p,s),engine.Powers.used(engine,p)]
 
 static func description_parameters(engine,p: Dictionary,slot_id: int) -> Dictionary:
 	var s=engine.Powers.selected(engine,p,slot_id);var entry=data(engine,p,s);var id=str(s.active_power_id);var round_number=int(engine.state.round)
 	var result={"effective_cost":cost(engine,p,s),"used":int(entry.get("used",0)),"round":round_number,"progress":0,"threshold":0,"remaining":0,"tickets":int(s.progress.get("tickets",0)),"turns_remaining":0,"bound_name":"","ready":false}
 	match id:
+		"BG25_HERO_100p":result.threshold=engine.Creation.LIMIT;result.progress=int(entry.get("game_used",0))
 		"BG20_HERO_280p5":result.threshold=3;result.progress=3 if int(entry.get("blade_reward_round",-1))==round_number else s.progress.get("blade_buys",[]).size()
 		"BG21_HERO_020p":result.threshold=3;result.progress=s.progress.get("cookie_inputs",[]).size()
 		"TB_BaconShop_HP_102":result.threshold=3;result.progress=int(entry.get("game_used",0))
 		"BG22_HERO_007p":result.threshold=30;result.progress=int(p.board.reduce(func(v,c):return v+engine.stats(c).x,0))
+		"BG22_HERO_200p":result.threshold=engine.Combat132.MECHGYVER_DEATHS;result.progress=int(s.progress.get("mechgyver_deaths",0))
 		"BG26_HERO_104p":result.threshold=3;result.progress=3 if round_number%3==0 else round_number%3
 		"BG32_HERO_002p":result.threshold=8;result.progress=mini(8,round_number)
 		"BG35_HERO_001p":result.threshold=4;result.progress=mini(4,round_number)
@@ -574,6 +851,20 @@ static func description_parameters(engine,p: Dictionary,slot_id: int) -> Diction
 		"BG36_HERO_105p":result.threshold=4;result.progress=round_number%4
 		"TB_BaconShop_HP_036":result.threshold=150;result.progress=int(s.progress.get("jar_damage",0))
 		"BG20_HERO_242p":result.threshold=20;result.progress=int(p.get("guff_progress",0))
+		"TB_BaconShop_HP_066":result.threshold=3;result.progress=int(entry.get("kaelthas_buys",0))
+		"TB_BaconShop_HP_001":result.threshold=4;result.progress=int(entry.get("edwin_buys",0))
+		"BG20_HERO_103p":result.threshold=2;result.progress=int(entry.get("used",0))
+		"TB_BaconShop_HP_087":result.threshold=12;result.progress=int(entry.get("rag_buys",0))
+		"TB_BaconShop_HP_037a":result.threshold=10;result.progress=int(entry.get("wax_spent",0))
+		"TB_BaconShop_HP_065":result.threshold=14;result.progress=int(entry.get("aranna_attacks",0))
+		"TB_BaconShop_HP_085t":result.threshold=3;result.progress=maxi(0,3-int(entry.get("rakanishu_left",3)))
+		"BG20_HERO_102p":result.threshold=3;result.progress=int(entry.get("saurfang_buys",0))
+		"BG31_HERO_802p":
+			var left_b=0
+			for c in p.hand+p.board+p.pending_rewards:left_b=maxi(left_b,int(c.get("card_lock",{}).get("buys",0)))
+			for ch in p.choices:left_b=maxi(left_b,int(ch.get("lock",{}).get("buys",0)))
+			result.threshold=14;result.progress=14-left_b
+		"BG33_HERO_001p_ALT":result.threshold=15;result.progress=int(entry.get("loh_attacks",0))
 	if id==engine.R134.POWER:result.threshold=4;result.progress=round_number%4
 	result.remaining=maxi(0,int(result.threshold)-int(result.progress));result.turns_remaining=result.remaining;result.ready=int(result.threshold)>0 and result.remaining==0
 	if id==engine.R133.TICKETS:result.threshold=3;result.progress=result.tickets;result.remaining=maxi(0,3-int(result.tickets))
@@ -592,12 +883,15 @@ static func resume_devour(engine) -> void:
 	var p=engine.state.players[int(tail.owner)]
 	if engine.state.has("confirmation") or engine.state.has("cast_tail") or engine.state.has("play_tail") or not engine.state.get("effect_queue",[]).is_empty() or not p.choices.is_empty() or engine.R134.pending(p):return
 	engine.state.erase("devour_tail")
-	var candidates=p.board.filter(func(c):return int(c.instance_id)!=int(tail.source_instance) and engine.content.get_def(c.def_id).kind=="minion") if p.alive else []
-	var before=int(engine.state.streams.effects);var target_id=-1
-	if not candidates.is_empty():
-		var target=candidates[engine.RNG.next(engine.state.streams,"effects",candidates.size())]
-		target_id=int(target.instance_id);engine.buff(target,int(tail.attack),int(tail.health))
-	engine.emit("DevourResolved",int(p.id),{"source_instance":tail.source_instance,"attack":tail.attack,"health":tail.health,"candidate_instances":candidates.map(func(c):return c.instance_id),"target_instance":target_id,"effects_before":before,"effects_after":int(engine.state.streams.effects),"slot_id":tail.slot_id,"epoch":tail.epoch,"root_action_id":tail.root_action_id,"consumed_snapshot":tail.get("consumed_snapshot",{}).duplicate(true)})
+	var candidates=p.board.filter(func(c):return int(c.instance_id)!=int(tail.source_instance) and str(engine.content.get_def(c.def_id).get("kind",""))=="minion") if p.alive else []
+	var before=int(engine.state.streams.get("effects",1));var target_id=-1
+	var remaining=candidates.duplicate()
+	var extra=engine.Buddies.total(engine,[tail.get("consumed_snapshot",{})],"devour_targets")
+	for index in mini(remaining.size(),1+extra):
+		var target=remaining.pop_at(engine.RNG.next(engine.state.streams,"effects",remaining.size()))
+		if index==0:target_id=int(target.instance_id)
+		engine.buff(target,int(tail.attack),int(tail.health))
+	engine.emit("DevourResolved",int(p.id),{"source_instance":tail.source_instance,"attack":tail.attack,"health":tail.health,"candidate_instances":candidates.map(func(c):return c.instance_id),"target_instance":target_id,"effects_before":before,"effects_after":int(engine.state.streams.get("effects",1)),"slot_id":tail.slot_id,"epoch":tail.epoch,"root_action_id":tail.root_action_id,"consumed_snapshot":tail.get("consumed_snapshot",{}).duplicate(true)})
 
 # Old swallow choices were unpaid and had not sold anything. Cancel only that
 # uncommitted intent, including its matching sale confirmation; user may reopen power.

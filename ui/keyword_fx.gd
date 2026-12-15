@@ -127,7 +127,7 @@ class EventCanvas extends Control:
 			var node=value.node;var ratio=node.visual_ratio();var extent=node.canvas_size();var geometry=node.minion_geometry()
 			safe=subtract(safe,Rect2(node.global_position-global_position,node.size))
 			var art=geometry.art
-			if host.registry.get_def(value.card.def_id).kind=="minion":art.size.y=minf(art.size.y,geometry.title.position.y-art.position.y-1)
+			if host.registry.get_def(value.card.def_id).get("kind","")=="minion":art.size.y=minf(art.size.y,geometry.title.position.y-art.position.y-1)
 			else:art=Rect2(extent.x*0.13,12,extent.x*0.74,extent.y*0.48)
 			var body=Rect2(node.global_position-global_position+art.position*ratio,art.size*ratio)
 			for region in original:
@@ -140,6 +140,7 @@ class EventCanvas extends Control:
 	func mapped(texture: Texture2D,transform_value: Transform2D,areas: Array) -> void:
 		var inverse=transform_value.affine_inverse()
 		for area in areas:
+			if area.size.x<1.0 or area.size.y<1.0:continue
 			var points=PackedVector2Array([area.position,Vector2(area.end.x,area.position.y),area.end,Vector2(area.position.x,area.end.y)])
 			var uv=PackedVector2Array()
 			for point in points:uv.append((inverse*point)/Vector2(512,256))

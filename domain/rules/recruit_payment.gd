@@ -1,21 +1,26 @@
 extends RefCounted
 
-static func common(engine,p: Dictionary,cost: int,plan: Dictionary) -> Dictionary:
+const Attributes=preload("res://domain/rules/spell_attributes.gd")
+const Timewarped=preload("res://domain/rules/timewarp_minion_effects.gd")
+
+static func common(engine,p: Dictionary,cost: int,plan: Dictionary,gate: String) -> Dictionary:
 	var life=bool(plan.life)
 	var damage=engine.Demons.hurt_preview(p,cost if life else 0)
-	var reason=""
-	if engine.state.phase!="recruit" or not p.alive:reason="WRONG_PHASE"
-	elif not p.choices.is_empty():reason="MANDATORY_CHOICE"
-	elif life and int(p.health)<cost-mini(int(p.armor),cost):reason="NOT_ENOUGH_HEALTH"
-	elif not life and int(p.coins)<cost:reason="NOT_ENOUGH_COINS"
-	var rewind=p.board.any(func(c):return not engine.Demons.specs(engine,c,"rewind").is_empty() or not engine.Demons.specs(engine,c,"corrosion").is_empty())
+	var reason=gate
+	if reason=="":
+		if life and int(p.health)<cost-mini(int(p.armor),cost):reason="NOT_ENOUGH_HEALTH"
+		elif not life and int(p.coins)<cost:reason="NOT_ENOUGH_COINS"
+	var rewind=Timewarped.can_rewind_damage(engine,p) or engine.Buddies.total(engine,p.board,"underling_rewind")>0 or p.board.any(func(c):return not engine.Demons.specs(engine,c,"rewind").is_empty() or not engine.Demons.specs(engine,c,"corrosion").is_empty())
 	return {"cost":cost,"plan":plan,"life":life,"damage":damage,"reason":reason,"available":reason=="","rewind":rewind,"source_id":"","remaining":-1}
 static func refresh(engine,p: Dictionary) -> Dictionary:
+	var gate: String=engine.shop_action_error(p,"refresh")
 	if p.trinkets.any(func(v):return v.id=="BG35_MagicItem_930" and v.get("whistle_ready",false)):
-		var facts=common(engine,p,0,{"life":false});facts.merge({"kind":"refresh","free":true,"free_count":int(p.free_refresh),"prince_quotas":[],"prince_total":0,"source_id":"BG35_MagicItem_930","remaining":1},true);return facts
-	var cost=0 if int(p.free_refresh)>0 else 1
+		var facts=common(engine,p,0,{"life":false},gate);facts.merge({"kind":"refresh","free":true,"free_count":int(p.free_refresh),"prince_quotas":[],"prince_total":0,"source_id":"BG35_MagicItem_930","remaining":1},true);return facts
+	var base=2 if engine.has_power(p,"TB_BaconShop_HP_054") else 1
+	var passive_free=engine.Buddies.rat_refresh(engine,p)
+	var cost=0 if int(p.free_refresh)>0 or passive_free else base
 	var plan=engine.Demons.refresh_payment(engine,p,cost)
-	var result=common(engine,p,cost,plan);result["kind"]="refresh";result["free"]=cost==0
+	var result=common(engine,p,cost,plan,gate);result["kind"]="refresh";result["free"]=cost==0;result["passive_free"]=passive_free
 	result["free_count"]=maxi(0,int(p.free_refresh));result["prince_quotas"]=[]
 	for c in p.board:
 		var specs=engine.Demons.specs(engine,c,"prince")
@@ -29,10 +34,31 @@ static func refresh(engine,p: Dictionary) -> Dictionary:
 		result.remaining=limit-(int(c.get("prince_used",0)) if int(c.get("prince_round",-1))==int(engine.state.round) else 0)
 	return result
 static func buy(engine,p: Dictionary,c: Dictionary) -> Dictionary:
-	if c.is_empty():return {"available":false,"reason":"WRONG_PHASE" if engine.state.phase!="recruit" or not p.alive else "MANDATORY_CHOICE" if not p.choices.is_empty() else "CARD_NOT_IN_SHOP"}
-	var d=engine.content.get_def(c.def_id);var plan=engine.Demons.payment(engine,p,d)
-	var result=common(engine,p,engine.Fish.purchase_cost(engine,p,c,engine.Naga.power_cost(engine,p,d)),plan);result["kind"]="buy";result["free"]=int(result.cost)==0
-	if result.reason not in ["WRONG_PHASE","MANDATORY_CHOICE"]:
+	var gate: String=engine.shop_action_error(p,"buy")
+	if c.is_empty():return {"kind":"buy","available":false,"reason":"CARD_NOT_IN_SHOP" if gate=="" else gate}
+	var d=engine.play_definition(c);var plan=engine.Demons.payment(engine,p,d)
+	var base_cost=engine.Naga.power_cost(engine,p,d)
+	if base_cost>0 and d.kind=="minion" and engine.Mechs.mech(engine,c) and engine.Mechs.magnetic(engine,c.def_id) and engine.R13Items.has(engine,p,"BG35_MagicItem_743"):
+		base_cost=2
+	var quote=engine.Fish.purchase_quote(engine,p,c,base_cost)
+	var cost=int(quote.cost)
+	if d.get("is_tavern_spell",false) and not plan.life:
+		var discount=int(p.get("timewarp_next_tavern_spell_discount",0))
+		if Attributes.grants_minion_stats(engine,d):discount+=Timewarped.stat_spell_discount(engine,p)
+		cost=maxi(0,cost-discount)
+	elif not plan.life and d.kind=="minion" and cost>0:
+		if engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="battlecry"):
+			cost=maxi(0,cost-Timewarped.battlecry_minion_discount(engine,p))
+	var uses_aranna_free=false
+	if not plan.life and d.kind=="minion" and cost>0 and engine.has_power(p,"TB_BaconShop_HP_065t2") and int(p.get("aranna_free_round",-1))!=int(engine.state.round):
+		cost=0;uses_aranna_free=true
+	var cruiser_free: bool=not plan.life and d.has("battlecruiser_upgrade") and engine.StarCraft.first_upgrade_free(engine,p)
+	if cruiser_free:cost=0
+	var result=common(engine,p,cost,plan,gate);result["kind"]="buy";result["free"]=cost==0
+	result["uses_cruiser_free"]=cruiser_free
+	result["uses_shop_discount"]=quote.uses_shop_discount and not uses_aranna_free and not cruiser_free
+	result["uses_aranna_free"]=uses_aranna_free
+	if gate=="":
 		if engine.find_index(p.shop,int(c.instance_id))<0:result.reason="CARD_NOT_IN_SHOP"
 		elif p.hand.size()>=int(engine.content.rules.hand_limit):result.reason="HAND_FULL"
 	result.available=result.reason==""

@@ -14,6 +14,7 @@ static func destructive(d: Dictionary,definitions: Dictionary={},seen: Array=[])
 				if definitions.has(id) and destructive(definitions[id],definitions,seen):return true
 	return false
 static func targets(engine,p: Dictionary,d: Dictionary) -> Array:
+	if d.get("effects",[]).is_empty():return []
 	if engine.Quilboar.choice(d):
 		var automatic=d.duplicate(true);automatic["automatic"]=true
 		if engine.Quilboar.double_source(engine,p,automatic).double:
@@ -47,25 +48,32 @@ static func trigger(engine,p: Dictionary,source_id: String=POWER,token_prefix: S
 	engine.emit("AutomaticSpellUnavailable",int(p.id),{"id":id,"source_power_id":source_id,"reason":"AUTOMATIC_RESOLUTION_BLOCKED"});return false
 static func cast_spell(engine,p: Dictionary,id: String,source_id: String=POWER,token_prefix: String="yogg") -> bool:
 	if id not in pool(engine,p):return false
-	var d=engine.content.get_def(id).duplicate(true)
+	var definition: Dictionary=engine.content.get_def(id)
+	var legal:=targets(engine,p,definition)
+	var target: Dictionary=legal[engine.RNG.next(engine.state.streams,"effects",legal.size())]
+	return cast_automatic(engine,p,definition,target,source_id,token_prefix,"yogg" if source_id==POWER else "wheel")
+static func cast_automatic(engine,p: Dictionary,definition: Dictionary,target: Dictionary,source_id: String,token_prefix: String,source_kind: String,source_instance: int=-1) -> bool:
+	var d:=definition.duplicate(true)
 	var before=engine.snapshot()
 	var live_state=engine.state;var players=engine.state.players
-	var legal=targets(engine,p,d)
-	var target=legal[engine.RNG.next(engine.state.streams,"effects",legal.size())]
 	var previous_context=engine.state.get("automatic_spell_source",{}).duplicate(true)
 	var previous_source=engine.effect_source
+	var previous_destroy=engine.cast_destroy_succeeded
 	engine.state["automatic_source_seq"]=int(engine.state.get("automatic_source_seq",0))+1
 	var context={"power_id":source_id,"player_id":int(p.id),"token":"%s:%d:%d" % [token_prefix,int(p.id),int(engine.state.automatic_source_seq)]}
+	if source_kind not in ["yogg","wheel"]:context["input_origin"]=source_kind+"_automatic"
 	engine.state["automatic_spell_source"]=context
 	engine.effect_source={"def_id":source_id,"owner":int(p.id)}
-	d["automatic"]=true;d["automatic_source"]="yogg" if source_id==POWER else "wheel"
+	if source_instance>=0:engine.effect_source["instance_id"]=source_instance
+	d["automatic"]=true;d["automatic_source"]=source_kind
 	engine.cast(p,d,target)
+	engine.cast_destroy_succeeded=previous_destroy
 	engine.drain_rewards(p)
 	var error=finish_choices(engine,p,context)
 	if error!="" or engine.state.has("confirmation") or engine.state.phase=="diagnostic":
 		restore_snapshot(engine,before,live_state,players)
 		engine.effect_source=previous_source
-		engine.emit("AutomaticSpellUnavailable",int(p.id),{"id":id,"source_power_id":source_id,"reason":error if error!="" else "AUTOMATIC_RESOLUTION_BLOCKED"});return false
+		engine.emit("AutomaticSpellUnavailable",int(p.id),{"id":d.id,"source_power_id":source_id,"reason":error if error!="" else "AUTOMATIC_RESOLUTION_BLOCKED"});return false
 	if previous_context.is_empty():engine.state.erase("automatic_spell_source")
 	else:engine.state["automatic_spell_source"]=previous_context
 	engine.effect_source=previous_source
@@ -83,6 +91,8 @@ static func finish_choices(engine,p: Dictionary,context: Dictionary) -> String:
 			if p.choices[i].get("automatic_source",{}).get("token","")==context.token:at=i;break
 		if at<0:return ""
 		var choice=p.choices[at];p.choices.remove_at(at);p.choices.push_front(choice)
+		engine.advance_discovery_queue(p)
+		if p.choices.is_empty() or not is_same(choice,p.choices[0]):continue
 		var legal=engine.Choices.eligible(engine,p,choice)
 		if legal.is_empty():return "NO_LEGAL_AUTOMATIC_OPTION"
 		var before=engine.snapshot()

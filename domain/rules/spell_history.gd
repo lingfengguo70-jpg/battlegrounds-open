@@ -13,7 +13,7 @@ static func context(engine,p: Dictionary,card: Dictionary,source: Dictionary={})
  var from=actor(engine,origin)
  if card.get("played_from_hand",false):from={"id":"","instance_id":-1,"name":ExternalText.phrase("domain_rules_spell_history.context.3852b6b88666", "说明待补充")}
  elif origin.is_empty():from={"id":p.hero_id,"instance_id":-1,"name":str(engine.content.get_def(p.hero_id).name)+ExternalText.phrase("domain_rules_spell_history.context.0773fffafe7e", "说明待补充")}
- for key in ["aura_attack","aura_health"]:
+ for key in ["aura_attack","aura_health","is_tavern_spell","held_buff"]:
   if card.has(key):d[key]=card[key]
  var gem=engine.Quilboar.gem_bonus(engine,p)
  d["instance_context"]=card.duplicate(true)

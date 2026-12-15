@@ -1,6 +1,19 @@
 extends RefCounted
 const ExternalContent=preload("res://domain/resources/external_content.gd")
 const Capabilities=preload("res://domain/rules/capability_registry.gd")
+const SHARED_ART = {
+	"BG36_241t": "BG36_246",
+	"BG_LOE_021": "BG_BOT_312t",
+	"BG_LOE_021_G": "TB_BaconUps_032t",
+	"BG_INVOCATION_OF_EARTH": "KW_INVOKE_EARTH",
+	"BG_INVOCATION_OF_FIRE": "KW_INVOKE_FIRE",
+	"BG_INVOCATION_OF_AIR": "KW_INVOKE_AIR",
+	"BG_INVOCATION_OF_WATER": "KW_INVOKE_WATER",
+	"BG_COMMAND_THE_ELEMENTS": "KW_COMMAND_ELEMENTS",
+	"BG_BEARS_CUB": "BG26_800t",
+	"BG_BEARS_CUB_G": "BG26_800_Gt",
+	"BG34_272e": "BG34_272",
+}
 var pack: Dictionary
 var definitions: Dictionary
 var rules: Dictionary
@@ -20,7 +33,7 @@ func _init() -> void:
 		errors.append("CATALOG_MISSING")
 		return
 	var raw = file.get_as_text()
-	content_hash = raw.sha256_text()
+	var catalog_hash=raw.sha256_text()
 	pack = JSON.parse_string(raw)
 	definitions = pack.definitions
 	rules = pack.rules
@@ -34,8 +47,10 @@ func _init() -> void:
 	quest_config=JSON.parse_string(FileAccess.get_file_as_string("res://content/packs/round135.json"))
 	ExternalContent.apply(self)
 	numeric_profile_hash=ExternalContent.numeric_hash(definitions)
-	content_hash=(content_hash+":"+numeric_profile_hash).sha256_text()
+	content_hash=profile_content_hash(catalog_hash)
 	validate()
+func profile_content_hash(catalog_hash: String,profile_hash: String="") -> String:
+	return (catalog_hash+":"+(numeric_profile_hash if profile_hash.is_empty() else profile_hash)).sha256_text()
 func validate() -> void:
 	if int(pack.get("schema_version",0)) != 1: errors.append("UNSUPPORTED_SCHEMA")
 	for id in definitions:
@@ -53,9 +68,11 @@ func validate() -> void:
 					var issue="UNSUPPORTED_CAPABILITY:"+id+":"+str(e.get("trigger","(none)"))+":"+str(e.get("handler",""))
 					if d.kind=="dark_gift": diagnostics.append(issue)
 					else: errors.append(issue)
+func canonical_minion_id(id: String) -> String:
+	return str(definitions.get(id,{}).get("alias_of",id))
 func get_def(id: String) -> Dictionary:
-	return definitions.get(id,{})
-func pool(kind: String, enabled: Array, only_shop: bool = true) -> Array:
+	return definitions.get(canonical_minion_id(id),{})
+func pool(kind: String, enabled: Array, only_shop: bool = true, max_spell_tier: int = 6) -> Array:
 	var result = []
 	for id in definitions:
 		var d = definitions[id]
@@ -63,13 +80,18 @@ func pool(kind: String, enabled: Array, only_shop: bool = true) -> Array:
 		if d.get("acquisition_policy","") in ["dependency_only","excluded_round6","excluded_round7","structural_alias","initial_power_only"]: continue
 		
 		
-		if only_shop and d.kind=="spell" and d.get("generated_only",false): continue
+		if only_shop and d.kind=="spell" and (d.get("generated_only",false) or int(d.get("tier",1))>max_spell_tier): continue
 		if only_shop and d.kind=="minion" and ((d.get("golden",false) and not d.get("unique_golden_shop",false)) or int(d.tier)>6): continue
+		# Hero-power ids end with _P, which is also the golden-index suffix.
+		if str(id).ends_with("_P"):continue
 		if d.kind == kind and d.implemented and (not only_shop or d.shop_pool) and eligible(d,enabled):
 			result.append(id)
 	result.sort()
 	return result
 static func eligible(d: Dictionary, enabled: Array) -> bool:
+	# Event cards (a season mechanic) are never part of the shop pool.
+	if d.get("event_card",false): return false
+	if d.get("kind", "") == "hero" and intersects(d.get("excluded_pool_tribes", []), enabled): return false
 	var associated = d.get("associated_pool_tribes",[])
 	if not associated.is_empty() and not intersects(associated,enabled): return false
 	var card_types = d.get("card_types",[])
@@ -79,9 +101,22 @@ static func intersects(a: Array,b: Array) -> bool:
 		if x in b: return true
 	return false
 func art_path(id: String) -> String:
-	for a in assets.values():
-		if a.content_id == id and a.has("path"): return a.path
-	return ""
+	id=canonical_minion_id(id)
+	id=SHARED_ART.get(id,id)
+	var d=get_def(id)
+	var role="artwork" if d.get("kind","")=="minion" else "portrait" if d.get("kind","")=="hero" else "icon"
+	if d.get("kind","")=="dependency" and assets.has(id+":artwork:normal:neutral"):
+		role="artwork"
+	if d.get("kind","")=="wheel_result":role="result_tile"
+	var direct_key=id+":"+role+":normal:neutral"
+	if assets.has(direct_key):return art_path_for_key(direct_key)
+	var candidates=[]
+	for key in assets:
+		var a=assets[key]
+		if a.get("content_id","")==id and a.has("path") and (key.find(":"+role+":")>=0 or key.find(":portrait:")>=0):
+			candidates.append(key)
+	candidates.sort_custom(func(a,b):return (0 if a.begins_with(id+":"+role+":") else 1)<(0 if b.begins_with(id+":"+role+":") else 1))
+	return str(assets[candidates[0]].path) if not candidates.is_empty() else ""
 func art_path_for_key(key: String) -> String:
 	var entry=assets.get(key,{})
 	return str(entry.get("path",""))

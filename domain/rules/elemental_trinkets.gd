@@ -10,7 +10,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 	match str(e.op):
 		"bound_shop":pass 
 		"bound_gold":
-			if not item.get("gold_used",false) and engine.content.get_def(c.def_id).kind=="minion" and U.tribe(engine,c,item.bound_tribe):
+			if not item.get("gold_used",false) and str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and U.tribe(engine,c,item.bound_tribe):
 				var d=engine.content.get_def(c.def_id)
 				if not d.golden and d.golden_id!="":engine.Pirates.transform_gold(engine,c)
 				item["gold_used"]=true
@@ -30,7 +30,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"wind":
 			for unused in int(e.amount): engine.cast(p,engine.content.get_def("BG34_444"),{})
 		"double_highest":
-			var pool=p.shop.filter(func(v):return engine.content.get_def(v.def_id).kind=="minion")
+			var pool=p.shop.filter(func(v):return str(engine.content.get_def(v.def_id).get("kind",""))=="minion")
 			if not pool.is_empty():
 				var highest=0
 				for v in pool: highest=maxi(highest,engine.stats(v).y)

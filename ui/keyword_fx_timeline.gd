@@ -77,7 +77,7 @@ func combat_anchor(host,frame: Dictionary,instance: int) -> Vector2:
 	if live!=Vector2.ZERO:return live
 	var table=host.screen.get_node_or_null("TavernTable")
 	if table==null:return Vector2.ZERO
-	var own_left=int(host.game.state.human_left)==0
+	var own_left=int(host.game.state.human_left)==table.Opponents.combat_player_id(host.game)
 	for side in ["left","right"]:
 		var units=frame.get(side,[]);var index=units.find_custom(func(v):return int(v.instance_id)==instance)
 		if index<0:continue

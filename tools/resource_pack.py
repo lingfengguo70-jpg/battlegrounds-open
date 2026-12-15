@@ -5,7 +5,12 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 FORMATS=re.compile(r'%(?:[-+ #0]*\d*(?:\.\d+)?[sdifxXoucCgGevV]|%)')
 TOKENS=re.compile(r'\{([A-Za-z_][A-Za-z0-9_.]*)\}')
 SECTIONS={'definitions','assets','phrases','templates','ui','terms'}
-def read(p):return json.loads(p.read_text('utf-8-sig'))
+def read(p):
+	# Trailing garbage after the root object is tolerated so a diagnostic
+	# redirect can never turn a valid pack into an unreadable one.
+	raw=p.read_bytes().decode('utf-8-sig')
+	try:return json.loads(raw)
+	except ValueError:return json.loads(raw[:max(raw.rfind('}'),raw.rfind(']'))+1])
 def schema():return read(ROOT/'content/packs/resource_schema.json')
 def template_valid(value,allowed):
     if not isinstance(value,str):return False
@@ -37,9 +42,10 @@ def validate(pack,path):
         counts['definitions']+=1
         counts['numeric_fields']+=sum(k not in ('name','text') for k in row)
         for key in ('name','text'):counts[key+'s' if key=='name' else 'texts']+=bool((row.get(key) or '').strip())
+    known_assets=contract['assets'] if isinstance(contract['assets'],dict) else {key:contract.get('asset_specs',{}).get(key,{}) for key in contract['assets']}
     for key,value in pack.get('assets',{}).items():
-        if key in contract['assets'] and value is None and version==2:continue
-        valid=key in contract['assets'] and isinstance(value,str)
+        if key in known_assets and value is None and version==2:continue
+        valid=key in known_assets and isinstance(value,str)
         if valid:
             relative=pathlib.PurePosixPath(value.replace('\\','/'))
             valid=bool(value) and not relative.is_absolute() and ':' not in value and '..' not in relative.parts and relative.suffix.lower() in {'.png','.jpg','.jpeg','.webp','.svg'}
