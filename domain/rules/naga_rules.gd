@@ -22,8 +22,9 @@ static func recruit_entered(engine,p: Dictionary,c: Dictionary) -> void:
  engine.Zerus.recruit_entered(engine,p,c)
 static func generated(engine,p: Dictionary,card: Dictionary) -> void:
  if not engine.content.get_def(card.def_id).get("is_spellcraft",false):return
- if not card.has("spellcraft_expires_round"):
+ if not card.has("spellcraft_generated_phase"):
   card["spellcraft_generated_phase"]="combat" if U.is_combat(engine) or engine.state.phase=="combat" else "recruit"
+ if not card.has("spellcraft_expires_round"):
   card["spellcraft_expires_round"]=int(engine.state.round)+(1 if card.spellcraft_generated_phase=="combat" else 0)
  if card.spellcraft_generated_phase=="combat" and not card.has("keywords") and engine.content.get_def(card.def_id).get("kind","")=="minion":
   card["attack"]=0; card["health"]=0
@@ -329,7 +330,6 @@ static func hand_used(engine,p: Dictionary,card: Dictionary) -> void:
       var board=U.board(engine,p);var i=board.find(c)
       for j in [i-1]:
        if j>=0 and j<board.size():buff(engine,board[j],value)
- engine.trinket_effects(p,"card_used",card)
  if d.kind=="minion" and engine.has_handler(p,"chen") and U.tribe(engine,card,"元素"):
   p["chen_plays"]=int(p.get("chen_plays",0))+1
   if int(p.chen_plays)%3==0:p.upgrade_cost=maxi(0,int(p.upgrade_cost)-3)

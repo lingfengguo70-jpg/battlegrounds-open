@@ -35,7 +35,7 @@ static func body(d: Dictionary,c: Dictionary,p: Dictionary,rich: bool=false) -> 
   "fel":return text+ExternalText.phrase("ui_quilboar_presentation.body.18384b71b5f3", "说明待补充 · %d") % (int(e.threshold)-int(c.get("fel_progress",0)))
   "ink":return text+ExternalText.phrase("ui_quilboar_presentation.body.00f476e6331e", "\n再阵亡%d个友军") % (int(e.threshold)-int(c.get("avenge_round8",0)))
   "earring":return text+ExternalText.phrase("ui_quilboar_presentation.body.957e2ff3448c", "\n还需施法%d次") % (int(e.threshold)-int(c.get("gem_progress",0)))
-  "jar":return ExternalText.phrase("quilboar_presentation.0a3dfb75e8e7", "友军再攻击%d次，给全部己方野猪人各贴一颗宝石") % (int(e.threshold)-int(c.get("combat_uses",0)))
+  "jar":return "友方野猪人攻击后，给己方每个野猪人使用一张鲜血宝石。" if text.is_empty() or text.begins_with("说明待补充") else text
   "choice":
    if d.get("id","")=="BG31_880":return ExternalText.phrase("quilboar_presentation.c611fd7c97b9", "二选一：目标获得")+gains(d,{"handler":"round8","op":"target_buff","attack":3,"health":1},p,rich)+ExternalText.phrase("ui_quilboar_presentation.body.e452ff98ee7d", "；或目标获得")+gains(d,{"handler":"round8","op":"target_buff","attack":1,"health":3},p,rich)+"。"
    if d.get("id","")=="BG31_881":return ExternalText.phrase("quilboar_presentation.e64aae102a8e", "二选一：全队获得")+gains(d,{"handler":"round8","op":"board_buff","attack":2,"health":2},p,rich)+ExternalText.phrase("quilboar_presentation.b789ac718c3d", "；或下轮开始时结算两次相同增益。")

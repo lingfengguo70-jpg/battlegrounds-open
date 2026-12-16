@@ -17,7 +17,7 @@ static func minion_body(d: Dictionary,c: Dictionary,registry = null,round_number
 			text=text.replace("+%d/+%d" % [base,base],"+%d/+%d" % [current,current])
 		if not d.get("_guide_text",false):
 			if e.get("op","")=="spend_wind":text=replace_remaining(text,remaining(7,int(c.get("spend_progress",0))))
-			if e.get("op","")=="thunder":text=replace_remaining(text,remaining(3,int(c.get("thunder_progress",0))))
+			if e.get("op","")=="thunder":text=text.trim_suffix("（还剩3张！）")
 			if e.get("op","")=="spend_quilboar_gems":text=replace_remaining(text,remaining(int(e.threshold),int(c.get("timewarp_flat_tusk_spent",0))))
 		if e.get("op","")=="damaged_gem_power" and not d.get("_external_text",false):
 			text=replace_remaining(text,remaining(int(e.limit),int(c.get("timewarp_piper_hits",0))))

@@ -22,7 +22,7 @@ static func supports(d: Dictionary,e: Dictionary) -> bool:
 	if e.get("handler","") in ["discover_dragon_power","discover_tribe_dragon"]:return d.get("kind","")=="hero_power" and e.get("trigger","") in ["","passive"]
 	if e.get("handler","")!="round15":return false
 	if d.get("kind","") not in ["minion","trinket","spell"]:return false
-	return str(e.get("trigger","")) in ["passive","rally","battlecry","deathrattle","turn_end","turn_start","combat_start","friendly_attack","tavern_spell_cast","battlecry_triggered","activate","obtain","card_used",""]
+	return str(e.get("trigger","")) in ["passive","rally","battlecry","deathrattle","turn_end","turn_start","combat_start","friendly_attack","tavern_spell_cast","battlecry_triggered","activate","obtain","card_used","minion_played",""]
 
 static func dragon(engine,c: Dictionary) -> bool:
 	return U.tribe(engine,c,"龙")
@@ -177,19 +177,6 @@ static func on_tavern_spell(engine,p: Dictionary) -> void:
 		for e in specs(engine,c,"shields_attack"):
 			for t in U.board(engine,p).duplicate():
 				if "DIVINE_SHIELD" in engine.keywords(t):engine.buff(t,int(e.get("attack",0)),int(e.get("health",0)))
-static func on_card_used(engine,p: Dictionary,card: Dictionary) -> void:
-	if U.is_combat(engine):return
-	for item in p.trinkets:
-		for e in specs(engine,item,"dragons_buff"):
-			var dragons=board_dragons(engine,p)
-			if not dragons.is_empty():engine.buff(dragons[RNG.next(engine.state.streams,"effects",dragons.size())],int(e.get("attack",0)),int(e.get("health",0)))
-static func on_obtain(engine,p: Dictionary,card: Dictionary) -> void:
-	if not dragon(engine,card):return
-	for item in p.trinkets:
-		if not specs(engine,item,"whelps").is_empty() and int(specs(engine,item,"whelps")[0].get("threshold",0))<=0:
-			item["dragon_obtain_progress"]=int(item.get("dragon_obtain_progress",0))+1
-			if int(item.dragon_obtain_progress)>=5:
-				item.dragon_obtain_progress=0;obtain_whelps(engine,p,2,item)
 static func on_battlecry(engine,p: Dictionary) -> void:
 	for c in U.board(engine,p):
 		if int(c.get("health",1))<=0:continue
@@ -202,23 +189,21 @@ static func on_battlecry(engine,p: Dictionary) -> void:
 			if board.is_empty():continue
 			engine.buff(board[0],int(e.get("attack",0)),int(e.get("health",0)))
 			if board.size()>1:engine.buff(board[board.size()-1],int(e.get("attack",0)),int(e.get("health",0)))
-		for e in specs(engine,item,"whelps"):
-			if int(e.get("threshold",0))<=0:continue
-			item["battlecry_progress"]=int(item.get("battlecry_progress",0))+1
-			if int(item.battlecry_progress)>=int(e.threshold):
-				item.battlecry_progress-=int(e.threshold);obtain_whelps(engine,p,int(e.get("amount",1)),item)
-# Extra battlecry activations: dragon book (passive) plus the drum trinket's once-per-turn charges.
-static func extra_battlecry(engine,p: Dictionary,card: Dictionary) -> int:
-	if not dragon(engine,card):return 0
+static func drum_charges(item: Dictionary,e: Dictionary,round_number: int) -> int:
+	if int(item.get("battlecry_used_round",-1))!=round_number:return int(e.threshold)
+	return int(item.get("battlecry_charges",0))
+
+static func extra_battlecry(engine,p: Dictionary,card: Dictionary,activations: int,consume: bool) -> int:
 	var extra=0
 	for item in p.trinkets:
-		if not specs(engine,item,"dragon_extra_battlecry").is_empty():extra+=1
+		if not specs(engine,item,"dragon_extra_battlecry").is_empty() and dragon(engine,card):extra+=activations
 		for e in specs(engine,item,"battlecry_extra"):
-			if int(item.get("battlecry_used_round",-1))!=int(engine.state.round):
-				item["battlecry_used_round"]=int(engine.state.round);item["battlecry_charges"]=int(e.get("threshold",1))
-			if int(item.get("battlecry_charges",0))>0:
-				item["battlecry_charges"]=int(item.battlecry_charges)-1
-				extra+=int(e.get("amount",1))
+			var remaining=drum_charges(item,e,int(engine.state.round))
+			var used=mini(remaining,activations)
+			extra+=used*int(e.amount)
+			if consume and used>0:
+				item["battlecry_used_round"]=int(engine.state.round)
+				item["battlecry_charges"]=remaining-used
 	return extra
 static func obtain_whelps(engine,p: Dictionary,amount: int,source: Dictionary) -> void:
 	for unused in amount:
@@ -267,7 +252,16 @@ static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bo
 	if e.get("handler","")!="round15":return false
 	var source=engine.effect_source
 	match str(e.get("op","")):
-		"whelps":obtain_whelps(engine,p,int(e.get("amount",1)),source)
+		"whelps":
+			if e.get("trigger","")=="minion_played":
+				if not engine.Triggers.has_battlecry(engine,target):return true
+				source["battlecry_progress"]=int(source.get("battlecry_progress",0))+1
+				if int(source.battlecry_progress)<int(e.threshold):return true
+				source.battlecry_progress-=int(e.threshold)
+			obtain_whelps(engine,p,int(e.get("amount",1)),source)
+		"dragons_buff":
+			var dragons=board_dragons(engine,p)
+			if not dragons.is_empty():engine.buff(dragons[RNG.next(engine.state.streams,"effects",dragons.size())],int(e.attack),int(e.health))
 		"rally_all":buff_other_dragons(engine,p,source,e)
 		"breath":
 			for unused in int(e.get("amount",1)):engine.cast(p,engine.content.get_def(BREATH),{})

@@ -30747,6 +30747,7 @@
         {
           "handler": "round12",
           "op": "babyfood",
+          "attack": 4,
           "trigger": "friendly_attack"
         }
       ],
@@ -30943,8 +30944,7 @@
         {
           "handler": "round8",
           "op": "jar",
-          "trigger": "friendly_attack",
-          "threshold": 2,
+          "trigger": "after_attack",
           "amount": 1
         }
       ],
@@ -31261,7 +31261,13 @@
       "effects": [
         {
           "handler": "round15",
-          "trigger": "battlecry_triggered",
+          "trigger": "obtain",
+          "op": "whelps",
+          "amount": 2
+        },
+        {
+          "handler": "round15",
+          "trigger": "minion_played",
           "op": "whelps",
           "amount": 2,
           "threshold": 7
@@ -83014,6 +83020,9 @@
   "implementation_revision": "round15.1.0-v83",
   "content_version": "15.1.0",
   "compatible_catalog_hashes": [
+    "c43b2b86a5c7ad774bdc3c572498ead96d44bbc0377bde2ba51cce9a7f0ee576",
+    "789617ca78a40862873bfb64b1959aad680e13882fe20bd65ab556abd2cff62b",
+    "fc8ebea15d1d656f239e381b3123ee6dc6ef64bdf29ca3f3411117283d41a68c",
     "3a9c7a1aeefe1c813e5d1cdaa7ba206a0cb395d1195093af6b3df97cb695aab1",
     "1f928afe6e5ba4478206dcb20cba6847b4366fb96013d8f69047fe66a439face",
     "d0052c7ef24cd02a5a5b5c195fe7ddeea7e4564946811c89c1d73ff0ec619ecd",
@@ -83051,7 +83060,9 @@
     "924168c6bba1004bbcaf3b1f22f3ab1890d5f7408985c9baac5daadaaef65244",
     "cc9ea2db4ab00807191fc31b0481a1df469f51fbf87b9e267f07ec381ed3cfd5",
     "bc32a16666afdd648eeb1960d26a1cf00a8db915217ad5f169c8d0804f42cacc",
-    "f5107c5415a194a5ef99678a55436109970eb8ad71c7a3b5b00c4605bfedddcb"
+    "f5107c5415a194a5ef99678a55436109970eb8ad71c7a3b5b00c4605bfedddcb",
+    "6664c2d89db44720614e5917c219aafae598b5deafcdc61b5883133c01b90e09",
+    "4dec034d2c05ff1e81e83c24e3ce81f95c8fdc9ab5587bf4061899a48f7b4d5f"
   ],
   "build_version": "15.1.0",
   "version": "round15.1.0-v77",

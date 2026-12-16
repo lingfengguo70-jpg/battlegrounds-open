@@ -15,6 +15,8 @@ static func ensure(p: Dictionary) -> void:
 	if not p.has("r134"):p["r134"]={"periods":{},"tasks":[],"wheel":[],"ui":[],"seq":0,"returns":[],"used_obtain":{}}
 static func tier(round_number: int) -> int:
 	return clampi(round_number/4,1,4)
+static func next_prize_tier(round_number: int) -> int:
+	return tier(round_number+4-round_number%4)
 static func key(engine,p: Dictionary,source: String) -> String:
 	ensure(p);p.r134.seq+=1
 	return "r134:%d:%s:%d" % [int(p.id),source,int(p.r134.seq)]
@@ -269,7 +271,8 @@ static func wheel_step(engine,p: Dictionary,t: Dictionary) -> void:
 			if not p.board.is_empty():
 				for c in p.shop.duplicate():
 					if str(engine.content.get_def(c.def_id).get("kind",""))!="minion":continue
-					var receiver=pick(engine,p.board);var value=engine.stats(c)*multiplier;fact.targets.append({"from":c.instance_id,"to":receiver.instance_id,"attack":value.x,"health":value.y})
+					var receiver=pick(engine,p.board);var value=engine.stats(c)*multiplier
+					fact.targets.append({"from":c.instance_id,"to":receiver.instance_id,"from_id":c.def_id,"to_id":receiver.def_id,"attack":value.x,"health":value.y})
 					engine.buff(receiver,value.x,value.y);p.shop.erase(c);engine.return_pool(c)
 			engine.refill_shop(p,false);t.phase="done"
 		"t6":
@@ -299,7 +302,7 @@ static func wheel_step(engine,p: Dictionary,t: Dictionary) -> void:
 	for selected in fact.targets:
 		var iid=int(selected.get("to",-1)) if selected is Dictionary else int(selected)
 		var target=engine.find_target(p,iid)
-		if not target.is_empty():fact.target_names.append(str(engine.content.get_def(target.def_id).name))
+		fact.target_names.append(str(engine.content.get_def(target.def_id).name) if not target.is_empty() else "#%d" % iid)
 	t.steps.append(fact);t.step+=1;engine.emit("WheelStepCommitted",int(p.id),dict(fact,{"receipt":t.receipt}))
 	if t.phase=="done":engine.emit("WheelCompleted",int(p.id),{"receipt":t.receipt,"result_id":t.result_id})
 static func dict(a: Dictionary,b: Dictionary) -> Dictionary:

@@ -89,6 +89,9 @@ static func summon(engine,p: Dictionary,id: String,index: int=-1,taunt: bool=fal
 	engine.Naga.recruit_entered(engine,p,c)
 	engine.emit("MinionSummoned",int(p.id),{"instance_id":c.instance_id,"id":c.def_id,"origin":"round12"})
 	return c
+static func behemoth_attack(c: Dictionary,e: Dictionary) -> int:
+	# Pre-triple summons each add the normal bonus. Only subsequent ones use the golden rate.
+	return 2*(int(c.get("behemoth_inherited",0))+int(e.scale)*(1+int(c.get("behemoth_count",0))))
 static func summoned(engine,p: Dictionary,c: Dictionary) -> void:
 	if U.is_combat(engine) and engine.has_handler(p,"sprout"):engine.buff(c,1,2);engine.add_keyword(c,"TAUNT")
 	if not beast(engine,c):return
@@ -96,7 +99,7 @@ static func summoned(engine,p: Dictionary,c: Dictionary) -> void:
 	var listeners=U.board(engine,p).filter(func(v):return int(v.instance_id)!=int(c.instance_id)).duplicate()
 	for source in listeners:
 		for e in specs(engine,source,"behemoth"):
-			engine.buff(c,3*int(e.scale)*(1+int(source.get("behemoth_count",0))),0)
+			engine.buff(c,behemoth_attack(source,e),0)
 			increment(engine,p,source,"behemoth_count")
 		if U.is_combat(engine):
 			for e in specs(engine,source,"banana"):engine.buff(c,int(c.attack)*(int(e.multiplier)-1),0)
@@ -128,6 +131,9 @@ static func draw_mug(engine,p: Dictionary) -> Dictionary:
 	engine.Pirates.growth(engine,p,c);engine.Demons.growth(engine,p,c)
 	return c
 static func attack(engine,p: Dictionary,c: Dictionary) -> void:
+	for item in p.trinkets:
+		if not specs(engine,item,"horn").is_empty() and engine.Triggers.has_rally(engine,c):
+			p.free_refresh+=1
 	if not beast(engine,c):return
 	for source in U.board(engine,p).filter(func(v):return int(v.get("health",1))>0).duplicate():
 		for e in specs(engine,source,"attack_aura"):
@@ -135,19 +141,22 @@ static func attack(engine,p: Dictionary,c: Dictionary) -> void:
 				if beast(engine,target):engine.buff(target,int(e.attack),int(e.health))
 	for item in p.trinkets:
 		for e in specs(engine,item,"lion_portrait"):engine.buff(c,int(e.attack),int(e.health))
-		if not specs(engine,item,"babyfood").is_empty():
-			engine.buff(c,3*(1+int(item.get("babyfood_count",0))),0);item["babyfood_count"]=int(item.get("babyfood_count",0))+1
-		if not specs(engine,item,"horn").is_empty() and engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="rally"):p.free_refresh+=1
+		for e in specs(engine,item,"babyfood"):
+			item["babyfood_count"]=int(item.get("babyfood_count",0))+1
+			engine.buff(c,int(e.attack)*int(item.babyfood_count),0)
 	engine.emit("BeastAttackTriggered",int(p.id),{"instance_id":c.instance_id})
 static func after_attack(engine,p: Dictionary,c: Dictionary) -> void:
+	var rally=engine.Triggers.has_rally(engine,c)
 	for source in U.board(engine,p).filter(func(v):return int(v.get("health",1))>0).duplicate():
 		for e in specs(engine,source,"beetle_growth"):
 			if e.trigger=="after_attack":global_growth(engine,p,int(e.attack),int(e.health),true)
-		if engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="rally"):
-			for e in specs(engine,source,"rally_deathrattle"):
-				var candidates=U.board(engine,p).filter(func(v):return int(v.get("health",1))>0 and engine.Triggers.has_deathrattle(engine,v))
-				if not candidates.is_empty():
-					for unused in int(e.amount):trigger_deathrattle(engine,p,candidates[0])
+		if not rally:continue
+		for e in specs(engine,source,"rally_deathrattle"):
+			var board=U.board(engine,p)
+			for unused in int(e.amount):
+				var index=board.find_custom(func(v):return int(v.health)>0 and engine.Triggers.has_deathrattle(engine,v))
+				if index<0:break
+				trigger_deathrattle(engine,p,board[index])
 static func trigger_deathrattle(engine,p: Dictionary,c: Dictionary,feedback: Array=[],recruit_anchor: Dictionary={}) -> void:
 	var es=engine.Triggers.expanded(engine,p,c,"deathrattle")
 	if es.is_empty():return

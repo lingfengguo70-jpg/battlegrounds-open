@@ -22,7 +22,10 @@ var power_targets: Array=[]
 var quest_areas=[]
 var host
 var retired: bool=false
-var playback_window=1.15
+var replay_frame: Dictionary={}
+var replay_phase=0
+var combat_popups: Array=[]
+var replay_progress: ProgressBar
 var cards: Array=[]
 var regions={}
 var down={}
@@ -127,7 +130,7 @@ func build_deity_badge(p: Dictionary) -> void:
 	var badge=Button.new();badge.name="DeityBadge";badge.flat=true;badge.mouse_filter=Control.MOUSE_FILTER_PASS
 	badge.position=area.position;badge.size=area.size
 	var art=preload("res://ui/aberration_presentation.gd").badge_texture(host,"deity")
-	if art:badge.icon=art;badge.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.expand_icon=true
+	if art:badge.icon=art;badge.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT;badge.expand_icon=true;badge.add_theme_constant_override("icon_max_width",22)
 	badge.add_child(_deity_caption(p,area.size))
 	badge.tooltip_text=preload("res://ui/aberration_presentation.gd").inspector_text(host.game,p)
 	badge.set_meta("inspection_reader",func():return preload("res://ui/aberration_presentation.gd").inspector_text(host.game,p))
@@ -140,11 +143,11 @@ func build_timewarp_badge(p: Dictionary) -> void:
 	var area=area(Layout.TIMEWARP)
 	var badge=Button.new();badge.name="ChronumBadge";badge.flat=true;badge.mouse_filter=Control.MOUSE_FILTER_PASS
 	badge.position=area.position;badge.size=area.size
-	if art:badge.icon=art;badge.icon_alignment=HORIZONTAL_ALIGNMENT_CENTER;badge.expand_icon=true
+	if art:badge.icon=art;badge.icon_alignment=HORIZONTAL_ALIGNMENT_LEFT;badge.expand_icon=true;badge.add_theme_constant_override("icon_max_width",22)
 	var text_value="%d/%d" % [int(summary.chronum),int(summary.grant)] if bool(summary.open) else str(int(summary.chronum))
 	var caption=host.label(text_value,14,BTheme.TEXT) if host.has_method("label") else Label.new()
 	if not host.has_method("label"):caption.text=text_value
-	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.position=Vector2(0,50);caption.size=Vector2(area.size.x,24);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
+	caption.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;caption.position=Vector2(34,10);caption.size=Vector2(area.size.x-34,24);caption.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	badge.add_child(caption)
 	badge.tooltip_text=preload("res://ui/timewarp_presentation.gd").inspector_text(host.game,p)
 	badge.set_meta("inspection_reader",func():return preload("res://ui/timewarp_presentation.gd").inspector_text(host.game,p))
@@ -223,7 +226,7 @@ func _deity_caption(p: Dictionary,size_value: Vector2) -> Control:
 	var label=host.label(text_value,14,color) if host.has_method("label") else Label.new()
 	if not host.has_method("label"):label.text=text_value
 	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER;label.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	label.position=Vector2(0,size_value.y-18);label.size=Vector2(size_value.x,18)
+	label.position=Vector2(34,10);label.size=Vector2(size_value.x-34,24)
 	label.add_theme_color_override("font_outline_color",Color("080e16"));label.add_theme_constant_override("outline_size",3)
 	return label
 func main_hero_badges(p: Dictionary,health_color: Color) -> void:
@@ -682,6 +685,10 @@ func token_at(pos: Vector2) -> Dictionary:
 func _input(event: InputEvent) -> void:
 	if retired or not is_inside_tree() or not is_instance_valid(host): return
 	if host.ui_blocked() or host.history_open:return
+	var wheel=host.get_node_or_null("Round134Wheel")
+	if wheel and wheel.visible and event is InputEventMouse and wheel.get_global_rect().has_point(event.position):
+		if event is InputEventMouseButton and not event.pressed:reset_drag()
+		return
 	if host.game.state.phase=="combat":
 		if event is InputEventMouseMotion:
 			pointer=get_global_transform_with_canvas().affine_inverse()*event.position; update_hover()
@@ -1022,7 +1029,6 @@ func paint_overlay(canvas: Control) -> void:
 func build_combat() -> void:
 	slab(rect(0,70,126,674),BTheme.PANEL,BTheme.BORDER).name="OpponentSidebar"
 	build_opponents()
-	playback_window=maxf(0.55,1.15/host.battle_speed)
 	var state=host.game.state
 	var undo_button=action("",rect(390,0,236,44),host.undo_last_operation,"Undo")
 	host.update_undo_button(undo_button)
@@ -1036,7 +1042,10 @@ func build_combat() -> void:
 		var frame=frames[mini(host.frame_index,frames.size()-1)]
 		var focus_id := Opponents.combat_player_id(host.game)
 		var own_left=int(state.human_left)==focus_id
-		var shown=frame if host.playback_skipped else frame.get("presentation",{}).get("before",frame)
+		replay_frame=frame
+		var settled=host.playback_skipped or host.battle_return_remaining>=0.0 or host.frame_accumulator>=host.frame_seconds()
+		var shown=frame if settled else frame.get("presentation",{}).get("before",frame)
+		replay_phase=2 if settled else 0
 		host.combat_presentation=shown
 		host.show_history_until(int(shown.get("event_seq",state.event_seq)))
 		var own=shown.left if own_left else shown.right
@@ -1049,7 +1058,7 @@ func build_combat() -> void:
 		var pending=hands.get(hand_side+"_pending",[])
 		build_hand_counts(own_hand,pending)
 		if not own_hand.is_empty():spawn_combat_hand(own_hand)
-		host.keyword_fx.shown_events(host,shown)
+		if not settled:host.keyword_fx.shown_events(host,shown)
 		var opponent=Opponents.target(host.game).get("player",state.players[int(state.human_right if own_left else state.human_left)])
 		var opponent_art=host.image_for(opponent.hero_id,Vector2(85,95));UISkin.mask_portrait(opponent_art);place(opponent_art,rect(520,74,85,95))
 		UISkin.frame(self,"portrait_side",rect(515,69,95,105),"CombatOpponentFrame")
@@ -1068,21 +1077,33 @@ func build_combat() -> void:
 		caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS
 		caption.max_lines_visible=2
 		caption.mouse_filter=Control.MOUSE_FILTER_PASS
-		caption.text=frame.message+overflow_caption(shown)
+		caption.text=frame.message
+		var strike=frame.get("presentation",{})
+		if int(strike.get("strikes",1))>1:caption.text+=ExternalText.ui("ui_tavern_table.animate_combat.0d8dc9642a2d", " · 连击 %d/%d") % [strike.strike,strike.strikes]
+		if settled or strike.is_empty():caption.text+=overflow_caption(frame)
+		if settled and not strike.is_empty():show_combat_feedback(frame,false)
 		caption.tooltip_text=caption.text
-		if frame.has("presentation") and not host.playback_skipped and host.battle_return_remaining<0.0:call_deferred("animate_combat",frame)
 	else:
 		text(ExternalText.ui("ui_tavern_table.build_combat.c4772943f65b", "你已淘汰 · 观看本轮结果"),rect(399,345,650,40),28)
 		build_hand_counts([],[])
 	action("AI 自动回放中" if host.ai_battle else ExternalText.ui("ui_tavern_table.build_combat.8735770c2979", "下一回合") if not state.get("match_over",false) else ExternalText.ui("ui_tavern_table.build_combat.9351b5bd3d24", "查看结算"),rect(1100,654,284,64),func():host.command("continue"),"Continue",host.ai_battle)
 	var returning=host.battle_return_remaining>=0.0
 	action(ExternalText.ui("ui_tavern_table.build_combat.36035edbb6e7", "跳过战斗"),rect(1100,738,284,44),host.skip_combat,"Skip",host.ai_battle or returning)
-	action(host.playback_label(),rect(1100,596,138,48),host.toggle_playback_speed,"Speed",host.ai_battle or returning)
-	action("继续计时" if state.paused else "暂停",rect(1246,596,138,48),func():host.command("pause"),"Pause")
-	if returning:
-		var countdown=text(host.battle_return_text(),rect(1100,548,284,32),22)
-		countdown.name="BattleReturnCountdown"
-	else:text("%d / %d" % [mini(host.frame_index+1,frames.size()),frames.size()],rect(1100,548,284,32),22)
+	action(host.playback_label(),rect(1100,596,138,48),host.toggle_playback_speed,"Speed",host.ai_battle or returning).tooltip_text="切换正常播放与 2 倍速"
+	action("暂停",rect(1246,596,138,48),func():host.command("pause"),"Pause").tooltip_text="空格：暂停或继续回放"
+	var counter=text("",rect(1100,540,284,32),19,GOLD)
+	counter.name="BattleReturnCountdown" if returning else "CombatFrameCount"
+	counter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	replay_progress=ProgressBar.new();replay_progress.name="CombatProgress";replay_progress.show_percentage=false
+	replay_progress.mouse_filter=Control.MOUSE_FILTER_IGNORE;replay_progress.max_value=maxi(1,frames.size());replay_progress.step=0.001
+	var fill=StyleBoxFlat.new();fill.bg_color=BTheme.TEAL;fill.set_corner_radius_all(4)
+	var track=fill.duplicate();track.bg_color=Color("30404c")
+	replay_progress.add_theme_stylebox_override("background",track);replay_progress.add_theme_stylebox_override("fill",fill)
+	place(replay_progress,rect(1100,577,284,7))
+	if not host.ai_battle:
+		action("上一步",rect(1100,738,86,44),func():host.step_combat(-1),"CombatPrevious").tooltip_text="← 查看上一步结算"
+		action("下一步",rect(1298,738,86,44),func():host.step_combat(1),"CombatNext").tooltip_text="→ 查看下一步结算"
+	sync_playback_controls()
 	build_combat_keyword_hosts()
 	var y=636
 	for result in state.results:
@@ -1090,6 +1111,27 @@ func build_combat() -> void:
 		text("%s vs %s · %s" % [state.players[int(result.a)].name,state.players[int(result.b)].name,message],rect(146,y,290,26),13)
 		y+=28
 	preload("res://ui/round135_presentation.gd").build(self)
+	update_combat_frame(1.0 if returning else clampf(host.frame_accumulator/host.frame_seconds(),0.0,1.0))
+
+func sync_playback_controls() -> void:
+	var paused=host.game.state.paused
+	var count=host.game.state.get("combat_frames",[]).size()
+	var stepping=paused and not host.ai_battle and host.battle_return_remaining<0.0 and count>1
+	get_node("Pause").text="继续" if paused else "暂停"
+	var countdown=get_node_or_null("BattleReturnCountdown")
+	if countdown:countdown.text=host.battle_return_text()
+	else:get_node("CombatFrameCount").text=("暂停 · " if paused else "回放 · ")+"%d / %d" % [mini(host.frame_index+1,count),count]
+	if host.ai_battle:return
+	var previous=get_node("CombatPrevious")
+	var following=get_node("CombatNext")
+	previous.visible=stepping;following.visible=stepping
+	previous.disabled=host.frame_index<=0;following.disabled=host.frame_index>=count-1
+	var skip=get_node("Skip")
+	var bounds=rect(1192,738,100,44) if stepping else rect(1100,738,284,44)
+	skip.tooltip_text=ExternalText.ui("ui_tavern_table.build_combat.36035edbb6e7", "跳过战斗")
+	skip.text="跳过" if stepping else skip.tooltip_text
+	skip.position=bounds.position
+	skip.size=bounds.size
 
 func spawn_combat_hand(list: Array) -> void:
 	spawn_hand(list)
@@ -1113,14 +1155,15 @@ func combat_token(id: int) -> Dictionary:
 	for token in cards:
 		if int(token.card.instance_id)==id: return token
 	return {}
-func combat_popup(token: Dictionary,value: String,color: Color,duration: float) -> void:
+func combat_popup(token: Dictionary,value: String,color: Color,start: float,duration: float) -> void:
 	if token.is_empty(): return
-	var label_node=text(value,Rect2(token.base+Vector2(-14,48),Vector2(160,35)),24,color)
+	var origin=token.base+Vector2((token.dimensions.x-160.0)*0.5,48)
+	var label_node=text(value,Rect2(origin,Vector2(160,35)),24,color)
+	label_node.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label_node.add_theme_color_override("font_outline_color",Color("160f12"))
+	label_node.add_theme_constant_override("outline_size",5)
 	label_node.z_index=80
-	var tween=create_tween().set_parallel(true)
-	tween.tween_property(label_node,"position",label_node.position+Vector2(0,-30),duration)
-	tween.tween_property(label_node,"modulate:a",0.0,duration)
-	tween.finished.connect(label_node.queue_free)
+	combat_popups.append({"node":label_node,"origin":origin,"start":start,"duration":duration})
 func overflow_caption(frame: Dictionary) -> String:
 	var counts=frame.get("overflow_counts",{})
 	if counts.is_empty():return ""
@@ -1133,37 +1176,40 @@ func overflow_caption(frame: Dictionary) -> String:
 	if own>0:result+=ExternalText.ui("ui_tavern_table.combat.own_overflow", " · 我方挤爆 %d 次") % own
 	if enemy>0:result+=ExternalText.ui("ui_tavern_table.combat.enemy_overflow", " · 对方挤爆 %d 次") % enemy
 	return result
-func animate_combat(frame: Dictionary) -> void:
+func update_combat_frame(progress: float) -> void:
+	if retired or replay_frame.is_empty():return
+	replay_progress.value=host.frame_index+progress
+	if not replay_frame.has("presentation"):return
+	var frame=replay_frame
 	var data=frame.presentation
-	var duration=playback_window
-	var actor=combat_token(int(data.attacker)); var target=combat_token(int(data.target))
-	var caption=get_node("CombatCaption")
-	caption.text=frame.message+(ExternalText.ui("ui_tavern_table.animate_combat.0d8dc9642a2d", " · 连击 %d/%d") % [data.strike,data.strikes] if int(data.strikes)>1 else "")
-	caption.tooltip_text=caption.text
-	if not actor.is_empty() and not target.is_empty():
-		actor.node.z_index=40
-		var motion=create_tween()
-		motion.tween_property(actor.node,"position",actor.base+(target.base-actor.base)*0.72,duration*0.19).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		motion.tween_property(actor.node,"position",actor.base,duration*0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		target.node.self_modulate=Color(1.3,0.85,0.7)
-	var sequence=create_tween()
-	sequence.tween_interval(duration*0.20)
-	sequence.tween_callback(func():
+	var reduced=host.reduced_motion_enabled
+	if replay_phase<2:
+		var actor=combat_token(int(data.attacker));var target=combat_token(int(data.target))
+		if not actor.is_empty() and not target.is_empty():
+			var approach=smoothstep(0.04,0.2,progress)-smoothstep(0.2,0.40,progress)
+			var recoil=sin(PI*clampf((progress-0.2)/0.14,0.0,1.0))
+			var direction=target.base-actor.base
+			actor.node.z_index=40 if approach>0.0 else 0
+			actor.node.position=actor.base if reduced else actor.base+direction*(0.72*approach)
+			target.node.position=target.base if reduced else target.base+direction.normalized()*recoil*9.0
+			target.node.self_modulate=Color.WHITE.lerp(Color(1.35,0.74,0.6),1.0-smoothstep(0.2,0.36,progress))
+	if progress>=0.20 and replay_phase==0:
+		replay_phase=1
 		host.keyword_fx.combat(host,frame,"combat:"+str(host.game.state.round)+":"+str(host.frame_index))
 		host.combat_presentation=data.damaged
 		for c in data.damaged.left+data.damaged.right:
 			var token=combat_token(int(c.instance_id))
 			if token.is_empty(): continue
 			var previous=token.card
-			if previous.get("shield",false) and not c.shield: combat_popup(token,ExternalText.ui("ui_tavern_table.animate_combat.65f5ed513c85", "破盾"),Color("fff6b5"),duration*0.6)
-			elif int(c.health)<int(previous.health): combat_popup(token,"−"+host.Presentation.number(int(previous.health)-int(c.health)),Color("ffb5a0"),duration*0.6)
+			if previous.get("shield",false) and not c.shield: combat_popup(token,ExternalText.ui("ui_tavern_table.animate_combat.65f5ed513c85", "破盾"),Color("fff6b5"),0.2,0.55)
+			elif int(c.health)<int(previous.health): combat_popup(token,"−"+host.Presentation.number(int(previous.health)-int(c.health)),Color("ffb5a0"),0.2,0.55)
 			token.card=c; token.node.card=token.card; token.node.refresh_spell_body(); token.node.queue_redraw()
-			token.node.self_modulate=Color.WHITE
-			if int(c.health)<=0: create_tween().tween_property(token.node,"modulate:a",0.0,duration*0.2)
 		refresh_inspection()
-	)
-	sequence.tween_interval(duration*0.25)
-	sequence.tween_callback(func():
+	if replay_phase==1 and not reduced:
+		for token in cards:
+			if token.zone=="combat" and int(token.card.health)<=0:token.node.modulate.a=1.0-smoothstep(0.25,0.45,progress)
+	if progress>=0.45 and replay_phase==1:
+		replay_phase=2
 		var hover_id=int(hovered.card.instance_id) if not hovered.is_empty() else -1
 		host.combat_presentation=frame
 		host.show_history_until(int(frame.get("event_seq",host.game.state.event_seq)))
@@ -1171,6 +1217,7 @@ func animate_combat(frame: Dictionary) -> void:
 		for token in cards:
 			remove_child(token.node); token.node.queue_free()
 		cards=[]; hovered={}
+		hand_positions.clear()
 		var own_left=int(host.game.state.human_left)==Opponents.combat_player_id(host.game)
 		spawn_row(frame.right if own_left else frame.left,"combat",226,146,1062,Layout.CARD)
 		spawn_row(frame.left if own_left else frame.right,"combat",440,146,1062,Layout.CARD)
@@ -1182,26 +1229,33 @@ func animate_combat(frame: Dictionary) -> void:
 
 		host.keyword_fx.shown_events(host,frame)
 		restore_hover(pointer,hover_id,hover_time)
-		caption.text+=overflow_caption(frame)
-		var feedback={}
-		for e in data.feedback:
-			var name_value=host.registry.get_def(e.def_id).name
-			var kind={"death":ExternalText.ui("ui_tavern_table.animate_combat.7ac7d536e49c", "阵亡"),"deathrattle":ExternalText.ui("ui_tavern_table.animate_combat.6e6d5b407276", "亡语触发"),"summon":ExternalText.ui("ui_tavern_table.animate_combat.e9c752722972", "召唤"),"reborn":ExternalText.ui("ui_tavern_table.animate_combat.b5a9c20568b6", "复生"),"reward":ExternalText.ui("ui_tavern_table.animate_combat.91b7d4a452ec", "获得卡牌"),"reward_queued":ExternalText.ui("ui_tavern_table.animate_combat.7cf8f944c575", "手满待领取")}.get(e.kind,e.kind)
-			var description=name_value+" · "+kind
-			feedback[description]=int(feedback.get(description,0))+1
-			if e.kind in ["summon","reborn"]:
-				var token=combat_token(int(e.instance_id))
-				if not token.is_empty():
-					token.node.modulate.a=0.15
-					create_tween().tween_property(token.node,"modulate:a",1.0,duration*0.22)
-					combat_popup(token,kind,Color("9ae5ff"),duration*0.5)
-		var summaries=[]
-		for description in feedback:
-			var count=int(feedback[description])
-			summaries.append(description+" ×%d" % count if count>1 else description)
-		if not summaries.is_empty():caption.text+="\n"+"；".join(summaries)
-		caption.tooltip_text=caption.text
-	)
+		get_node("CombatCaption").text+=overflow_caption(frame)
+		show_combat_feedback(frame,true)
+	for popup in combat_popups:
+		var fraction=clampf((progress-popup.start)/popup.duration,0.0,1.0)
+		popup.node.position=popup.origin if reduced else popup.origin+Vector2.UP*32.0*ease(fraction,0.5)
+		popup.node.modulate.a=1.0-smoothstep(0.55,1.0,fraction)
+		if is_instance_valid(popup.get("summoned")):popup.summoned.modulate.a=1.0 if reduced else lerpf(0.15,1.0,smoothstep(0.45,0.67,progress))
+
+func show_combat_feedback(frame: Dictionary,animate: bool) -> void:
+	var caption=get_node("CombatCaption")
+	var feedback={}
+	var labels={"death":ExternalText.ui("ui_tavern_table.animate_combat.7ac7d536e49c", "阵亡"),"deathrattle":ExternalText.ui("ui_tavern_table.animate_combat.6e6d5b407276", "亡语触发"),"summon":ExternalText.ui("ui_tavern_table.animate_combat.e9c752722972", "召唤"),"reborn":ExternalText.ui("ui_tavern_table.animate_combat.b5a9c20568b6", "复生"),"reward":ExternalText.ui("ui_tavern_table.animate_combat.91b7d4a452ec", "获得卡牌"),"reward_queued":ExternalText.ui("ui_tavern_table.animate_combat.7cf8f944c575", "手满待领取")}
+	for event in frame.presentation.feedback:
+		var kind=labels.get(event.kind,event.kind)
+		var description=host.registry.get_def(event.def_id).name+" · "+kind
+		feedback[description]=int(feedback.get(description,0))+1
+		if animate and event.kind in ["summon","reborn"]:
+			var token=combat_token(int(event.instance_id))
+			if not token.is_empty():
+				combat_popup(token,kind,Color("9ae5ff"),0.45,0.5)
+				combat_popups[-1].summoned=token.node
+	var summaries=[]
+	for description in feedback:
+		var count=int(feedback[description])
+		summaries.append(description+" ×%d" % count if count>1 else description)
+	if not summaries.is_empty():caption.text+="\n"+"；".join(summaries)
+	caption.tooltip_text=caption.text
 func build_history() -> void:
 	action("法术记录 · %d" % host.visible_spell_history().size(),rect(640,0,228,44),host.open_spell_history,"SpellHistoryOpen")
 
@@ -1211,7 +1265,9 @@ func build_combat_keyword_hosts() -> void:
 		var slot=p.power_slots[i];var seat=Panel.new();seat.name="CombatPowerFX_"+str(slot.slot_id);seat.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		UISkin.panel(seat,"skill_seat");place(seat,rect(564+i*176,642,168,80))
 		var d=host.registry.get_def(slot.active_power_id);var art=TextureRect.new();art.texture=host.texture_for_path(host.registry.hero_power_art(slot.active_power_id));art.expand_mode=TextureRect.EXPAND_IGNORE_SIZE;art.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED;art.mouse_filter=Control.MOUSE_FILTER_IGNORE;seat.add_child(art);art.position=Vector2(8,18);art.size=Vector2(44,44)
-		var caption=host.label(str(d.name),12,BTheme.TEXT);caption.position=Vector2(55,24);caption.size=Vector2(106,46);caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;seat.add_child(caption)
+		var caption=host.label(str(d.name),12,BTheme.TEXT);caption.position=Vector2(55,18);caption.size=Vector2(102,46);caption.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART;caption.mouse_filter=Control.MOUSE_FILTER_IGNORE;seat.add_child(caption)
+		caption.clip_text=true;caption.max_lines_visible=2;caption.text_overrun_behavior=TextServer.OVERRUN_TRIM_ELLIPSIS;caption.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+		seat.mouse_filter=Control.MOUSE_FILTER_PASS;seat.tooltip_text=host.game.R132.description(host.game,p,int(slot.slot_id))
 		KeywordFX.attach_host(seat,host,{},slot)
 	var width=144.0/maxi(1,p.trinkets.size())
 	for i in p.trinkets.size():

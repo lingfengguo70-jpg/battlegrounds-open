@@ -23,6 +23,8 @@ static func times(engine,p: Dictionary,trigger_name: String) -> int:
 	for pair in [["battlecry","BG27_Reward_802"],["deathrattle","BG27_Reward_803"],["turn_end","BG24_Reward_130"]]:
 		if trigger_name==pair[0]:result+=engine.R135.active(engine,p,pair[1]).size()
 	return result
+static func battlecry_times(engine,p: Dictionary,card: Dictionary,activations: int=1,consume: bool=false) -> int:
+	return activations*times(engine,p,"battlecry")+engine.Dragons.extra_battlecry(engine,p,card,activations,consume)
 static func effects(engine,card: Dictionary) -> Array:
 	var definition=engine.play_definition(card)
 	
@@ -50,8 +52,8 @@ static func has_deathrattle(engine,card: Dictionary) -> bool:
 static func has_battlecry(engine,card: Dictionary) -> bool:
 	return effects(engine,card).any(func(e):return e.get("trigger","")=="battlecry")
 static func has_rally(engine,card: Dictionary,with_attack_target: bool=true) -> bool:
-	# Sin'dorei's legacy effect needs a defender selected by a real attack.
-	return effects(engine,card).any(func(e):return e.get("trigger","")=="rally" or with_attack_target and e.get("op","")=="remove_keywords") or engine.card_gifts(card).any(func(g):return int(g.id) in [8,22,31])
+	# Both legacy Rally effects require a defender selected by a real attack.
+	return effects(engine,card).any(func(e):return e.get("trigger","")=="rally" or with_attack_target and e.get("op","") in ["remove_keywords","steal_attack"]) or engine.card_gifts(card).any(func(g):return int(g.id) in [8,22,31])
 static func can_trigger_rally(engine,card: Dictionary) -> bool:
 	return not engine.content.get_def(card.def_id).get("rally_requires_attack",false) and has_rally(engine,card,false)
 static func adjacent_instances(board: Array,position: int) -> Array:

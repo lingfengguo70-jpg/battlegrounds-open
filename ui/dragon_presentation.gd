@@ -21,7 +21,11 @@ static func body(d: Dictionary,c: Dictionary,p: Dictionary,rich: bool=false) -> 
 			"rally_buff":lines.append(ExternalText.phrase("ui_dragon_presentation.body.6f7a8b9cad56", "每当另一条友方龙攻击，使其获得 %s/%s") % [number(int(e.get("attack",0))),number(int(e.get("health",0)))])
 			"attack_threshold_shield":lines.append(ExternalText.phrase("ui_dragon_presentation.body.7a8b9cadbe67", "一旦本随从攻击力达到 %d，获得圣盾") % int(e.get("amount",6)))
 			"spell_health":lines.append(ExternalText.phrase("ui_dragon_presentation.body.8b9cadbecf78", "进击 · 本局酒馆法术生命加成 %s") % number(int(e.get("amount",1))))
-			"whelps":lines.append("随机获取 %d 张多彩幼龙" % int(e.get("amount",1)))
+			"whelps":
+				var timing=""
+				if e.trigger=="turn_start":timing="每回合开始时，"
+				if e.trigger=="minion_played":timing="每打出 %d 张战吼随从牌，" % int(e.threshold)
+				lines.append(timing+"随机获取 %d 张多彩幼龙" % int(e.get("amount",1)))
 			"breath":lines.append(ExternalText.phrase("ui_dragon_presentation.body.adbecfd0e19a", "施放龙息"))
 			"deal_damage":lines.append(ExternalText.phrase("ui_dragon_presentation.body.becfd0e1f2ab", "进击 · 按攻击力打击目标和 1 个邻位"))
 			"breath_buff":lines.append(ExternalText.phrase("ui_dragon_presentation.body.cfd0e1f2a3bc", "使你的随从获得 %s/%s，龙与圣盾随从重复一次") % [number(int(e.get("attack",0))),number(int(e.get("health",0)))])
@@ -49,9 +53,12 @@ static func item(d: Dictionary,item: Dictionary,p: Dictionary={},round_number: i
 	var text=body(d,item,p,false)
 	for e in d.get("effects",[]):
 		if e.get("handler")=="round15" and e.get("op","")=="whelps" and int(e.get("threshold",0))>0:
+			text=text.trim_suffix("（还剩%d张！）" % int(e.threshold))
 			text+="\n"+ExternalText.phrase("ui_dragon_presentation.item.6f7a8b9cad01", "剩余 %d") % maxi(0,int(e.threshold)-int(item.get("battlecry_progress",0)))
 		if e.get("handler")=="round15" and e.get("op","")=="battlecry_extra":
-			text+="\n"+ExternalText.phrase("ui_dragon_presentation.item.7a8b9cadbe12", "本回合剩余次数 %d") % int(item.get("battlecry_charges",0))
+			var remaining=preload("res://domain/rules/dragon_rules.gd").drum_charges(item,e,round_number)
+			text=text.trim_suffix("（还剩%d个！）" % int(e.threshold))
+			text+="\n"+ExternalText.phrase("ui_dragon_presentation.item.7a8b9cadbe12", "本回合剩余次数 %d") % remaining
 	return text
 static func hero(engine,p: Dictionary) -> String:
 	for handler in ["TB_BaconShop_HP_064", "TB_BaconShop_HP_041f"]:

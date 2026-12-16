@@ -58,6 +58,7 @@ var frame_index: int=0
 var combat_presentation: Dictionary={}
 var playback_skipped: bool=false
 const BATTLE_RETURN_SECONDS=5.0
+const COMBAT_FRAME_SECONDS=1.15
 var battle_return_remaining: float=-1.0
 var battle_speed: float=1.0
 var ai_battle: bool=false
@@ -351,6 +352,7 @@ func start_match(hero: String) -> void:
 	game.state["ai_retry_action_budget"]=true
 	game.state["ai_composition_value_seats"]=range(1,8)
 	game.state["ai_replacement_value_seats"]=range(1,8)
+	if game.supports_recruit_model():game.state["ai_recruit_version"]=1
 	selected_board=-1; selected_spell=-1; power_target=false; active_choice=""; status_message=ExternalText.ui("ui_tavern_screen.start_match.cb73e9b902a1", "点击酒馆卡牌购买，点击手牌打出。")
 	in_match=true;frame_index=0;frame_accumulator=0;tick_accumulator=0;combat_presentation={};playback_skipped=false;battle_return_remaining=-1.0
 	render_match();maybe_round_start_autosave()
@@ -605,7 +607,7 @@ func _process(delta: float) -> void:
 		if undo_button:update_undo_button(undo_button)
 	keyword_fx.synchronize(game)
 	keyword_fx.prune(self)
-	keyword_fx.advance(delta,game.state.paused)
+	keyword_fx.advance(delta*battle_speed if game.state.phase=="combat" else delta,game.state.paused)
 	keyword_fx_choice()
 	if timing_enabled or OS.get_environment("BG_ROUND51_TIMING")=="1": record_stage("frame_interval",Time.get_ticks_usec()-int(delta*1000000.0))
 	if game.state.phase=="recruit":
@@ -633,15 +635,7 @@ func _process(delta: float) -> void:
 				var label_node=screen.find_child("BattleReturnCountdown",true,false)
 				if label_node:label_node.text=battle_return_text()
 		else:
-			frame_accumulator+=delta
-			var table=screen.get_node_or_null("TavernTable")
-			var window=table.playback_window if table else maxf(0.55,1.15/battle_speed)
-			var frames=game.state.get("combat_frames",[])
-			if frames.is_empty() or frame_accumulator>=window:
-				frame_accumulator=0
-				if frame_index<frames.size()-1:frame_index+=1
-				else:begin_battle_return()
-				render_match()
+			advance_combat_frame(delta)
 	maybe_round_start_autosave()
 func ai_living_seats() -> Array:
 	var seats: Array=[]
@@ -746,13 +740,7 @@ func advance_ai_battle(delta: float) -> void:
 		return
 	if game.state.phase=="combat":
 		if battle_return_remaining<0.0:
-			frame_accumulator+=delta
-			var frames=game.state.get("combat_frames",[])
-			if frames.is_empty() or frame_accumulator>=AI_FRAME_SECONDS:
-				frame_accumulator=0.0
-				if frame_index<frames.size()-1:frame_index+=1
-				else:battle_return_remaining=AI_BATTLE_RETURN_SECONDS
-				render_match()
+			advance_combat_frame(delta)
 			return
 		battle_return_remaining=maxf(0.0,battle_return_remaining-delta)
 		if battle_return_remaining<=0.0:
@@ -788,6 +776,15 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
 			get_viewport().set_input_as_handled();close_spell_history()
 		return
+	if in_match and game!=null and game.state.phase=="combat" and event is InputEventKey and event.pressed:
+		if event.alt_pressed or event.ctrl_pressed or event.meta_pressed or event.shift_pressed:return
+		if event.keycode==KEY_SPACE:
+			get_viewport().set_input_as_handled()
+			if not event.echo:command("pause")
+		elif game.state.paused and not ai_battle and event.keycode in [KEY_LEFT,KEY_RIGHT]:
+			get_viewport().set_input_as_handled()
+			step_combat(-1 if event.keycode==KEY_LEFT else 1)
+		return
 	if choice_target_cancellable() or in_match and game!=null and not game.state.players[0].choices.is_empty() and game.state.players[0].choices[0].get("from_hand",false):
 		if (event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed) or (event is InputEventKey and event.keycode==KEY_ESCAPE and event.pressed):
 			get_viewport().set_input_as_handled();command("cancel_choice");return
@@ -817,6 +814,11 @@ func command(kind: String,payload: Dictionary={}) -> void:
 	if kind=="continue" and (game==null or game.state.phase!="combat"):return
 	if ai_battle and kind not in ["pause","continue"]:return
 	if ai_battle and game!=null and bool(game.state.get("ai_battle_blocked",false)):return
+	if kind=="pause" and game!=null and game.state.phase=="combat":
+		var paused=act_with_playback(kind,payload)
+		var table=screen.get_node_or_null("TavernTable")
+		if paused.accepted and table:table.sync_playback_controls()
+		return
 	if kind=="undo":undo_last_operation();return
 	if kind not in ["play","fast_play","pause","tick"]:right_spell_intent=-1
 	if not pending_play.is_empty() and kind not in ["play","pause","tick"]: clear_pending_play()
@@ -868,11 +870,36 @@ func command(kind: String,payload: Dictionary={}) -> void:
 		fx_anchors.merge(keyword_fx_anchors(),true)
 		keyword_fx.events(self,game.events.slice(int(response.event_start),int(response.event_end)),fx_anchors)
 		consumption.feedback(game.events.slice(int(response.event_start),int(response.event_end)),fx_anchors)
+func frame_seconds() -> float:
+	return AI_FRAME_SECONDS if ai_battle else COMBAT_FRAME_SECONDS
+
+func advance_combat_frame(delta: float) -> void:
+	if game.state.paused:return
+	var frames=game.state.get("combat_frames",[])
+	frame_accumulator+=delta*(1.0 if ai_battle else battle_speed)
+	var table=screen.get_node_or_null("TavernTable")
+	if table and not frames.is_empty():table.update_combat_frame(minf(1.0,frame_accumulator/frame_seconds()))
+	if not frames.is_empty() and frame_accumulator<frame_seconds():return
+	frame_accumulator=0.0
+	if frame_index<frames.size()-1:frame_index+=1
+	else:begin_battle_return()
+	render_match()
+
+func step_combat(direction: int) -> void:
+	if ai_battle or game==null or game.state.phase!="combat" or not game.state.paused:return
+	if battle_return_remaining>=0.0 or history_open or ui_blocked() or direction not in [-1,1]:return
+	var next=frame_index+direction
+	if next<0 or next>=game.state.get("combat_frames",[]).size():return
+	frame_index=next
+	frame_accumulator=frame_seconds()
+	keyword_fx.active.clear()
+	render_match()
+
 func playback_label() -> String:
-	return ExternalText.ui("ui_tavern_screen.playback_label.d4ef5e962b7b", "播放 · 1倍") if battle_speed==1.0 else ExternalText.ui("ui_tavern_screen.playback_label.97c674d317dd", "播放 · 快放")
+	return ExternalText.ui("ui_tavern_screen.playback_label.d4ef5e962b7b", "播放 · 1倍") if battle_speed==1.0 else ExternalText.ui("ui_tavern_screen.playback_label.97c674d317dd", "播放 · 2倍")
 func toggle_playback_speed() -> void:
-	battle_speed=4.0 if battle_speed==1.0 else 1.0
-	
+	if ai_battle or battle_return_remaining>=0.0:return
+	battle_speed=2.0 if battle_speed==1.0 else 1.0
 	var speed_button=screen.find_child("Speed",true,false)
 	if speed_button: speed_button.text=playback_label()
 func battle_return_text() -> String:
@@ -884,6 +911,7 @@ func begin_battle_return() -> void:
 func skip_combat() -> void:
 	if game==null or game.state.phase!="combat" or battle_return_remaining>=0.0:return
 	begin_battle_return()
+	keyword_fx.active.clear()
 	playback_skipped=true; frame_accumulator=0
 	frame_index=maxi(0,game.state.get("combat_frames",[]).size()-1)
 	render_match()

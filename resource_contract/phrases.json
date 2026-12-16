@@ -1197,7 +1197,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "当前%d档奖励，再过%d轮可领取"
+      "fallback": "下次第%d档奖励，还有%d轮"
     },
     {
       "key": "domain_rules_round132_powers.slot_description.e6411cc205af",

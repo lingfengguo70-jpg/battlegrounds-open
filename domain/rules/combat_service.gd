@@ -292,6 +292,9 @@ static func resolve_deathrattles(engine,p: Dictionary,c: Dictionary,boards: Arra
 		if e.get("handler","")!="gift_deathrattle":preload("res://domain/rules/timewarp_minion_effects.gd").on_deathrattle_resolved(engine,p)
 	return spawned_instances
 static func frame(boards: Array,message: String,players: Array=[],engine=null) -> Dictionary:
+	if engine!=null and not engine.record_combat_frames:
+		if not message.is_empty():engine.combat_context.erase("overflow_counts")
+		return {"message":message}
 	var snapshot={"left":boards[0].duplicate(true),"right":boards[1].duplicate(true),"message":message}
 	if engine!=null:snapshot["event_seq"]=int(engine.state.event_seq)
 	# The before/damage snapshots belong to the same strike as the result.
@@ -311,6 +314,17 @@ static func frame(boards: Array,message: String,players: Array=[],engine=null) -
 					if engine.content.get_def(card.def_id).get("kind","")=="minion":
 						engine.printed_stats(card)
 	return snapshot
+static func next_attacker(board: Array,attacked: Dictionary) -> int:
+	# Positions change on either side's turn. A summoned body has its own instance id.
+	var first=-1
+	for i in board.size():
+		var card=board[i]
+		if int(card.attack)<=0 or int(card.health)<=0:continue
+		if first<0:first=i
+		if not attacked.has(card.instance_id):return i
+	if first>=0:attacked.clear()
+	return first
+
 static func fight(engine,a: Dictionary,b: Dictionary) -> Dictionary:
 	var players=[a,b]
 	var boards=[[],[]]
@@ -335,7 +349,7 @@ static func fight(engine,a: Dictionary,b: Dictionary) -> Dictionary:
 	engine.emit("CombatStarted",int(a.id),{"opponent":b.id,"capacities":capacities})
 	var side=0 if boards[0].size()>boards[1].size() else 1
 	if boards[0].size()==boards[1].size(): side=RNG.next(engine.state.streams,"combat",2)
-	var cursors=[0,0]
+	var attacked=[{},{}]
 	var strikes=0
 	var stalled=0
 	var target_stalls=0
@@ -354,20 +368,17 @@ static func fight(engine,a: Dictionary,b: Dictionary) -> Dictionary:
 			index=found
 			break
 		if immediate.is_empty():
-			if not boards[side].any(func(c):return int(c.attack)>0):
+			index=next_attacker(boards[side],attacked[side])
+			if index<0:
 				stalled+=1
 				if stalled>=2:break
 				side=1-side
 				continue
 			stalled=0
-			index=int(cursors[side])%boards[side].size()
-			while int(boards[side][index].attack)<=0:
-				index=(index+1)%boards[side].size()
 		var strikes_before=strikes
 		var attacker=boards[side][index]
 		var attacks=int(immediate.get("attack_count",1)) if not immediate.is_empty() else 2 if "WINDFURY" in attacker.keywords else 1
 		if not immediate.is_empty():engine.emit("ImmediateAttackStarted",int(attacker.owner),{"attacker":attacker.instance_id,"attack_count":attacks,"target_id":immediate.get("target_id",-1),"origin":immediate.get("origin","legacy")})
-		if immediate.is_empty():cursors[side]=index+1
 		for repeat_index in attacks:
 			if attacker not in boards[side] or boards[1-side].is_empty(): break
 			var taunts=[]; var targets=[]
@@ -380,7 +391,9 @@ static func fight(engine,a: Dictionary,b: Dictionary) -> Dictionary:
 			var forced=targets.filter(func(c):return int(c.instance_id)==int(immediate.get("target_id",-1)))
 			if immediate.has("target_id") and forced.is_empty():break
 			var target=forced[0] if not forced.is_empty() else targets[RNG.next(engine.state.streams,"combat",targets.size())]
+			if immediate.is_empty():attacked[side][attacker.instance_id]=true
 			attacker.keywords.erase("STEALTH")
+			engine.Dragons.on_friendly_attack(engine,players[side],attacker)
 			engine.Beasts.attack(engine,players[side],attacker)
 			engine.Quilboar.friendly_attack(engine,players[side],attacker)
 			engine.Aberrations.on_friendly_attack(engine,players[side],attacker)
@@ -388,7 +401,9 @@ static func fight(engine,a: Dictionary,b: Dictionary) -> Dictionary:
 				if e.get("op","")=="remove_keywords":
 					remove_bonus_keywords(engine,target)
 					engine.emit("RallyTriggered",int(attacker.owner),{"instance_id":attacker.instance_id})
-				if e.get("op","")=="steal_attack": Undead.local_buff(engine,attacker,int(target.attack)*int(e.amount),0)
+				if e.get("op","")=="steal_attack":
+					Undead.local_buff(engine,attacker,int(target.attack)*int(e.amount),0)
+					engine.emit("RallyTriggered",int(attacker.owner),{"instance_id":attacker.instance_id})
 			for e in engine.Triggers.effects(engine,attacker):
 				if e.get("trigger","")=="rally" and e.handler=="grow_self":
 					Undead.local_buff(engine,attacker,int(e.attack),int(e.health))
@@ -411,11 +426,7 @@ static func fight(engine,a: Dictionary,b: Dictionary) -> Dictionary:
 		elif immediate.is_empty():
 			target_stalls+=1
 			if target_stalls>=2:break
-		var still_index=boards[side].find(attacker)
-		if immediate.is_empty():
-			cursors[side]=still_index+1 if still_index>=0 else index
-			side=1-side
-		else:side=ordinary_side
+		side=1-side if immediate.is_empty() else ordinary_side
 	var winner=-1
 	if not boards[0].is_empty() and boards[1].is_empty(): winner=0
 	elif boards[0].is_empty() and not boards[1].is_empty(): winner=1
@@ -528,6 +539,7 @@ static func finish_strike(engine,players: Array,boards: Array,capacities: Array,
 	var message="%s → %s" % [engine.content.get_def(attacker.def_id).name,engine.content.get_def(target.def_id).name]
 	engine.emit("AttackResolved",int(attacker.owner),{"attacker":attacker.instance_id,"target":target.instance_id,"damage":damage})
 	var damaged=frame(boards,"",players,engine)
+	engine.Quilboar.after_attack(engine,players[side],attacker)
 	engine.Beasts.after_attack(engine,players[side],attacker)
 	engine.Combat132.after_attack(engine,players[side])
 	var feedback=cleanup(engine,boards,capacities,players,side)

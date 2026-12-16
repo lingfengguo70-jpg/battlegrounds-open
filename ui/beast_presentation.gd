@@ -27,7 +27,10 @@ static func body(d: Dictionary,c: Dictionary,p: Dictionary,rich: bool=false) -> 
 	var text=summon_body(d,p,rich)
 	for e in d.effects:
 		match str(e.get("op","")):
-			"behemoth":text=ExternalText.phrase("beast_presentation.deed0c6a781c", "说明待补充 · %d / %d") % [3*int(e.scale)*(1+int(c.get("behemoth_count",0))),int(c.get("behemoth_count",0))]
+			"behemoth":
+				var attack=preload("res://domain/rules/beast_rules.gd").behemoth_attack(c,e)
+				var count=int(c.get("behemoth_inherited",0))+int(c.get("behemoth_count",0))
+				text=ExternalText.phrase("beast_presentation.deed0c6a781c", "召唤野兽时使其获得 +%d 攻击力，已成长 %d 次") % [attack,count]
 			"lobster":text=ExternalText.phrase("beast_presentation.fe91001a5e34", "说明待补充 · %d / %d") % [2*int(e.scale)*(1+int(p.get("lobster_count",0))),int(e.scale)*(1+int(p.get("lobster_count",0)))]
 			"fishbait":text+="\n"+(ExternalText.phrase("ui_beast_presentation.body.dca970e72b7e", "说明待补充") if int(c.get("activated_round",-1))==int(p.get("presentation_round",-2)) else ExternalText.phrase("ui_beast_presentation.body.97fe8e74af3c", "说明待补充"))
 	if d.id in ["BG28_603t","BG28_603t_G"]:text+=ExternalText.phrase("ui_beast_presentation.body.f7cf7091423c", "\n说明待补充 · %d / %d") % [int(p.get("beetle_attack",0)),int(p.get("beetle_health",0))]
@@ -36,7 +39,7 @@ static func item(d: Dictionary,c: Dictionary,p: Dictionary={}) -> String:
 	var text=summon_body(d,p,true)
 	for e in d.effects:
 		match str(e.get("op","")):
-			"babyfood":text=ExternalText.phrase("beast_presentation.2992c9c3ed4e", "下次攻击 +%d") % (3*(1+int(c.get("babyfood_count",0))))
+			"babyfood":text=ExternalText.phrase("beast_presentation.2992c9c3ed4e", "野兽下次攻击时获得 +%d 攻击力") % (int(e.attack)*(1+int(c.get("babyfood_count",0))))
 			"anklet":text=ExternalText.phrase("beast_presentation.db3a5180c89c", "当前加成 +%d/+%d") % [1+int(c.get("anklet_count",0)),1+int(c.get("anklet_count",0))]
 			"duster":text+=ExternalText.phrase("ui_beast_presentation.item.76aa9fe9aba6", "\n再召唤%d个野兽") % (6-int(c.get("duster_count",0)))
 			"cat":text+=ExternalText.phrase("ui_beast_presentation.item.3621eecd55ee", "\n再阵亡%d个友军") % (7-int(c.get("cat_count",0)))

@@ -264,13 +264,12 @@ static func friendly_attack(engine,p: Dictionary,attacker: Dictionary) -> void:
  for c in U.board(engine,p).duplicate():
   for e in op_effects(engine,c,"attack_gem"):
    if c.instance_id!=attacker.instance_id:auto_gems(engine,p,attacker,int(e.amount),c)
+static func after_attack(engine,p: Dictionary,attacker: Dictionary) -> void:
+ if p.trinkets.is_empty() or not U.tribe(engine,attacker,"野猪人"):return
  for trinket in p.trinkets:
   for e in op_effects(engine,trinket,"jar"):
-   trinket["combat_uses"]=int(trinket.get("combat_uses",0))+1
-   if int(trinket.combat_uses)>=int(e.threshold):
-    trinket.combat_uses=0
-    for c in U.board(engine,p).duplicate():
-     if U.tribe(engine,c,"野猪人"):auto_gems(engine,p,c,int(e.amount),trinket)
+   for c in U.board(engine,p).duplicate():
+    if int(c.health)>0 and U.tribe(engine,c,"野猪人"):auto_gems(engine,p,c,int(e.amount),trinket)
 static func rally_attack(engine,p: Dictionary,attacker: Dictionary) -> void:
  if not engine.Triggers.has_rally(engine,attacker):return
  for c in U.board(engine,p).duplicate():

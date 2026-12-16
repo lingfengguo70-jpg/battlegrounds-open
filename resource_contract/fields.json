@@ -7302,7 +7302,7 @@
         },
         "text": {
           "type": "string",
-          "default": "潜行（攻击前避开普通攻击）。交战时吸取对方攻击",
+          "default": "潜行（攻击前避开普通攻击）。进击时获得目标攻击力 ×1",
           "nullable": true
         },
         "attack": {
@@ -7332,7 +7332,7 @@
         },
         "text": {
           "type": "string",
-          "default": "潜行（攻击前避开普通攻击）。交战时吸取对方攻击",
+          "default": "潜行（攻击前避开普通攻击）。进击时获得目标攻击力 ×2",
           "nullable": true
         },
         "attack": {
@@ -12522,7 +12522,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。可替代普通元素的三连材料，合成后保留圣盾",
+          "default": "圣盾（抵挡一次伤害）。普通或金色都能补足非时空元素的三连，优先用同名牌；合成保留圣盾",
           "nullable": true
         },
         "attack": {
@@ -12552,7 +12552,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。可替代普通元素的三连材料，合成后保留圣盾",
+          "default": "圣盾（抵挡一次伤害）。普通或金色都能补足非时空元素的三连，优先用同名牌；合成保留圣盾",
           "nullable": true
         },
         "attack": {
@@ -12702,7 +12702,7 @@
         },
         "text": {
           "type": "string",
-          "default": "每打出3个元素，吞食店内随从 ×1",
+          "default": "每打出3个元素，复制店内生命最高随从的攻血 ×1，不移除该随从",
           "nullable": true
         },
         "attack": {
@@ -12732,7 +12732,7 @@
         },
         "text": {
           "type": "string",
-          "default": "每打出3个元素，吞食店内随从 ×2",
+          "default": "每打出3个元素，复制店内生命最高随从的攻血 ×2，不移除该随从",
           "nullable": true
         },
         "attack": {
@@ -13602,7 +13602,7 @@
         },
         "text": {
           "type": "string",
-          "default": "攻击后：触发友方亡语 ×1",
+          "default": "己方进击随从攻击后：触发己方最左侧可用亡语 ×1",
           "nullable": true
         },
         "attack": {
@@ -13632,7 +13632,7 @@
         },
         "text": {
           "type": "string",
-          "default": "攻击后：触发友方亡语 ×2",
+          "default": "己方进击随从攻击后：触发己方最左侧可用亡语 ×2",
           "nullable": true
         },
         "attack": {
@@ -16252,7 +16252,7 @@
         },
         "text": {
           "type": "string",
-          "default": "按指定类别重置商店",
+          "default": "刷新酒馆，只供应酒馆法术",
           "nullable": true
         },
         "cost": {
@@ -19066,7 +19066,7 @@
         },
         "text": {
           "type": "string",
-          "default": "同名随从只需两张即可触发合成",
+          "default": "两张同名非金色随从就能合成；打出后通常改拿一张铸币牌，不再发现随从",
           "nullable": true
         }
       }
@@ -20244,7 +20244,7 @@
         },
         "text": {
           "type": "string",
-          "default": "每回合启动奖励转盘",
+          "default": "获得时转盘一次，以后每轮开始再转一次",
           "nullable": true
         },
         "cost": {
@@ -21468,7 +21468,7 @@
         },
         "text": {
           "type": "string",
-          "default": "友军攻击时：打出带进击的随从时多一次免费刷新",
+          "default": "己方进击随从每攻击一次，免费刷新次数 +1",
           "nullable": true
         },
         "cost": {
@@ -21732,7 +21732,7 @@
         },
         "text": {
           "type": "string",
-          "default": "己方龙 +4/+4",
+          "default": "每次出牌时，随机一条己方龙 +4/+4",
           "nullable": true
         },
         "cost": {
@@ -21798,7 +21798,7 @@
         },
         "text": {
           "type": "string",
-          "default": "增加战吼触发次数",
+          "default": "每回合首个战吼额外触发 2 次",
           "nullable": true
         },
         "cost": {
@@ -21820,7 +21820,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得时及每次回合开始：召唤幼龙 ×1",
+          "default": "获得时及每次回合开始：获得随机多彩幼龙 ×1",
           "nullable": true
         },
         "cost": {
@@ -22172,7 +22172,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得三级奖励牌",
+          "default": "获得一张第3档奖品牌；以后打出金色随从应得的三连奖励也改为这张牌",
           "nullable": true
         },
         "cost": {
@@ -23228,7 +23228,7 @@
         },
         "text": {
           "type": "string",
-          "default": "同名材料可提前合成",
+          "default": "两张同名非金色海盗就能合成；普通版和时空版不能混用",
           "nullable": true
         },
         "cost": {
@@ -23690,7 +23690,7 @@
         },
         "text": {
           "type": "string",
-          "default": "友军攻击时：若为野兽，攻击 +3，每次触发再多加3点",
+          "default": "己方野兽攻击时，攻击力 +4，以后每次再多加 4 点",
           "nullable": true
         },
         "cost": {
@@ -23866,7 +23866,7 @@
         },
         "text": {
           "type": "string",
-          "default": "友军攻击时：每累计2次，给每个己方野猪人贴宝石 ×1",
+          "default": "己方野猪人攻击后，给每个己方野猪人贴宝石 ×1",
           "nullable": true
         },
         "cost": {
@@ -24130,7 +24130,7 @@
         },
         "text": {
           "type": "string",
-          "default": "友军攻击时：攻击时获得圣盾，次数有限",
+          "default": "每场战斗中，己方龙的前 3 次攻击各为攻击者附加圣盾",
           "nullable": true
         },
         "cost": {
@@ -24152,7 +24152,7 @@
         },
         "text": {
           "type": "string",
-          "default": "战吼结算后：召唤幼龙 ×2",
+          "default": "获得时：获得随机多彩幼龙 ×2。每打出7张战吼随从牌：获得随机多彩幼龙 ×2",
           "nullable": true
         },
         "cost": {
@@ -24240,7 +24240,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得时及每回合开始：获得一张本轮可用的临时法术",
+          "default": "获得时及每回合开始：获得一张临时法术，刷新出标价1币的战吼随从；未用的法术在下轮招募结束时消失",
           "nullable": true
         },
         "cost": {
@@ -24906,7 +24906,7 @@
         },
         "text": {
           "type": "string",
-          "default": "持续强化店内随从",
+          "default": "本局店内随从 +1/+1，包括以后补入的随从",
           "nullable": true
         }
       }
@@ -24920,7 +24920,7 @@
         },
         "text": {
           "type": "string",
-          "default": "增加每轮刷新额度",
+          "default": "从下轮起，每轮多1次免费刷新",
           "nullable": true
         }
       }
@@ -24934,7 +24934,7 @@
         },
         "text": {
           "type": "string",
-          "default": "酒馆多供应一个随从",
+          "default": "本局酒馆有空位时多供应一个随从，额外随从 +2/+2",
           "nullable": true
         }
       }
@@ -24948,7 +24948,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得两张单体强化牌",
+          "default": "获得两张让一个随从 +2/+2 的法术",
           "nullable": true
         }
       }
@@ -24962,7 +24962,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得一张随机低费酒馆法术",
+          "default": "随机获得一个至少2费的酒馆法术",
           "nullable": true
         }
       }
@@ -24990,7 +24990,7 @@
         },
         "text": {
           "type": "string",
-          "default": "把店内商品换成更高星的牌",
+          "default": "店内商品换成高一星的同类牌，达到上限时换同星；没有候选则保留",
           "nullable": true
         }
       }
@@ -25046,7 +25046,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得1币，这张牌之后会返回手牌",
+          "default": "获得1币，本轮结束时此牌回手",
           "nullable": true
         }
       }
@@ -25088,7 +25088,7 @@
         },
         "text": {
           "type": "string",
-          "default": "己方战吼多结算一次",
+          "default": "本轮己方战吼多结算一次",
           "nullable": true
         }
       }
@@ -25102,7 +25102,7 @@
         },
         "text": {
           "type": "string",
-          "default": "按酒馆星级发现法术",
+          "default": "发现与当前酒馆同星级的酒馆法术",
           "nullable": true
         }
       }
@@ -25144,7 +25144,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得10张单体强化牌",
+          "default": "获得10张让一个随从 +2/+2 的法术",
           "nullable": true
         }
       }
@@ -25158,7 +25158,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发现高于酒馆一星的随从",
+          "default": "发现比当前酒馆高一星的随从，最高7星",
           "nullable": true
         }
       }
@@ -25186,7 +25186,7 @@
         },
         "text": {
           "type": "string",
-          "default": "随机将合适的友军变金",
+          "default": "随机选一个可变金的店内随从变金",
           "nullable": true
         }
       }
@@ -25200,7 +25200,7 @@
         },
         "text": {
           "type": "string",
-          "default": "收下全部商品并补货",
+          "default": "拿走店内全部商品并补货；手牌放不下的进入待领区",
           "nullable": true
         }
       }
@@ -25214,7 +25214,7 @@
         },
         "text": {
           "type": "string",
-          "default": "酒馆法术少付1币",
+          "default": "本轮购买酒馆法术少付1币",
           "nullable": true
         }
       }
@@ -25272,7 +25272,7 @@
         },
         "text": {
           "type": "string",
-          "default": "购买随从改为2币",
+          "default": "购买随从的基础报价改为2币",
           "nullable": true
         }
       }
@@ -25286,7 +25286,7 @@
         },
         "text": {
           "type": "string",
-          "default": "增加5次免费刷新及后续刷新额度",
+          "default": "立即增加5次免费刷新，以后每轮再加5次",
           "nullable": true
         }
       }
@@ -25328,7 +25328,7 @@
         },
         "text": {
           "type": "string",
-          "default": "领取前三档奖励",
+          "default": "依次从第1、2、3档各选一份奖励",
           "nullable": true
         }
       }
@@ -25342,7 +25342,7 @@
         },
         "text": {
           "type": "string",
-          "default": "随机施放10张法术",
+          "default": "随机获得10个不超过当前酒馆星级的法术，不自动施放",
           "nullable": true
         }
       }
@@ -26376,7 +26376,7 @@
         },
         "text": {
           "type": "string",
-          "default": "任务奖励：两张同名牌即可合成",
+          "default": "任务奖励：两张同名非金色随从就能合成；普通版和时空版不能混用",
           "nullable": true
         }
       }
@@ -28314,7 +28314,7 @@
         },
         "text": {
           "type": "string",
-          "default": "按指定类别重置商店",
+          "default": "刷新酒馆，只供应战吼随从，每个标价1币",
           "nullable": true
         }
       }
@@ -28328,7 +28328,7 @@
         },
         "text": {
           "type": "string",
-          "default": "领取三级奖励",
+          "default": "从第3档奖品中选一份",
           "nullable": true
         }
       }
@@ -29528,7 +29528,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得随机奖励牌",
+          "default": "按转盘启动时的奖励档位，随机获得2份奖品",
           "nullable": true
         }
       }
@@ -29542,7 +29542,7 @@
         },
         "text": {
           "type": "string",
-          "default": "随机一名友军获得另一友军的攻血",
+          "default": "随机一名友军复制另一名友军的攻血，提供者不变",
           "nullable": true
         }
       }
@@ -29556,7 +29556,7 @@
         },
         "text": {
           "type": "string",
-          "default": "把店内随从属性分给友军，随后补货",
+          "default": "有友军时，店内随从逐个移除，攻血分别给随机友军，再补货",
           "nullable": true
         }
       }
@@ -29570,7 +29570,7 @@
         },
         "text": {
           "type": "string",
-          "default": "随机强化场上或店内随从，命中非随从时停止",
+          "default": "每次随机给友军或店内随从 +10/+10，抽到英雄或店主就停止",
           "nullable": true
         }
       }
@@ -29584,7 +29584,7 @@
         },
         "text": {
           "type": "string",
-          "default": "随机使随从变金",
+          "default": "从可变金的店内随从中随机选1个变金",
           "nullable": true
         }
       }
@@ -29598,7 +29598,7 @@
         },
         "text": {
           "type": "string",
-          "default": "自动施放随机法术",
+          "default": "尝试自动施放4次随机酒馆法术，跳过无合法目标的法术",
           "nullable": true
         }
       }
@@ -32288,7 +32288,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合开始：启动奖励转盘",
+          "default": "回合开始：转动奖励转盘一次",
           "nullable": true
         },
         "tier": {
@@ -32326,7 +32326,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合开始：启动奖励转盘",
+          "default": "回合开始：转动奖励转盘一次，同一结果的效果翻倍，不重抽",
           "nullable": true
         },
         "tier": {
@@ -32592,7 +32592,7 @@
         },
         "text": {
           "type": "string",
-          "default": "友军阵亡时：同类累计阵亡3次，获得随机金色野兽 ×1",
+          "default": "己方此牌（含金色）每阵亡3次，获得随机金色野兽 ×1，星级不超过酒馆；出售不计",
           "nullable": true
         },
         "tier": {
@@ -32630,7 +32630,7 @@
         },
         "text": {
           "type": "string",
-          "default": "友军阵亡时：同类累计阵亡3次，获得随机金色野兽 ×2",
+          "default": "己方此牌（含金色）每阵亡3次，获得随机金色野兽 ×2，星级不超过酒馆；出售不计",
           "nullable": true
         },
         "tier": {
@@ -40984,7 +40984,7 @@
         },
         "text": {
           "type": "string",
-          "default": "增添英雄技能：同名随从只需两张即可触发合成",
+          "default": "增添英雄技能：两张同名非金色随从就能合成；打出后通常改拿一张铸币牌，不再发现随从",
           "nullable": true
         },
         "tier": {
@@ -54912,7 +54912,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。可替代普通元素的三连材料，合成后保留圣盾",
+          "default": "圣盾（抵挡一次伤害）。普通或金色都能补足非时空元素的三连，优先用同名牌；合成保留圣盾",
           "nullable": true
         },
         "attack": {
@@ -62556,7 +62556,7 @@
         },
         "text": {
           "type": "string",
-          "default": "起始技能：同名随从只需两张即可触发合成",
+          "default": "起始技能：两张同名非金色随从就能合成；打出后通常改拿一张铸币牌，不再发现随从",
           "nullable": true
         },
         "health": {
@@ -68450,7 +68450,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合开始：转动奖励转盘",
+          "default": "回合开始：转动奖励转盘一次",
           "nullable": true
         },
         "attack": {
@@ -68488,7 +68488,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合开始：转动奖励转盘",
+          "default": "回合开始：转动奖励转盘一次，同一结果的效果翻倍，不重抽",
           "nullable": true
         },
         "attack": {
@@ -78611,7 +78611,7 @@
         "%d",
         "%d"
       ],
-      "fallback": "当前%d档奖励，再过%d轮可领取"
+      "fallback": "下次第%d档奖励，还有%d轮"
     },
     "domain_rules_round132_powers.slot_description.e6411cc205af": {
       "format_tokens": [

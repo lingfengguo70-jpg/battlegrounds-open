@@ -120,8 +120,46 @@ static func requires_target(id: String) -> bool:
 	return SPECIAL_SPELLS.get(id, "") in ["rat_in_a_cage", "evolution", "chefs_choice", "goldenizer", "rite_of_atrocity", "story"]
 
 
+static func _needs_evolution_merge(engine, p: Dictionary, target: Dictionary) -> bool:
+	if target.get("gold_route", "") != "野兽" or p.board.size() <= 7:
+		return false
+	var remaining: Array = p.board.filter(func(card): return card.instance_id != target.instance_id)
+	return remaining.size() < p.board.size() and p.board.size() > engine.capacity(remaining)
+
+
+static func _merges_on_evolution(engine, p: Dictionary, target: Dictionary, id: String) -> bool:
+	if engine.triples_deferred():return false
+	var form: Dictionary = engine.prospective_card(id, int(p.id))
+	form.instance_id = target.instance_id
+	var ordered: Array = p.board + p.hand
+	ordered[engine.find_index(p.board, int(target.instance_id))] = form
+	var triples: Array = engine.triple_candidates(p, ordered, [])
+	return triples.any(func(triple): return form in triple.materials)
+
+
+# Also runs on restore, where the choice may already hold reserved copies.
+static func prepare_evolution_choice(engine, p: Dictionary, choice: Dictionary) -> bool:
+	var target: Dictionary = engine.find_target(p, int(choice.get("target_instance", -1)))
+	if target.is_empty():return false
+	if not _needs_evolution_merge(engine, p, target):return true
+	# Waiting discoveries draw only after the previous reservation is settled.
+	if choice.has("waiting_stock_discovery"):return true
+	for card in choice.options.duplicate():
+		if not _merges_on_evolution(engine, p, target, card.def_id):
+			engine.return_pool(card)
+			choice.options.erase(card)
+	return not choice.options.is_empty()
+
+
 static func valid_target(engine, p: Dictionary, id: String, target: Dictionary) -> bool:
 	match purchase_kind(id):
+		"evolution":
+			if not _needs_evolution_merge(engine, p, target):return true
+			var candidates: Array = engine.generation_candidates(p, {"tier": 6})
+			var available := candidates.filter(func(candidate): return int(engine.state.pool.get(candidate, 0)) > 0)
+			# Preview the same three options without rerolling the pool for a guaranteed triple.
+			var offers: Array = engine.draw_discovery_ids(available, engine.state.streams.duplicate())
+			return offers.any(func(candidate): return _merges_on_evolution(engine, p, target, candidate))
 		"goldenizer":
 			var definition: Dictionary = engine.content.get_def(str(target.get("def_id", "")))
 			var golden: Dictionary = engine.content.get_def(str(definition.get("golden_id", "")))

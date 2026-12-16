@@ -26,13 +26,13 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 4535,
-      "sha256": "d3ed94c67bc467f467cc3cd9ba501a696c2ead88875c14b646317137739e79d9"
+      "bytes": 6932,
+      "sha256": "c2876a3ad214bbd94d9ab90310e6de675f561c3bb8a5db27e9eadf56a1f06263"
     },
     {
       "path": "README.md",
-      "bytes": 2039,
-      "sha256": "44fb03c935016ceb0a2f0cb89111288a7a14101716652425256a564f7db55447"
+      "bytes": 4641,
+      "sha256": "a996f9433db2e4c3cf0f45e9b04ab1e407a32f14b02815c2f47a3fafc60aa5a0"
     },
     {
       "path": "RESOURCE_PACKS.md",
@@ -5631,8 +5631,8 @@
     },
     {
       "path": "content/packs/catalog.json",
-      "bytes": 1997054,
-      "sha256": "6664c2d89db44720614e5917c219aafae598b5deafcdc61b5883133c01b90e09"
+      "bytes": 1997534,
+      "sha256": "7513a8e479383b7bf51b4481275a3681a3ff2799e1367953fdf10cd1b4722b91"
     },
     {
       "path": "content/packs/hero_power_ui_bindings.json",
@@ -5641,8 +5641,8 @@
     },
     {
       "path": "content/packs/resource_schema.json",
-      "bytes": 2149319,
-      "sha256": "d4581c2339c348a2fdaa73c821f89a170d7352d4c61557046b11376f761be6b6"
+      "bytes": 2150935,
+      "sha256": "8fdfb73ca7c0d30663ab808ec20850d0ae51e8c46afd0a6e9c68d6d555f11b36"
     },
     {
       "path": "content/packs/round132_sources.json",
@@ -5741,8 +5741,8 @@
     },
     {
       "path": "domain/rules/beast_rules.gd",
-      "bytes": 22953,
-      "sha256": "605219c4fed94e1d93b738a1325bcccd890254b0fef01eaebb1faf5e58c59989"
+      "bytes": 23130,
+      "sha256": "a486dafcad6f86473a9c8302cda024c38093c7b927e2f07c28299a4cae82466c"
     },
     {
       "path": "domain/rules/beast_rules.gd.uid",
@@ -5801,8 +5801,8 @@
     },
     {
       "path": "domain/rules/combat_service.gd",
-      "bytes": 32278,
-      "sha256": "f9c57a49d71f56d2def26fac369a8ce725546895cab042c99ee6b19ca68514c2"
+      "bytes": 32826,
+      "sha256": "b7456b0d6f03a1614982afbcc1121ede57402b79a0d41471663e0d848100217d"
     },
     {
       "path": "domain/rules/combat_service.gd.uid",
@@ -5871,8 +5871,8 @@
     },
     {
       "path": "domain/rules/dragon_rules.gd",
-      "bytes": 19436,
-      "sha256": "d96b7d5be4336568a5bf751b4ce917e8709161c895191e0b93e13901bfc12f65"
+      "bytes": 18927,
+      "sha256": "d6e0af5f3f7d0c7ed5a99eb01f264c4938847f06efea8b5ed1ddb550ddf595a5"
     },
     {
       "path": "domain/rules/dragon_rules.gd.uid",
@@ -5951,8 +5951,8 @@
     },
     {
       "path": "domain/rules/match_engine.gd",
-      "bytes": 212658,
-      "sha256": "466fc5728d0233562fdbf24526195d02dfdc58677866c739a6440ae28f9084f6"
+      "bytes": 217747,
+      "sha256": "6d25a5459df86afb0bf0bb87c8b6ce8ab07ddbd96005b939899027ecdc0bee31"
     },
     {
       "path": "domain/rules/match_engine.gd.uid",
@@ -5981,8 +5981,8 @@
     },
     {
       "path": "domain/rules/naga_rules.gd",
-      "bytes": 24311,
-      "sha256": "d532cb55115778291ea01050854c99ac3c578234e93722c2119c07465ed81262"
+      "bytes": 24315,
+      "sha256": "e4e8e06d2e298636933dd1b20ed416b7b2015cb9eaca9ae249cba54040f3e2eb"
     },
     {
       "path": "domain/rules/naga_rules.gd.uid",
@@ -6011,8 +6011,8 @@
     },
     {
       "path": "domain/rules/quilboar_rules.gd",
-      "bytes": 27945,
-      "sha256": "76000c4882356f5737fbc56b79c2f8e2a337fa50b636ded7b51124492cce3c7c"
+      "bytes": 27979,
+      "sha256": "d06b57a3bf74953c3d4227905ebdc17b797cb992ca868c2cc24ce436abd6ab9f"
     },
     {
       "path": "domain/rules/quilboar_rules.gd.uid",
@@ -6021,8 +6021,8 @@
     },
     {
       "path": "domain/rules/recruit_payment.gd",
-      "bytes": 5832,
-      "sha256": "3c457affd957b9d511d9f11eb423225fdbda40859e8836f64f366ea405e7a055"
+      "bytes": 5837,
+      "sha256": "fa185091e1cd192b7a2062123f5e0ab8c15a9dec63c56478cde837d832186aa5"
     },
     {
       "path": "domain/rules/recruit_payment.gd.uid",
@@ -6041,8 +6041,8 @@
     },
     {
       "path": "domain/rules/round132_powers.gd",
-      "bytes": 72776,
-      "sha256": "faa342d9d21e32dba8969784f20a518249a5d214127f434512672b7303f74641"
+      "bytes": 72781,
+      "sha256": "0a42ad42a587d16ca727885e52413da03491cc21c29eb20c28ac4a49230a74f1"
     },
     {
       "path": "domain/rules/round132_powers.gd.uid",
@@ -6081,8 +6081,8 @@
     },
     {
       "path": "domain/rules/round134_prizes.gd",
-      "bytes": 23067,
-      "sha256": "1885dd0bcea6cfca8799345e2066e57a423e63d4010c1fe83b10fda98a170c13"
+      "bytes": 23231,
+      "sha256": "24cf3d134e2b5845f165bfe19462519eeb254a0b3f0984d259d928e9708f21e8"
     },
     {
       "path": "domain/rules/round134_prizes.gd.uid",
@@ -6321,8 +6321,8 @@
     },
     {
       "path": "domain/rules/timewarp_spells.gd",
-      "bytes": 28931,
-      "sha256": "7513edbfb3b0f9e8c87bd7db073da32c21b14ca24a333c99fd0a332c73eaa497"
+      "bytes": 30993,
+      "sha256": "b79e27bd84ca5f6b6745a68ff826291d447c8502b9b3b37f2c57f7c9fefc7b98"
     },
     {
       "path": "domain/rules/timewarp_spells.gd.uid",
@@ -6351,8 +6351,8 @@
     },
     {
       "path": "domain/rules/trigger_rules.gd",
-      "bytes": 4319,
-      "sha256": "5c98756276d1de2bd3ab4abd87c2959587a8b59ce4e3d2ee73f1426cef6578ac"
+      "bytes": 4568,
+      "sha256": "8a07682b880ff407fcbf843e5f81ea1d8b2a63a6f573f4b77a3f6a1de1583f2b"
     },
     {
       "path": "domain/rules/trigger_rules.gd.uid",
@@ -6411,8 +6411,8 @@
     },
     {
       "path": "resource_contract/fields.json",
-      "bytes": 2149319,
-      "sha256": "d4581c2339c348a2fdaa73c821f89a170d7352d4c61557046b11376f761be6b6"
+      "bytes": 2150935,
+      "sha256": "8fdfb73ca7c0d30663ab808ec20850d0ae51e8c46afd0a6e9c68d6d555f11b36"
     },
     {
       "path": "resource_contract/images.json",
@@ -6421,8 +6421,8 @@
     },
     {
       "path": "resource_contract/phrases.json",
-      "bytes": 74830,
-      "sha256": "9e450974075b38fafd7ec202880cba472dbcd53c89d30ce0172004ed2a101a76"
+      "bytes": 74824,
+      "sha256": "e95d9867f0520937180d07dbdc7585215c228152f7c9be0791e4807d16a8e15e"
     },
     {
       "path": "resource_contract/texts.json",
@@ -6451,8 +6451,8 @@
     },
     {
       "path": "ui/beast_presentation.gd",
-      "bytes": 4750,
-      "sha256": "cb59dd64ac9986153dbe3796168df37d9ffb0043e47d6b5b72d1eee2f3448d37"
+      "bytes": 4919,
+      "sha256": "282ca2295cf36ff6bbd8908360cded1319da23c130dfaa57c94bece45030ec7e"
     },
     {
       "path": "ui/beast_presentation.gd.uid",
@@ -6501,8 +6501,8 @@
     },
     {
       "path": "ui/dragon_presentation.gd",
-      "bytes": 6381,
-      "sha256": "895e91fef86c8f3a9b29748e43a9679a7b23f999eb034bdc2234a3917a3e216c"
+      "bytes": 6776,
+      "sha256": "53e14d40399387b288039e6d1e3976133bc2c51ed10036a542ddc951731ad9ea"
     },
     {
       "path": "ui/dragon_presentation.gd.uid",
@@ -6511,8 +6511,8 @@
     },
     {
       "path": "ui/dynamic_state_presentation.gd",
-      "bytes": 20487,
-      "sha256": "2470a240dd14b2fb24e158fd8bf86a8ce56c657e8f271bcc6454353bc7ccae89"
+      "bytes": 20457,
+      "sha256": "0d06209b8c2b389aca83ff17ffbaa512dcd6df78cd18e5e69d67227cf271cfb6"
     },
     {
       "path": "ui/dynamic_state_presentation.gd.uid",
@@ -6611,8 +6611,8 @@
     },
     {
       "path": "ui/menu_settings.gd",
-      "bytes": 20639,
-      "sha256": "4929a456a4d51f803949fea096086e31ca1ed440ced4a7d5d52c61db68a22ef8"
+      "bytes": 20768,
+      "sha256": "5a78fa496e46c6c2428ff7999eb54862353b1f927acdbb53a1192ecc12e25075"
     },
     {
       "path": "ui/menu_settings.gd.uid",
@@ -6651,8 +6651,8 @@
     },
     {
       "path": "ui/quilboar_presentation.gd",
-      "bytes": 6438,
-      "sha256": "f53c22ed5bd6d42cb7786ed5053ca9181f4ba1eefcec04d8b2e569fce52e0f0a"
+      "bytes": 6411,
+      "sha256": "96d03718883b4ef90eee78345ed6b9198dad07de1810a0bba4554b7377cd2e11"
     },
     {
       "path": "ui/quilboar_presentation.gd.uid",
@@ -6671,8 +6671,8 @@
     },
     {
       "path": "ui/round134_wheel.gd",
-      "bytes": 9412,
-      "sha256": "38446cf6cb6303d39c8ac81e65f353a87a0d2c790709f2a13f67c0a91cdbc36f"
+      "bytes": 12540,
+      "sha256": "06a44d5ca074419171abed342d82e087dc3f4d866578edcf8d816131cd9d9eba"
     },
     {
       "path": "ui/round134_wheel.gd.uid",
@@ -6712,7 +6712,7 @@
     {
       "path": "ui/round142_layout.gd",
       "bytes": 1510,
-      "sha256": "7f660658004cb519af2ed12d3ae4f234893a5e1af04673bde583f7f336b65b39"
+      "sha256": "eec92484dbc48d11bf9f536835a15a88a501639f3a0d4fc39f0db6607d20f9db"
     },
     {
       "path": "ui/round142_layout.gd.uid",
@@ -6791,8 +6791,8 @@
     },
     {
       "path": "ui/tavern_screen.gd",
-      "bytes": 123223,
-      "sha256": "052a4ebce72d0a162d851487ad5b5d4abd81552b877e6bceedf1c3efc59773c6"
+      "bytes": 124625,
+      "sha256": "f0181ed9b6005d05ad868d6d8829c3a41641b8c7d1447863e2e308776c4a13c6"
     },
     {
       "path": "ui/tavern_screen.gd.uid",
@@ -6801,8 +6801,8 @@
     },
     {
       "path": "ui/tavern_table.gd",
-      "bytes": 90876,
-      "sha256": "bfe9d8e4dc61206fa17b85f8a6fe262c26316542aca2f0c06748bf203ddb04d2"
+      "bytes": 94649,
+      "sha256": "df7bc8cd98276f2ffd358460f664d9e1963c0880e1f429cdf1065150331a5399"
     },
     {
       "path": "ui/tavern_table.gd.uid",

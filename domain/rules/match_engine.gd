@@ -71,6 +71,7 @@ var draining_effects: bool=false
 const Creation=preload("res://domain/rules/undead_creation.gd")
 const Undead=preload("res://domain/rules/undead_rules.gd")
 var combat_context: Dictionary={}
+var record_combat_frames: bool=true
 var effect_target: Dictionary={}
 var effect_source: Dictionary={}
 var resolution_phase: String=""
@@ -84,6 +85,7 @@ const Continuation=preload("res://domain/rules/action_continuation.gd")
 var settlement_depth: int=0
 var checking_triples: bool=false
 var ai_turn_reports: Array=[]
+var ai_recruit_models: Dictionary={}
 func auto_play_args(p: Dictionary,card: Dictionary) -> Dictionary:
 	var args={"instance_id":card.instance_id,"index":p.board.size()}
 	var d=play_definition(card)
@@ -533,7 +535,6 @@ func receive_card(p: Dictionary,card: Dictionary,source: Dictionary={},discovere
 	R133.acquired(self,p,card,ticket_fact)
 	check_triples(p)
 	Pirates.obtained(self,p,card)
-	Dragons.on_obtain(self,p,card)
 	Aberrations.on_obtain_deity_bonus(self,p,card)
 	if not buddy_gem_copy:Buddies.after_card_received(self,p,card)
 	return result
@@ -812,6 +813,7 @@ func _apply_command(p: Dictionary,kind: String,args: Dictionary) -> String:
 		if destructive and Continuation.request(self,p,target,action,{"kind":"command","command":kind,"payload":args}):return ""
 	if kind=="continue":
 		if int(p.id)!=0 or state.phase!="combat":return "WRONG_PHASE"
+		state.paused=false
 		next_round();return ""
 	if kind=="pause" and state.phase=="combat":
 		if int(p.id)!=0:return "NOT_HOST"
@@ -946,17 +948,7 @@ func _apply_command(p: Dictionary,kind: String,args: Dictionary) -> String:
 		ai_turn_reports=[]
 		for i in range(1,8):
 			if not state.players[i].alive:continue
-			var action_limit=int(state.get("ai_action_limit",45))
-			var seat_report: Dictionary=run_ai(i,action_limit,int(state.get("ai_choice_limit",128)))
-			var total_actions=int(seat_report.get("actions",0))
-			var total_choices=int(seat_report.get("choices",0))
-			while bool(state.get("ai_retry_action_budget",false)) and bool(seat_report.get("stalled",false)) and str(seat_report.get("reason",""))=="ACTION_BUDGET" and action_limit<10000:
-				action_limit=mini(10000,maxi(action_limit+1,action_limit*2))
-				seat_report=run_ai(i,action_limit,int(state.get("ai_choice_limit",128)))
-				total_actions+=int(seat_report.get("actions",0))
-				total_choices+=int(seat_report.get("choices",0))
-			seat_report.actions=total_actions
-			seat_report.choices=total_choices
+			var seat_report=run_ai_turn(i)
 			ai_turn_reports.append(seat_report)
 			if bool(state.get("ai_battle",false)) and bool(seat_report.get("stalled",false)):
 				return "AI_OPPONENT_"+str(seat_report.get("reason","STALLED"))
@@ -1050,7 +1042,6 @@ func _apply_command(p: Dictionary,kind: String,args: Dictionary) -> String:
 			Naga.recruit_entered(self,p,card)
 			Kwnum.on_minion_played(self,p,card)
 			R16.on_minion_played(self,p,card)
-			Dragons.on_card_used(self,p,card)
 			Mechs.on_minion_played(self,p,card)
 			Kwnum.on_board_full(self,p)
 			trigger(p,"minion_played",card)
@@ -1393,7 +1384,10 @@ func run_effects(p: Dictionary,card: Dictionary,trigger_name: String,subject: Di
 		for spec in choices:effect(p,spec,card,card)
 	var repeated=[]
 	var sale_target=Fish.learned_sale_target(self,p,card) if trigger_name=="battlecry" and Fish.learned_sale(self,card) else -2
-	var times=Triggers.times(self,p,trigger_name) if override_times<0 else override_times
+	var times=override_times
+	if times<0:
+		if trigger_name=="battlecry" and not selected.is_empty():times=Triggers.battlecry_times(self,p,card,1,true)
+		else:times=Triggers.times(self,p,trigger_name)
 	for unused in times: repeated.append_array(selected.duplicate(true))
 	if not selected.is_empty() and trigger_name=="battlecry":
 		count_trigger(p,trigger_name,times)
@@ -1427,7 +1421,8 @@ func run_effects(p: Dictionary,card: Dictionary,trigger_name: String,subject: Di
 func repeat_battlecry(p: Dictionary,card: Dictionary,amount: int,drain: bool=true) -> void:
 	var previous_target=effect_target
 	effect_target={}
-	run_effects(p,card,"battlecry",{},drain,amount*Triggers.times(self,p,"battlecry"))
+	var times=Triggers.battlecry_times(self,p,card,amount,true) if Triggers.has_battlecry(self,card) else 0
+	run_effects(p,card,"battlecry",{},drain,times)
 	effect_target=previous_target
 func effect_job(p: Dictionary,card: Dictionary,spec: Dictionary,target: Dictionary,phase: String) -> Dictionary:
 	return {"owner":int(p.id),"source_instance":int(card.instance_id),"target":card,"source":card,"effect_target":target,"bindings":{"target":queued_binding(card),"source":queued_binding(card),"effect_target":queued_binding(target)},"spec":spec.duplicate(true),"root_action_id":state.get("active_root",cause),"trigger":spec.trigger,"resolution_phase":phase}
@@ -1657,17 +1652,17 @@ func grant_gold(p: Dictionary,card: Dictionary,selected_route: String="") -> voi
 	emit("GoldenRouteGranted",int(p.id),{"instance_id":card.instance_id,"route":card.gold_route})
 func tavern_spell_pool(p: Dictionary) -> Array:
 	return content.pool("spell",state.enabled_tribes,true,mini(int(p.tier),max_tavern_tier(p)))
+func triples_deferred() -> bool:
+	return checking_triples or resolution_phase=="turn_end" or state.phase=="combat" or state.has("recruit_end_pending") or int(state.get("triples_deferred_round",-1))>=int(state.round)
 func check_triples(p: Dictionary) -> void:
 	# End receipts stay settled, but their ordinary materials must still fight.
 	# State-backed protection survives effect queues, end barriers and saves.
-	if checking_triples or resolution_phase=="turn_end" or state.phase=="combat" or state.has("recruit_end_pending") or int(state.get("triples_deferred_round",-1))>=int(state.round):return
+	if triples_deferred():return
 	checking_triples=true
 	_check_triples(p)
 	checking_triples=false
-func _check_triples(p: Dictionary) -> void:
+func triple_candidates(p: Dictionary,ordered: Array,surprises: Array) -> Array:
 	var groups={}
-	var surprises=[]
-	var ordered=p.board+p.hand
 	for card in ordered:
 		if CardLock.locked(self,p,card):continue
 		var definition=content.get_def(card.def_id)
@@ -1697,6 +1692,11 @@ func _check_triples(p: Dictionary) -> void:
 		for i in mini(a.order.size(),b.order.size()):
 			if a.order[i]!=b.order[i]:return a.order[i]<b.order[i]
 		return str(a.base)<str(b.base))
+	return candidates
+
+func _check_triples(p: Dictionary) -> void:
+	var surprises=[]
+	var candidates=triple_candidates(p,p.board+p.hand,surprises)
 	for selected in candidates.slice(0,1):
 		var id=selected.base;var materials=selected.materials
 		var merged=make_card(content.get_def(id).golden_id,int(p.id))
@@ -1728,7 +1728,8 @@ func _check_triples(p: Dictionary) -> void:
 				if not normal_effects.is_empty() and not golden_effects.is_empty():
 					var growth=int(c.scaling_total)-int(normal_effects[0].amount)
 					merged["scaling_total"]=int(merged.get("scaling_total",golden_effects[0].amount))+growth
-			merged["behemoth_count"]=int(merged.get("behemoth_count",0))+int(c.get("behemoth_count",0))
+			if int(c.get("behemoth_count",0))>0:
+				merged["behemoth_inherited"]=int(merged.get("behemoth_inherited",0))+int(c.behemoth_count)
 			for key in ["parrot_damage","pirate_spent","pirate_obtained","timewarp_phalanx_plays","carrier_upgrades","colossus_gold_spent"]:
 				if c.has(key):merged[key]=maxi(int(merged.get(key,0)),int(c[key]))
 			if c.get("parrot_done",false):merged["parrot_done"]=true
@@ -1847,6 +1848,11 @@ func resolve_discovery(p: Dictionary,pool: Array,kind: String,amount: int=1,sour
 			Choices.enqueue(self,p,choice,previous)
 			emit("ChoiceOpened",int(p.id),{"kind":kind,"marked":marked})
 			if stock:return
+func draw_discovery_ids(candidates: Array,streams: Dictionary) -> Array:
+	var ids=[]
+	while not candidates.is_empty() and ids.size()<3:
+		ids.append(candidates.pop_at(RNG.next(streams,"choice",candidates.size())))
+	return ids
 func fill_discovery_options(p: Dictionary,choice: Dictionary,candidates: Array,marked: bool,stock: bool) -> void:
 	if choice.kind=="r13_gift" or choice.damage_source.get("discover_dark_gifts",false):
 		for option in preload("res://domain/rules/timewarp_minion_effects.gd").gift_discovery_options(self,p,candidates):
@@ -1855,8 +1861,7 @@ func fill_discovery_options(p: Dictionary,choice: Dictionary,candidates: Array,m
 			card["r13_gift_id"]=int(option.gift_id)
 			choice.options.append(card)
 		return
-	while not candidates.is_empty() and choice.options.size()<3:
-		var id=candidates.pop_at(RNG.next(state.streams,"choice",candidates.size()))
+	for id in draw_discovery_ids(candidates,state.streams):
 		if stock:state.pool[id]-=1
 		var card=make_card(id,int(p.id),1 if stock else 0)
 		Quilboar.reward_metadata(card,choice.damage_source)
@@ -1888,7 +1893,8 @@ func advance_discovery_queue(p: Dictionary) -> void:
 					p.choices.pop_front()
 					Choices.enqueue(self,p,updated,choice)
 				return
-		if gold_target_choice or (choice.kind=="timewarp_evolution" and find_target(p,int(choice.get("target_instance",-1))).is_empty()) or (choice.kind==Zerus.CHOICE and Zerus.source(self,p,choice).is_empty()):
+		var invalid_evolution=choice.kind=="timewarp_evolution" and not TimewarpSpells.prepare_evolution_choice(self,p,choice)
+		if gold_target_choice or invalid_evolution or (choice.kind==Zerus.CHOICE and Zerus.source(self,p,choice).is_empty()):
 			for card in Choices.reserved_cards(choice):return_pool(card)
 			p.choices.pop_front()
 			emit("DiscoveryTargetMissing",int(p.id),{"kind":choice.kind,"session_id":choice.get("session_id","")})
@@ -1988,6 +1994,16 @@ const AI_GEM_GROWER := "BG33_885"
 const AI_GEM_WARLORD := "BG33_884"
 const AI_GEM_SHAMAN := "BG35_431"
 const AI_DRAKKARI := "BG26_ICC_901"
+const RECRUIT_PROFILE := "2a7134b042ca41bc342449da990a0bd59b6ef5116e094a3a42beae6dfc1fee18"
+const RECRUIT_V1 := {"tier":4,"keyword":1,"recurring":9,"deathrattle":0,"partner":8,"tribe":0,"pair":8}
+
+func supports_recruit_model() -> bool:
+	return content.pack.rules_version=="s15.1.0-v78" and content.numeric_profile_hash==RECRUIT_PROFILE
+
+func recruit_model(pid: int) -> Dictionary:
+	if ai_recruit_models.has(pid):return ai_recruit_models[pid]
+	if pid>0 and pid<8 and state.get("ai_recruit_version",0)==1 and not state.get("ai_battle",false) and supports_recruit_model():return RECRUIT_V1
+	return {}
 
 func ai_feature_enabled(card: Dictionary,key: String) -> bool:
 	var seats_key=key+"_seats"
@@ -1995,7 +2011,60 @@ func ai_feature_enabled(card: Dictionary,key: String) -> bool:
 	return bool(state.get(key,AI_FEATURE_DEFAULTS.get(key,true)))
 func ai_uses_reference_value(card: Dictionary) -> bool:
 	return ai_feature_enabled(card,"ai_reference_value")
+func ai_triple_ready(p: Dictionary,card: Dictionary) -> bool:
+	if triples_deferred() or p.hand.size()>=int(content.rules.hand_limit):return false
+	var candidates=triple_candidates(p,p.board+p.hand+[card],[])
+	return not candidates.is_empty() and card in candidates[0].materials
+
+func ai_triple_purchase(p: Dictionary) -> Dictionary:
+	var best={}
+	var score=-1
+	for card in p.shop:
+		var definition=content.get_def(card.def_id)
+		if definition.kind!="minion" or not Payment.buy(self,state.players[int(p.id)],card).available:continue
+		if not ai_triple_ready(p,card):continue
+		var value=ai_minion_value(card,definition)
+		if value>score:score=value;best=card
+	return {} if best.is_empty() else {"kind":"buy","payload":{"instance_id":best.instance_id}}
+
+func ai_recruit_value(card: Dictionary,definition: Dictionary,replaced: int,model: Dictionary) -> int:
+	var player=state.players[int(card.owner)]
+	var allies=player.board+player.hand
+	var body=stats(card)
+	var tier=int(card.get("damage_star",definition.get("tier",1)))
+	var value=body.x+body.y+int(model.tier)*tier
+	if definition.get("golden",false):value+=6
+	for keyword in keywords(card):
+		if keyword in ["DIVINE_SHIELD","REBORN","WINDFURY","VENOMOUS"]:value+=int(model.keyword)
+		elif keyword=="TAUNT":value+=2
+	var effects=Triggers.effects(self,card)
+	if effects.any(func(effect):return effect.get("trigger","") in ["turn_end","turn_start","rally"]):value+=int(model.recurring)
+	if effects.any(func(effect):return effect.get("trigger","")=="deathrattle"):value+=int(model.deathrattle)
+	var types=card_types(card)
+	var matching=0
+	var pair=false
+	var partners=0
+	var family=Timewarp.effective_base(self,card)
+	for ally in allies:
+		if int(ally.instance_id) in [int(card.instance_id),replaced]:continue
+		var other=content.get_def(ally.def_id)
+		if other.kind!="minion":continue
+		var other_family=Timewarp.effective_base(self,ally)
+		if family==other_family and not definition.get("golden",false) and not other.get("golden",false) and Timewarp.is_timewarped(self,card)==Timewarp.is_timewarped(self,ally) and not CardLock.locked(self,player,ally):pair=true
+		var other_types=card_types(ally)
+		if not types.is_empty() and not other_types.is_empty() and ("全部种族" in types or "全部种族" in other_types or types.any(func(tribe):return tribe in other_types)):matching+=1
+		for timing in Triggers.AURAS:
+			var aura=Triggers.AURAS[timing]
+			if other_family==aura and effects.any(func(effect):return effect.get("trigger","")==timing):partners+=1
+			if family==aura and Triggers.effects(self,ally).any(func(effect):return effect.get("trigger","")==timing):partners+=1
+	var composition=ai_composition_bonus(card,definition,allies,replaced)
+	value+=int(model.partner)*(mini(partners,3)+roundi(composition/6.0))
+	value+=int(model.tribe)*mini(matching,4)
+	return value+int(model.pair) if pair else value
+
 func ai_minion_value(card: Dictionary,d: Dictionary,replaced_instance: int=-1) -> int:
+	var model=recruit_model(int(card.owner))
+	if not model.is_empty():return ai_recruit_value(card,d,replaced_instance,model)
 	var minion_stats := stats(card)
 	var value=minion_stats.x+minion_stats.y+int(d.get("tier",1))
 	var reference=ai_uses_reference_value(card)
@@ -2073,6 +2142,8 @@ func ai_choice_index(p: Dictionary) -> int:
 func ai_choice_option_score(p: Dictionary,choice: Dictionary,index: int) -> int:
 	var option=choice.options[index]
 	if not option is Dictionary:return 0
+	if choice.kind=="triple" and option.has("def_id") and not recruit_model(int(p.id)).is_empty():
+		return ai_card_score(option,p)+(30 if ai_triple_ready(p,option) else 0)
 	var id=str(option.get("def_id",option.get("reward_id",option.get("id",""))))
 	if content.definitions.has(id):return ai_card_score(prospective_card(id,int(p.id)),p)
 	if choice.kind=="quest_offer":return 1000-int(option.get("threshold",1000))
@@ -2155,6 +2226,8 @@ func ai_best_play_target(p: Dictionary,card: Dictionary,d: Dictionary) -> int:
 		if legal.any(func(existing):return int(existing.instance_id)==int(target.instance_id)):continue
 		var args={"instance_id":card.instance_id,"target_id":target.instance_id}
 		if validate_hand_play(p,args)!="":continue
+		if spell and d.id=="BG30_804" and target.get("gold_route","")=="野兽" and p.board.size()>7:
+			if not preview_action(int(p.id),"play",args).accepted:continue
 		if sacrifice and not ai_sacrifice_worthwhile(p,card,d,target):continue
 		legal.append(target)
 	return ai_best_target(card,d,legal)
@@ -2205,11 +2278,14 @@ func ai_hand_play_payload(p: Dictionary,card: Dictionary,d: Dictionary) -> Dicti
 func ai_best_hand_play(p: Dictionary) -> Dictionary:
 	var spells=p.hand.filter(func(c):return content.get_def(str(c.get("def_id",""))).get("kind","")=="spell")
 	var minions=p.hand.filter(func(c):return content.get_def(str(c.get("def_id",""))).get("kind","")=="minion")
-	spells.sort_custom(func(a,b):return ai_card_score(a,p)>ai_card_score(b,p))
-	minions.sort_custom(func(a,b):return ai_card_score(a,p)>ai_card_score(b,p))
-	for c in spells+minions:
-		var args=ai_hand_play_payload(p,c,play_definition(c))
-		if not args.is_empty():return {"kind":"play","payload":args}
+	for cards in [spells,minions]:
+		if cards.size()>1:
+			var scores={}
+			for card in cards:scores[card.instance_id]=ai_card_score(card,p)
+			cards.sort_custom(func(left,right):return scores[left.instance_id]>scores[right.instance_id])
+		for card in cards:
+			var args=ai_hand_play_payload(p,card,play_definition(card))
+			if not args.is_empty():return {"kind":"play","payload":args}
 	return {}
 func ai_weakest_board_card(p: Dictionary) -> Dictionary:
 	var weakest={}
@@ -2220,22 +2296,27 @@ func ai_weakest_board_card(p: Dictionary) -> Dictionary:
 	return weakest
 func ai_best_hand_replacement(p: Dictionary) -> Dictionary:
 	if p.board.is_empty() or p.hand.is_empty() or R134.sale_blocked(p):return {}
+	var options=[]
+	for card in p.hand:
+		var definition=play_definition(card)
+		if definition.get("kind","")=="minion" and int(card.get("grave_round",0))!=int(state.round):
+			options.append({"card":card,"definition":definition})
+	if options.is_empty():return {}
 	var margin=4 if ai_feature_enabled({"owner":p.id},"ai_replacement_value") else 0
-	var candidates=p.board.duplicate()
-	candidates.sort_custom(func(a,b):
-		var a_value=ai_minion_value(a,content.get_def(a.def_id))
-		var b_value=ai_minion_value(b,content.get_def(b.def_id))
-		return a_value<b_value if a_value!=b_value else p.board.find(a)<p.board.find(b))
-	for victim in candidates:
+	var candidates=[]
+	for index in p.board.size():
+		var card=p.board[index]
+		candidates.append({"index":index,"value":ai_minion_value(card,content.get_def(card.def_id))})
+	candidates.sort_custom(func(left,right):return left.index<right.index if left.value==right.value else left.value<right.value)
+	for candidate in candidates:
+		var victim=p.board[candidate.index]
 		var after_sale=p.duplicate()
 		after_sale.board=p.board.filter(func(other):return int(other.instance_id)!=int(victim.instance_id))
 		if after_sale.board.size()>=capacity(after_sale.board):continue
-		var threshold=ai_minion_value(victim,content.get_def(victim.def_id))+margin
-		for c in p.hand:
-			var d=play_definition(c)
-			if d.get("kind","")!="minion" or int(c.get("grave_round",0))==int(state.round):continue
-			if ai_minion_value(c,d,int(victim.instance_id))<=threshold:continue
-			if not ai_hand_play_payload(after_sale,c,d).is_empty():
+		var threshold=candidate.value+margin
+		for option in options:
+			if ai_minion_value(option.card,option.definition,int(victim.instance_id))<=threshold:continue
+			if not ai_hand_play_payload(after_sale,option.card,option.definition).is_empty():
 				return {"kind":"sell","payload":{"instance_id":victim.instance_id}}
 	return {}
 
@@ -2317,6 +2398,7 @@ func run_ai(pid: int,action_limit: int=45,choice_limit: int=128) -> Dictionary:
 				elif R13Items.available(self,p,category) and not p.trinkets.any(func(t):return t.get("slot_size",t.size)==category):
 					action={"kind":"open_choice","payload":{"category":category}}
 				if not action.is_empty(): break
+		if action.is_empty() and not recruit_model(pid).is_empty():action=ai_triple_purchase(p)
 		if action.is_empty() and not p.hand.is_empty():action=ai_best_hand_play(p)
 		if action.is_empty() and not p.hand.is_empty() and p.board.size()>=Special.capacity(p.board):action=ai_best_hand_replacement(p)
 		if action.is_empty():
@@ -2410,6 +2492,21 @@ func run_ai(pid: int,action_limit: int=45,choice_limit: int=128) -> Dictionary:
 		report.stalled=true;report.reason="ACTION_BUDGET"
 	return report
 
+func run_ai_turn(pid: int) -> Dictionary:
+	var action_limit=int(state.get("ai_action_limit",45))
+	var choice_limit=int(state.get("ai_choice_limit",128))
+	var report=run_ai(pid,action_limit,choice_limit)
+	var actions=int(report.actions)
+	var choices=int(report.choices)
+	while state.get("ai_retry_action_budget",false) and report.stalled and report.reason=="ACTION_BUDGET" and action_limit<10000:
+		action_limit=mini(10000,maxi(action_limit+1,action_limit*2))
+		report=run_ai(pid,action_limit,choice_limit)
+		actions+=int(report.actions)
+		choices+=int(report.choices)
+	report.actions=actions
+	report.choices=choices
+	return report
+
 func run_ai_match(max_steps: int=10000,retry_action_budget: bool=false) -> Dictionary:
 	state["ai_retry_action_budget"]=retry_action_budget
 	var report={"status":"finished","seed":int(state.get("seed",0)),"steps":0,"rounds":0,"rejected_commands":0,"ai_actions":0,"ai_choices":0,"seat_actions":{},"seat_choices":{},"seat_rejections":{},"reason":"","seat_stalls":[]}
@@ -2420,7 +2517,7 @@ func run_ai_match(max_steps: int=10000,retry_action_budget: bool=false) -> Dicti
 		if phase=="recruit":
 			var host_report={"actions":0,"choices":0,"rejected":0,"stalled":false,"reason":"","last_action":{},"rejection":{}}
 			if state.players[0].alive:
-				host_report=run_ai(0)
+				host_report=run_ai_turn(0)
 			var host_key=str(0)
 			report.ai_actions=int(report.ai_actions)+int(host_report.actions)
 			report.ai_choices=int(report.ai_choices)+int(host_report.choices)
@@ -3076,6 +3173,8 @@ func gift_card_played(p: Dictionary,played: Dictionary={},listeners: Variant=nul
 	Fish.played(self,p,played)
 	Gifts.used(self,p,played,listeners)
 	if str(content.get_def(played.def_id).get("kind",""))=="minion":Naga.hand_used(self,p,played)
+	# A hand play has one receipt even when the spell repeats or pauses for confirmation.
+	trinket_effects(p,"card_used",played)
 func trigger_stats(p: Dictionary,card: Dictionary) -> Vector2i:
 	return Gifts.derived(self,p,card)+Mechs.derived(content.get_def(card.def_id),p)
 func count_trigger(p: Dictionary,kind: String,amount: int) -> void:
@@ -3151,6 +3250,9 @@ func attach_magnetic(p: Dictionary,target: Dictionary,card: Dictionary,echo: boo
 			target.attached_effects.append(inherited)
 	if not target.has("attached_pool"): target["attached_pool"]=[]
 	target.attached_pool.append({"id":card.pool_base,"copies":0 if echo else card.pool_copies,"source_instance":card.instance_id})
+	if not echo:
+		for attached in card.get("attached_pool",[]):
+			target.attached_pool.append(attached.duplicate(true))
 	for gift in card_gifts(card): target.gifts.append(gift.duplicate(true))
 	R16.on_magnetic_attached(self,p)
 	Mechs.multiply_attached_target(self,target,card)

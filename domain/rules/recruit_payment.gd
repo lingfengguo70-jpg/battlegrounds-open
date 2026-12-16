@@ -76,6 +76,7 @@ static func play(engine,p: Dictionary,c: Dictionary) -> Dictionary:
 				if "恶魔" not in d.card_types and "全部种族" not in d.card_types:continue
 				hits+=int(e.amount);sources.append(str(listener.def_id))
 		for e in engine.Triggers.effects(engine,c):
-			if e.get("handler","")=="round10" and e.get("op","")=="damage_discover" and e.get("trigger","")=="battlecry":discoveries+=int(e.amount)*engine.Triggers.times(engine,p,"battlecry")
+			if e.get("handler","")=="round10" and e.get("op","")=="damage_discover" and e.get("trigger","")=="battlecry":
+				discoveries+=int(e.amount)*engine.Triggers.battlecry_times(engine,p,c)
 	var eligible=engine.state.phase=="recruit" and p.alive and p.choices.is_empty() and not engine.CardLock.locked(engine,p,c) and engine.find_index(p.hand,int(c.instance_id))>=0
 	return {"trigger_hits":hits,"sources":sources,"discoveries":discoveries,"immune":bool(p.get("hero_immune",false)),"active":eligible and (hits>0 or discoveries>0),"damage":engine.Demons.hurt_preview(p,hits)}

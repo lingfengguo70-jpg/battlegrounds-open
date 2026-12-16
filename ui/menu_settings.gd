@@ -27,8 +27,8 @@ func _ready() -> void:
 	root=Control.new();root.name="PersistentUI";root.theme=host.theme;add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT);root.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	gear=ui_button("⚙ 设置",open_settings,"SettingsGear");root.add_child(gear)
-	gear.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	gear.offset_left=-360;gear.offset_right=-200;gear.offset_top=18;gear.offset_bottom=62
+	gear.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	gear.offset_left=360;gear.offset_right=460;gear.offset_top=18;gear.offset_bottom=62
 	get_tree().auto_accept_quit=false
 	get_tree().root.close_requested.connect(request_quit)
 func blocking() -> bool:
@@ -209,12 +209,12 @@ func open_settings() -> void:
 	v.add_child(host.label("动态表现",22,host.GOLD))
 	reduced=CheckButton.new();reduced.name="SettingsReducedMotion";reduced.text="减少动态";reduced.button_pressed=host.reduced_motion_enabled;v.add_child(reduced)
 	reduced.toggled.connect(func(value):host.set_reduced_motion(value);preference_status.text=host.preference_message)
-	v.add_child(wrapped("简化轮盘、关键词及吞噬表现；待选饰品改用常亮边框和文字。跨启动保留，并应用于新局与读档。",15))
+	v.add_child(wrapped("战斗时随从不再冲刺，伤害和破盾提示仍会显示。简化转盘、关键词和吞噬动画。设置会保留到下次启动。",15))
 	v.add_child(host.label("操作帮助",22,host.GOLD))
 	if host.ai_battle:
 		v.add_child(wrapped("AI 观战：八个席位自动经营、自动战斗并自动推进；暂停仅影响观战动画。返回主菜单会结束本次观战，不涉及普通单人存档。",15))
 	else:
-		v.add_child(wrapped("保存：每回合开头强制选择完成后自动存一次；中途可手动保存，包括待选界面。继续存档恢复最近保存进度。\n撤销：最近3个完整招募操作，使用次数不限，不跨回合或读档。\n暂停在招募现场切换；战斗倍速与跳过留在战斗现场。隐藏选择不代表完成。\n资源包只在主菜单管理；数值不同的包不能继续原档。",15))
+		v.add_child(wrapped("保存：每回合开头强制选择完成后自动存一次；中途可手动保存，包括待选界面。继续存档恢复最近保存进度。\n撤销：最近3个完整招募操作，使用次数不限，不跨回合或读档。\n战斗回放：空格暂停或继续，暂停后按 ← / → 查看前后一步。点击播放速度切换 1 倍和 2 倍。跳过动画不改变结算。\n招募时点暂停可停止计时。隐藏选择不代表完成。\n资源包只在主菜单管理；数值不同的包不能继续原档。",15))
 	preference_status=wrapped(host.preference_message,15);preference_status.name="PreferenceStatus";v.add_child(preference_status)
 	var back=ui_button("返回游戏" if host.in_match else "返回英雄准备" if route=="heroes" else "返回模式选择" if route=="modes" else "返回主菜单",close_overlay,"SettingsBack");overlay_footer.add_child(back)
 	if host.in_match:
