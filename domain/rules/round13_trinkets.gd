@@ -113,7 +113,7 @@ static func special_choice(engine,p: Dictionary,choice: Dictionary,index: int) -
 		var source=item(engine,p,int(choice.source_instance))
 		if source.is_empty():return "TRINKET_SOURCE_MISSING"
 		var option=choice.options[index]
-		if not allowed(engine,p,engine.content.get_def(option.def_id)) or not engine.R136Slots.owner_valid(engine,p,source.get("power_owner",{})):return "STALE_TRINKET_CANDIDATE"
+		if index not in engine.Choices.eligible(engine,p,choice):return "STALE_TRINKET_CANDIDATE"
 		p.choices.pop_front()
 		install(engine,p,option.def_id,str(source.slot_size),str(option.get("bound_tribe","")),int(source.instance_id));return ""
 	if choice.kind=="r13_transform":
@@ -126,12 +126,12 @@ static func special_choice(engine,p: Dictionary,choice: Dictionary,index: int) -
 		engine.Naga.recruit_entered(engine,p,target);engine.check_triples(p);return ""
 	return "UNKNOWN_R13_CHOICE"
 static func random_replacement(engine,p: Dictionary,c: Dictionary,size: String,choose: bool) -> void:
-	var pool=engine.content.pool("trinket",engine.state.enabled_tribes,false).filter(func(id):return id not in RECURSIVE and engine.content.get_def(id).size==size and allowed(engine,p,engine.content.get_def(id)))
+	var pool=engine.content.pool("trinket",engine.state.enabled_tribes,false).filter(func(id):return id not in RECURSIVE and engine.Selection.Offering.selectable(engine,p,engine.content.get_def(id),size))
 	if pool.is_empty():engine.emit("TrinketReplacementUnavailable",int(p.id),{"instance_id":c.instance_id});return
 	if choose:
 		var options=[]
 		for id in RNG.shuffle(pool,engine.state.streams,"choice").slice(0,2):options.append({"def_id":id,"instance_id":int(engine.state.next_instance),"owner":p.id,"modifiers":[],"gifts":[],"extra_keywords":[],"gold_route":"","pool_copies":0,"bound_tribe":engine.Special.preference(p.hand,p.board,engine.content.definitions,engine.state.enabled_tribes)})
-		engine.enqueue_choice(p,{"kind":"r13_replace","source_instance":c.instance_id,"options":options})
+		engine.enqueue_choice(p,{"kind":"r13_replace","source_instance":c.instance_id,"offered_size":size,"options":options})
 	else:
 		var id=engine.Naga.pick(engine,pool);install(engine,p,id,str(c.slot_size),str(c.get("bound_tribe","")),int(c.instance_id))
 static func valid_target(engine,p: Dictionary,d: Dictionary,c: Dictionary) -> bool:

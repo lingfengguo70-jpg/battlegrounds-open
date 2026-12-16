@@ -8,7 +8,7 @@ const POUCH_QUESTS={
 	"BG24_Quest_313":[4,5], "BG24_Quest_352":[9], "BG27_Quest_801":[25], "BG27_Quest_802":[9,12],
 }
 const PARTS=["BG24_Reward_715t","BG24_Reward_715t2","BG24_Reward_715t3","BG24_Reward_715t4"]
-const DISCOVERIES=["triple","undead","tavern_spell","fish","demon_damage","tagged_minion","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r132_start","r132_cookie","r132_naga","r132_elise","r133_ticket_discovery","r133_flight_discovery","r134_spell","r134_prize","s15_fixed_zerg"]
+const DISCOVERIES=["triple","undead","tavern_spell","fish","demon_damage","tagged_minion","chameleon_discovery","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r132_start","r132_cookie","r132_naga","r132_elise","r133_ticket_discovery","r133_flight_discovery","r134_spell","r134_prize","s15_fixed_zerg"]
 static func supports(_d: Dictionary,e: Dictionary) -> bool:
 	return e.get("handler","")=="round135" and e.get("op","") in ["quest","reward","part","wind","purse"]
 static func ensure(p: Dictionary) -> void:

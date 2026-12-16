@@ -51,10 +51,7 @@ static func prototype_one(engine) -> Dictionary:
 			var id=str(rows[0].id)
 			var child=engine.Combat.unit(engine,engine.make_card(id,int(p.id)))
 			board.insert(board.find(source)+1,child)
-			for keyword in engine.R133.WORDS:
-				if keyword not in source.keywords:continue
-				if keyword=="DIVINE_SHIELD" and not source.shield:continue
-				if keyword=="VENOMOUS" and not source.venom:continue
+			for keyword in engine.R133.bonus_words(engine,source):
 				engine.add_keyword(child,keyword)
 			U.summoned(engine,p,child)
 			engine.emit("MinionSummoned",int(p.id),{"id":id,"instance_id":child.instance_id,"source":source.instance_id,"origin":"prototype_builder"})

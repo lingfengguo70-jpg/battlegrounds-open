@@ -701,7 +701,7 @@ func ai_advance_cursor() -> bool:
 		render_match()
 		return true
 	if game.state.has("recruit_end_pending"):
-		var response=game.act(0,"end")
+		var response=game.advance_ai_recruit_end()
 		if not response.get("accepted",false):
 			pause_ai_battle(str(response.get("error_code","RECRUIT_END_REJECTED")))
 			return false

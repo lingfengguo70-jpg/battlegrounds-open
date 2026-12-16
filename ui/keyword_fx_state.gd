@@ -16,7 +16,6 @@ static func item(key: String,state: String="active",glow: bool=false,details: Ar
 static func alive(card: Dictionary) -> bool:return not card.has("health") or int(card.health)>0
 static func keys(engine,card: Dictionary) -> Array:
 	var result=Presentation.effective(card,engine)
-	if card.get("reborn_consumed",false):result.erase("REBORN")
 	if card.has("poison"):
 		result.erase("POISONOUS")
 		if card.poison:result.append("POISONOUS")

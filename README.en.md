@@ -1,59 +1,48 @@
-# Battlegrounds Open · S15 development branch
+# Battlegrounds Open · Season 15
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) | **English** · [Download S15 source ZIP](https://github.com/lingfengguo70-jpg/battlegrounds-open/archive/refs/heads/S15.zip) · [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/)
 
-An unofficial battlegrounds gameplay implementation built with Godot 4.7. This repository contains a runnable source project: game code, functional data, resource interfaces, and project-authored placeholder images, UI artwork, and effects.
-
-The maintainer shares this project free of charge. It is not affiliated with, partnered with, or endorsed by Blizzard Entertainment. The repository does not include original game artwork, original card descriptions, private resource packs, or download links to those materials. Compatibility IDs connect functional data and do not grant rights to third-party assets or trademarks. Resource packs are supplied separately; users must prepare local files they have the appropriate rights to use.
-
-## Season 15 (37.2)
-
-This branch builds on [ctyyytc's v15.0.0](https://github.com/ctyyytc/battlegrounds-open/tree/v15.0.0). Use the `S15` branch and run it from source. The upstream Windows download is not a build of this branch.
-
-### December 16, 2026 update
-
-- **Combat order.** Losing the front minion during the opponent's attack no longer skips the next attacker. Windfury strikes share one regular turn. Immediate attacks resolve separately.
-- **Timewarped Evolution.** When transforming a Beast would remove an occupied board slot, only options that immediately free space through a triple are available. If none fit, the spell stays in hand. Loading a blocked save returns invalid offers to the pool and keeps the original warband if the choice must close.
-- **Magnetic.** Selling a minion with a tripled Magnetic attachment now returns the purchased components from every layer to the pool exactly once. Copies from echoes add no extra stock.
-- **Trinkets and minions.** Fixed Battlecry bonuses, Dragon shields and buffs, and Whelp rewards. Repeated Battlecries count as one card played. Corrected Blood Gem and Rally triggers, including Heroic Underdog's interactions with friendly Rally effects. All-Purpose Kibble now grants 4, 8, then 12 Attack. Lurking Leviathan starts at 2 Attack, or 4 when golden, and carries accumulated growth through triples.
-- **Recruitment.** Fixed a Spellcraft generation error for `BG35_MagicItem_755`. AI opponents now check board capacity before using `BG30_804` on a Beast that grants an extra slot.
-- **Replay and wheel.** In solo combat, press Space to pause or resume. While paused, use the left and right arrows to step through the results. Switch between 1× and 2× speed, or review wheel outcomes, multipliers and individual stat transfers from the Tavern. This update also revises 58 Chinese gameplay summaries.
-- **Opponents.** In new solo matches with the matching 37.2 numeric profile, all seven opponents use an updated recruitment strategy that considers triples and team synergy. Default values, text-only packs, older matches and spectator mode use the previous strategy.
-
-To resume a save from the previous `S15` branch, use the same numeric resource profile. Older golden Leviathans stored only a total trigger count, which is treated as golden growth on load. New triples track growth before and after the merge separately.
-
-The development project passed 84 regression suites with 21,690 checks on Godot 4.7.2. Separate checks on the public source covered save migration, both Timewarped Tavern visits, replay controls and wheel history.
-
-### Other season changes
-
-After combat replay ends or is skipped, return to recruitment immediately or wait for the five-second countdown. Pausing stops the countdown. Post-combat choices and start-of-round cards resolve in the order their sources were acquired.
-
-Manually casting a Tavern spell updates spell memory. Hover over a related minion or trinket to see the remembered spell. The targeted transformation spell requires a manual cast. This version also adds a greater trinket that discovers a Tier 6 minion and adjusts several spells, minions, and regular Dark Gift offerings from turn 7.
+Play offline against seven AI opponents or watch an eight-player AI match. This unofficial adaptation of [Season 15, patch 37.2](https://hs.blizzard.cn/news/24316976/index.html) builds on [ctyyytc’s Battlegrounds Open v15.0.0](https://github.com/ctyyytc/battlegrounds-open/tree/v15.0.0). Thanks to the original maintainer for sharing the source.
 
 ## Run from source
 
-1. Install Godot 4.7. The source smoke checks used 4.7.2 stable.
-2. Import this directory's `project.godot`, wait for the initial resource import, and run the main scene. No development plugin is required.
-3. The main menu supports choosing from all legal heroes or choosing one of three candidates. Install a local resource pack from outside the project through the resource-pack menu, or start with the built-in placeholder content.
+1. Extract the S15 source ZIP into a new folder, or select the `S15` branch in your Git clone.
+2. Import [project.godot](project.godot) in Godot 4.7.2. Wait for the first import to finish, then press **F5**.
+3. Select **开始游戏** (Start Game). Pick a hero from the full roster or choose one of three. Select **AI 对战** to watch a match.
 
-You can also run `godot --editor --path . --import`, followed by `godot --path .`. On Windows, use the corresponding Godot console executable.
+The built-in content uses card IDs, placeholder artwork and Chinese gameplay summaries. Hover over a card in the Tavern or encyclopedia for its effects. You can start playing immediately.
 
-Without a resource pack, the game displays compatibility IDs, placeholder artwork and Chinese summaries of the mechanics. Base values can differ from those in external packs. The code defines rules, eligibility and effects.
+## December 17, 2026 update
+
+- **Cunning Chameleon** now activates directly for 2 Gold once per turn. It discovers a Deathrattle minion and copies its Deathrattle until the next turn. The golden version offers two successive picks. You can save between picks. An empty pool costs no Gold.
+- **Evolution** now uses the actual Tier of a crafted Undead and preserves its stats. Loading a save clears obsolete components that could block the new minion’s ability.
+- **Trinkets** from random replacements now follow the seasonal rotation. Saved Mystery Cube offers skip retired options.
+- **Turn completion and standings** now account for pending wheel results and AI Hero Power choices. Combat self-damage from a repeated Battlecry now counts toward placement, including when the final two players die in the same round.
+- **Card descriptions** include 77 revised Chinese entries covering activation costs, golden effects, chest timers and attack triggers.
+
+[Previous update](https://github.com/lingfengguo70-jpg/battlegrounds-open/blob/35156bad47a6b16fbc2fdaef88a1c769f7c2c6b1/README.en.md)
+
+## Match controls
+
+| Action | How it works |
+| --- | --- |
+| Timewarped Tavern | Visit on turns 6 and 9 with 2 Chronum per visit. |
+| Combat replay | Press Space to pause or resume. While paused, use ← / → to step through events. Click the speed control for 1× or 2×. |
+| Wheel history | Select 转盘 in the Tavern to inspect results, multipliers and stat transfers. |
+| Saves | The game saves after mandatory start-of-turn choices resolve. You can also save manually during recruitment. |
+
+New solo matches using a matching 37.2 numeric profile use an updated recruitment strategy for all seven opponents. It weighs triples and team synergy. Default values, text-only packs, older saves and spectator mode use the previous strategy.
 
 ## Resource packs and saves
 
-Keep resource packs outside this project. Extract a separately provided pack, open the main menu's resource-pack screen, choose the install action, and select its `pack.json`. A successful installation takes effect immediately. Uninstalling and restoring defaults removes only the application's managed installation copy; it keeps the source pack and match saves. See [RESOURCE_PACKS.md](RESOURCE_PACKS.md) for the format, path requirements, and offline tools.
+Keep your own licensed resource pack outside the project. Under **资源包** (Resource Packs), select **安装资源包…** (Install) and open its `pack.json`. Only one pack can be active at a time. [Resource pack format](RESOURCE_PACKS.md)
 
-This branch uses its own `battlegrounds-open-s15-draft` user-data directory, separate from upstream. Saves and installed packs are written to Godot's user-data location rather than the source directory. The game saves once after all mandatory start-of-round choices finish; manual saving remains available during the round. A pack with different base numeric values prevents loading a mismatched match save. Changes to text and images do not change the numeric profile.
+This branch stores saves and installed packs in its own `battlegrounds-open-s15-draft` user directory. On Windows, open `%APPDATA%\battlegrounds-open-s15-draft` in File Explorer. **Keep the same numeric profile when resuming an earlier save.** Changing text or images alone preserves the numeric profile.
 
-Opening settings does not pause the match automatically: recruitment timers and replays continue according to the current pause state. During recruitment, the last three complete actions can be undone with no usage-count limit; undo does not cross rounds, combat, or loading a save.
+## Verification and licensing
 
-## Building and validation scope
+The development project passed 84 regression suites with 22,018 checks in Godot 4.7.2. Separate public-source checks covered import, startup, card effects, rotation and loading saves from the previous S15 commit. Some trigger interactions are inferred from published rules and simulators.
 
-A Windows export preset is provided. Building requires matching Godot export templates installed separately. The source tree does not contain the engine, export templates, executables, old Git history, or test artifacts. Development plugins, private packs, real player saves, and internal development records are excluded.
+This free, unofficial project uses artwork from the upstream public manifest. Players supply their own external resources. Blizzard Entertainment has no affiliation with this project. Third-party rights remain with their owners. Redistribution of new implementations and data is still under review. Please direct S15 issues to this fork.
 
-Implementation status is available in the in-game encyclopedia.
-
-See [LICENSE](LICENSE) for the code license, [ASSET_LICENSES.md](ASSET_LICENSES.md) for built-in image licensing, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for external-tool and third-party boundaries. `PUBLIC_FILES.json` lists the size and SHA-256 of every repository file except the manifest itself.
-
-For changes specific to S15, please use this fork rather than contacting the upstream maintainer.
+[File checksums](PUBLIC_FILES.json) · [MIT license](LICENSE) · [Artwork](ASSET_LICENSES.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

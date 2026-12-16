@@ -1,5 +1,5 @@
 extends RefCounted
-const EFFECT_KINDS=["triple","undead","reef_explorer","tavern_spell","fish","demon_damage","tagged_minion","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","choose_one","gold_route","quilboar_gold","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r13_transform","r13_replace","r132_power","r132_element","r132_conviction","r132_start","r132_copy","r132_cookie","r132_naga","r132_elise","r132_galakrond","r132_barov","r132_holmes_hp"]
+const EFFECT_KINDS=["triple","undead","reef_explorer","tavern_spell","fish","demon_damage","tagged_minion","chameleon_discovery","seedling","medivh","round8_discovery","pirate_spell","telescope","hooktusk","sylvanas","choose_one","gold_route","quilboar_gold","r13_seven","r13_gift","r13_globe","r13_factory","r13_hearth","r13_transform","r13_replace","r132_power","r132_element","r132_conviction","r132_start","r132_copy","r132_cookie","r132_naga","r132_elise","r132_galakrond","r132_barov","r132_holmes_hp"]
 static func enqueue(engine,p: Dictionary,choice: Dictionary,previous: Dictionary={}) -> void:
 	engine.state["selection_seq"]=int(engine.state.get("selection_seq",0))+1
 	choice["root_action_id"]=engine.state.get("active_root",engine.cause)
@@ -58,7 +58,10 @@ static func eligible(engine,p: Dictionary,choice: Dictionary) -> Array:
 		elif choice.kind in ["gold_route","quilboar_gold"]:
 			if engine.find_target(p,int(choice.source_instance)).is_empty():continue
 		elif choice.kind=="r13_replace":
-			if engine.R13Items.item(engine,p,int(choice.source_instance)).is_empty():continue
+			var source=engine.R13Items.item(engine,p,int(choice.source_instance))
+			if source.is_empty() or not engine.R136Slots.owner_valid(engine,p,source.get("power_owner",{})):continue
+			var item=engine.content.get_def(choice.options[i].def_id)
+			if not engine.Selection.Offering.selectable(engine,p,item,choice.get("offered_size","lesser")):continue
 		elif choice.kind=="r13_transform":
 			if engine.find_target(p,int(choice.target_instance)).is_empty():continue
 		elif choice.kind=="round13_gold_target":

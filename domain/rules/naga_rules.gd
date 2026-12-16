@@ -128,7 +128,7 @@ static func rune_candidates(engine,p: Dictionary,item: Dictionary) -> Array:
  var owned=p.trinkets.map(func(v):return v.id)
  return engine.content.pool("trinket",engine.state.enabled_tribes,false).filter(func(id):
   var d=engine.content.get_def(id)
-  return d.size=="greater" and id not in owned and engine.R13Items.allowed(engine,p,d) and ("纳迦" in d.get("associated_pool_tribes",[]) or (d.get("bind_tribe",false) and d.get("associated_pool_tribes",[]).is_empty() and "纳迦" in engine.state.enabled_tribes)))
+  return id not in owned and engine.Selection.Offering.selectable(engine,p,d,"greater") and ("纳迦" in d.get("associated_pool_tribes",[]) or (d.get("bind_tribe",false) and d.get("associated_pool_tribes",[]).is_empty() and "纳迦" in engine.state.enabled_tribes)))
 static func auto_cast(engine,p: Dictionary,id: String,target: Dictionary={},permanent: bool=false,conjurer: Dictionary={}) -> void:
  if id==MANUAL_TARGET_SPELL:return
  var d=engine.content.get_def(id).duplicate(true)

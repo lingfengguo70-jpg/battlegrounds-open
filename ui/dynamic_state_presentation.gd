@@ -35,6 +35,9 @@ static func minion_body(d: Dictionary,c: Dictionary,registry = null,round_number
 				text += "\n当前亡语 +%d 生命值" % health
 	if registry != null:
 		for attached in c.get("attached_effects", []):
+			if attached.has("copied_deathrattle_id") and int(attached.expires_round) > round_number:
+				var origin = registry.get_def(str(attached.copied_deathrattle_id))
+				text += "\n本回合复制的亡语：%s" % origin.name
 			if attached.get("op", "") != "graverobber_summon" or int(attached.expires_round) <= round_number:
 				continue
 			var victim = registry.get_def(str(attached.saved.def_id)).get("name", attached.saved.def_id)

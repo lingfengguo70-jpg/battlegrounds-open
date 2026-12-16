@@ -347,7 +347,7 @@ static func on_divine_shield_lost(engine,p: Dictionary,c: Dictionary) -> void:
 		if goal(engine,card)=="divine_shield_lost":advance_self(engine,p,card,1)
 
 static func on_bonus_keywords_gained(engine,p: Dictionary,c: Dictionary,keyword: String) -> void:
-	if keyword not in engine.R133.WORDS and keyword not in ["STEALTH","POISONOUS","SUPER_WINDFURY"]:return
+	if keyword not in engine.R133.WORDS:return
 	for card in mission_cards(engine,p):
 		if goal(engine,card)=="bonus_keywords_gained":advance_self(engine,p,card,1)
 

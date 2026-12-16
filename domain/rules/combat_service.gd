@@ -477,20 +477,11 @@ static func strike(engine,players: Array,boards: Array,capacities: Array,side: i
 	var target_damage=int(target.attack)
 	var target_health=int(target.health)
 	var cleaves=engine.Triggers.effects(engine,attacker).any(func(e):return e.get("op","")=="cleave")
-	var cleave_venom=cleaves and bool(attacker.get("venom",false))
-	var venom_used=false
 	var strike_group=damage_group(engine)
-	# Resilient is applied once in hit(); do NOT halve the strike numbers here or
-	# the damage ends up quartered (this used to double-reduce).
-
-
-	var primary_source=attacker
-	if cleave_venom:primary_source={"venom":true,"poison":attacker.get("poison",false),"instance_id":attacker.instance_id,"owner":attacker.owner,"attack_damage":true}
+	# Only the primary hit can spend Venomous. A shield leaves it available.
 	attacker["attack_damage"]=true
-	var dealt=hit(primary_source,target,attacker_damage,false,engine)
+	var dealt=hit(attacker,target,attacker_damage,false,engine)
 	attacker.erase("attack_damage")
-	primary_source.erase("attack_damage")
-	if cleave_venom:venom_used=not primary_source.venom
 	mark_fatal(attacker,target,strike_group)
 	var attack_killed=int(target.get("fatal_damage_group",0))==strike_group
 	var retaliated=hit(target,attacker,target_damage,immune,engine)
@@ -509,15 +500,13 @@ static func strike(engine,players: Array,boards: Array,capacities: Array,side: i
 		for ni in [ti-1,ti+1]:
 			if ni>=0 and ni<boards[1-side].size():
 				var neighbor=boards[1-side][ni]
-				var splash_source={"venom":cleave_venom,"poison":attacker.get("poison",false),"instance_id":attacker.instance_id,"owner":attacker.owner}
+				var splash_source={"poison":attacker.get("poison",false),"instance_id":attacker.instance_id,"owner":attacker.owner}
 				var cleave_damage=hit(splash_source,neighbor,attacker_damage,false,engine)
 				mark_fatal(splash_source,neighbor,strike_group)
 				attack_killed=attack_killed or int(neighbor.get("fatal_damage_group",0))==strike_group
-				if cleave_venom and not splash_source.venom:venom_used=true
 				engine.Pirates.damaged(engine,attacker,cleave_damage)
 				engine.Demons.damage_fact(engine,attacker,cleave_damage)
 				engine.Fish.damage_received(engine,players[1-side],neighbor,cleave_damage)
-	if venom_used:attacker.venom=false
 	if attack_killed:preload("res://domain/rules/timewarp_minion_effects.gd").on_attack_kill(engine,players[side],attacker)
 	for e in engine.Triggers.effects(engine,attacker):
 		if e.get("op","")!="wildfire" or int(target.health)>0 or dealt<=0: continue

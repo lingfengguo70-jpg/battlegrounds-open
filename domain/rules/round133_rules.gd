@@ -82,6 +82,12 @@ static func bonus_words(engine,c: Dictionary) -> Array:
 			"VENOMOUS":return c.get("venom",word in current)
 			"WINDFURY":return word in current or "SUPER_WINDFURY" in current
 		return word in current)
+static func distinct_bonus_keywords(engine,board: Array) -> int:
+	var seen={}
+	for card in board:
+		if int(card.get("health",1))<=0:continue
+		for word in bonus_words(engine,card):seen[word]=true
+	return seen.size()
 static func legal_words(engine,c: Dictionary) -> Array:
 	var current=bonus_words(engine,c)
 	return WORDS.filter(func(word):return word not in current)

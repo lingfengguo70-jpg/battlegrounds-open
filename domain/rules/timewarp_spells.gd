@@ -194,7 +194,7 @@ static func resolve_choice(engine, p: Dictionary, choice: Dictionary, index: int
 			engine.return_pool(target)
 			var instance_id := int(target.instance_id)
 			selected["instance_id"] = instance_id
-			for key in ["shop_price", "shop_price_source", "frozen_card"]:
+			for key in ["shop_price", "shop_price_source", "banker_discount", "frozen_card"]:
 				if target.has(key):selected[key] = target[key]
 			target.clear()
 			target.merge(selected)

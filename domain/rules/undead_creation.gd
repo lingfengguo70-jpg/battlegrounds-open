@@ -67,6 +67,19 @@ static func craft(engine, owner: int, parts: Array) -> Dictionary:
 	engine.printed_stats(card)
 	return card
 
+static func clear_form(card: Dictionary) -> void:
+	for key in ["creation_parts", "damage_star", "type_override", "base_override"]:
+		card.erase(key)
+
+static func repair_evolution(engine, card: Dictionary) -> void:
+	if not card.has("creation_parts") or card.def_id == ID: return
+	# Older evolutions kept their components. Preserve printed stats without triggering gains on load.
+	var printed = Vector2i(int(card.attack), int(card.health))
+	clear_form(card)
+	var delta: Vector2i = printed - engine.stats(card)
+	if delta != Vector2i.ZERO:
+		card.modifiers.append({"attack": delta.x, "health": delta.y, "duration": "permanent", "source": "evolve"})
+
 static func fresh(engine, card: Dictionary, owner: int) -> Dictionary:
 	return craft(engine, owner, card.creation_parts) if card.has("creation_parts") else engine.make_card(card.def_id, owner)
 

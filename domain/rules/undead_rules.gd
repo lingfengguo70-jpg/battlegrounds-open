@@ -317,7 +317,10 @@ static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bo
 					var value=Attributes.value(engine.current_spell,e,p)
 					local_buff(engine,c,value.x,value.y,bool(e.get("permanent",false)))
 		"cast_tea":
-			for unused in int(e.amount): engine.cast(p,engine.content.get_def("BG28_888"),{})
+			var tea=engine.content.get_def("BG28_888").duplicate(true)
+			tea["automatic"]=true
+			tea["counts_player_cast"]=false
+			for unused in int(e.amount):engine.cast(p,tea,{})
 		"summon_tracked": pass 
 		_: pass 
 	return true

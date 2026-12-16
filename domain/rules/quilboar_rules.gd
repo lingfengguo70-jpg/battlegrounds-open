@@ -319,7 +319,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
    var v=Vector2i(int(engine.current_spell.get("gem_value",{}).get("attack",1+gem_bonus(engine,p).x)),int(engine.current_spell.get("gem_value",{}).get("health",1+gem_bonus(engine,p).y)))
    gem_buff(engine,c,v,engine.current_spell.get("force_permanent",false))
    var keyword=str(KEYWORD_GEMS.get(engine.current_spell.get("id",""),""))
-   if not keyword.is_empty() and U.tribe(engine,c,"野猪人") and keyword not in engine.keywords(c):engine.add_keyword(c,keyword)
+   if not keyword.is_empty() and U.tribe(engine,c,"野猪人"):engine.add_keyword(c,keyword)
    if engine.find_index(board,int(c.instance_id))>=0:
     for spec in op_effects(engine,c,"gem_on_other"):engine.effect(p,spec,c,c)
   "gem_on_other":

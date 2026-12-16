@@ -37,7 +37,7 @@ static func full_copy(engine,p: Dictionary,c: Dictionary,clone_exhibition: bool=
 	var result=c.duplicate(true);result.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1;result.owner=int(p.id)
 	if result.erase("automaton_counted") and not result.has("keywords"):engine.printed_stats(result)
 	engine.R133.strip(result)
-	result.pool_copies=0;result["attached_pool"]=[];result.erase("shop_price");result.erase("shop_price_source")
+	result.pool_copies=0;result["attached_pool"]=[];engine.Fish.leave_shop(result)
 	if clone_exhibition:
 		var route=str(result.get("gold_route",""));result.gold_route="";result.enhanced_reborn_available=false;result["capacity_bonus"]=0
 		var added=result.get("gold_route_added_keywords",["WINDFURY"] if route=="元素" else ["VENOMOUS"] if route=="鱼人" else ["REBORN"] if route=="亡灵" else [])

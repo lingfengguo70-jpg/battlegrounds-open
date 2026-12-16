@@ -150,9 +150,7 @@ static func discarded(engine,p: Dictionary,card: Dictionary,fact: Dictionary) ->
 			for e in specs(engine,c,"discard_copy_stats"):
 				var gain: Vector2i=engine.stats(card)*int(e.multiplier)
 				U.local_buff(engine,c,gain.x,gain.y)
-				var current=engine.keywords(c)
-				for keyword in engine.keywords(card):
-					if keyword in engine.R133.WORDS and keyword not in current:engine.add_keyword(c,keyword)
+				for keyword in engine.R133.bonus_words(engine,card):engine.add_keyword(c,keyword)
 		for e in specs(engine,c,"discard_copy_card"):
 			if engine.Fish.quota(engine,c,"discard_copy",int(e.limit))<=0:continue
 			engine.Fish.use_quota(engine,c,"discard_copy")

@@ -2805,7 +2805,7 @@
           "handler": "round9",
           "op": "neighbors_gold",
           "trigger": "turn_end",
-          "attack": 1
+          "attack": 2
         }
       ],
       "implemented": true,
@@ -2844,7 +2844,7 @@
           "handler": "round9",
           "op": "neighbors_gold",
           "trigger": "turn_end",
-          "attack": 2
+          "attack": 4
         }
       ],
       "implemented": true,
@@ -2991,8 +2991,8 @@
           "handler": "round9",
           "op": "lockbox",
           "trigger": "battlecry",
-          "repeat": 2,
-          "advance": 1
+          "repeat": 1,
+          "advance": 2
         }
       ],
       "implemented": true,
@@ -5902,8 +5902,8 @@
           "handler": "round9",
           "op": "lockbox",
           "trigger": "deathrattle",
-          "repeat": 2,
-          "advance": 1
+          "repeat": 1,
+          "advance": 2
         }
       ],
       "implemented": true,
@@ -9931,8 +9931,8 @@
           "op": "spend_buff",
           "trigger": "coins_spent",
           "threshold": 5,
-          "attack": 2,
-          "health": 0,
+          "attack": 3,
+          "health": 1,
           "tribe": "海盗",
           "repeat": 1
         }
@@ -9966,8 +9966,8 @@
           "op": "spend_buff",
           "trigger": "coins_spent",
           "threshold": 5,
-          "attack": 2,
-          "health": 0,
+          "attack": 3,
+          "health": 1,
           "tribe": "海盗",
           "repeat": 2
         }
@@ -11905,8 +11905,8 @@
           "handler": "round11",
           "op": "left_hand",
           "trigger": "targeted_spell",
-          "attack": 8,
-          "health": 8
+          "attack": 9,
+          "health": 9
         }
       ],
       "implemented": true,
@@ -11960,8 +11960,8 @@
           "handler": "round11",
           "op": "left_hand",
           "trigger": "targeted_spell",
-          "attack": 16,
-          "health": 16
+          "attack": 18,
+          "health": 18
         }
       ],
       "implemented": true,
@@ -13305,7 +13305,7 @@
           "handler": "round10",
           "op": "spell_shop",
           "trigger": "targeted_spell",
-          "amount": 2
+          "amount": 1
         }
       ],
       "implemented": true,
@@ -13359,7 +13359,7 @@
           "handler": "round10",
           "op": "spell_shop",
           "trigger": "targeted_spell",
-          "amount": 4
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -14896,8 +14896,8 @@
           "op": "spend_box",
           "trigger": "coins_spent",
           "threshold": 5,
-          "repeat": 2,
-          "advance": 1
+          "repeat": 1,
+          "advance": 2
         }
       ],
       "implemented": true,
@@ -15923,7 +15923,7 @@
           "op": "gem_power",
           "trigger": "rally",
           "attack": 1,
-          "health": 2
+          "health": 1
         }
       ],
       "implemented": true,
@@ -15976,7 +15976,7 @@
           "op": "gem_power",
           "trigger": "rally",
           "attack": 2,
-          "health": 4
+          "health": 2
         }
       ],
       "implemented": true,
@@ -16463,7 +16463,7 @@
           "op": "fish_spell",
           "trigger": "passive",
           "attack": 3,
-          "health": 3
+          "health": 4
         }
       ],
       "implemented": true,
@@ -16518,7 +16518,7 @@
           "op": "fish_spell",
           "trigger": "passive",
           "attack": 6,
-          "health": 6
+          "health": 8
         }
       ],
       "implemented": true,
@@ -18466,8 +18466,9 @@
           "handler": "round9",
           "op": "discovered_buff",
           "trigger": "discover_complete",
-          "attack": 1,
-          "health": 1
+          "attack": 2,
+          "health": 2,
+          "exclude_source": true
         }
       ],
       "implemented": true,
@@ -18515,8 +18516,9 @@
           "handler": "round9",
           "op": "discovered_buff",
           "trigger": "discover_complete",
-          "attack": 2,
-          "health": 2
+          "attack": 4,
+          "health": 4,
+          "exclude_source": true
         }
       ],
       "implemented": true,
@@ -19030,14 +19032,14 @@
           "handler": "round8",
           "op": "gem_power",
           "trigger": "deathrattle",
-          "attack": 2,
+          "attack": 1,
           "health": 1
         },
         {
           "handler": "round8",
           "op": "gem_power",
           "trigger": "battlecry",
-          "attack": 2,
+          "attack": 1,
           "health": 1
         }
       ],
@@ -19072,14 +19074,14 @@
           "handler": "round8",
           "op": "gem_power",
           "trigger": "deathrattle",
-          "attack": 4,
+          "attack": 2,
           "health": 2
         },
         {
           "handler": "round8",
           "op": "gem_power",
           "trigger": "battlecry",
-          "attack": 4,
+          "attack": 2,
           "health": 2
         }
       ],
@@ -19506,7 +19508,7 @@
           "handler": "round11",
           "op": "low_play",
           "trigger": "passive",
-          "attack": 3,
+          "attack": 4,
           "health": 4
         }
       ],
@@ -19557,7 +19559,7 @@
           "handler": "round11",
           "op": "low_play",
           "trigger": "passive",
-          "attack": 6,
+          "attack": 8,
           "health": 8
         }
       ],
@@ -22043,8 +22045,8 @@
           "handler": "round6",
           "op": "refresh_growth",
           "trigger": "",
-          "attack": 8,
-          "health": 8
+          "attack": 9,
+          "health": 9
         }
       ],
       "implemented": true,
@@ -51475,7 +51477,8 @@
           "handler": "round16",
           "op": "activate_discover_dr",
           "trigger": "activate",
-          "cost": 2
+          "cost": 2,
+          "amount": 1
         }
       ],
       "implemented": true,
@@ -51508,7 +51511,8 @@
           "handler": "round16",
           "op": "activate_discover_dr",
           "trigger": "activate",
-          "cost": 2
+          "cost": 2,
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -51963,9 +51967,7 @@
       ],
       "associated_pool_tribes": [],
       "manual_gift_ids": [],
-      "keywords": [
-        "DIVINE_SHIELD"
-      ],
+      "keywords": [],
       "effects": [
         {
           "handler": "round16",
@@ -51999,9 +52001,7 @@
       ],
       "associated_pool_tribes": [],
       "manual_gift_ids": [],
-      "keywords": [
-        "DIVINE_SHIELD"
-      ],
+      "keywords": [],
       "effects": [
         {
           "handler": "round16",
@@ -52036,8 +52036,7 @@
       "associated_pool_tribes": [],
       "manual_gift_ids": [],
       "keywords": [
-        "TAUNT",
-        "DIVINE_SHIELD"
+        "TAUNT"
       ],
       "effects": [
         {
@@ -52071,14 +52070,14 @@
       "associated_pool_tribes": [],
       "manual_gift_ids": [],
       "keywords": [
-        "TAUNT",
-        "DIVINE_SHIELD"
+        "TAUNT"
       ],
       "effects": [
         {
           "handler": "round16",
           "op": "damage_taken_guard",
-          "trigger": "passive"
+          "trigger": "passive",
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -52208,7 +52207,8 @@
         {
           "handler": "round16",
           "op": "spell_on_self_sanctify",
-          "trigger": "passive"
+          "trigger": "passive",
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -53761,7 +53761,7 @@
           "op": "activate_curse",
           "trigger": "activate",
           "cost": 0,
-          "coins": 2
+          "coins": 4
         }
       ],
       "implemented": true,
@@ -54101,7 +54101,8 @@
           "handler": "round16",
           "op": "activate_discard_reborn",
           "trigger": "activate",
-          "cost": 0
+          "cost": 0,
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -58344,7 +58345,8 @@
           "handler": "round16",
           "op": "activate_discard_reborn",
           "trigger": "activate",
-          "cost": 0
+          "cost": 0,
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -59280,7 +59282,8 @@
           "handler": "round16",
           "op": "activate_discover_dr",
           "trigger": "activate",
-          "cost": 2
+          "cost": 2,
+          "amount": 1
         }
       ],
       "implemented": true,
@@ -59315,7 +59318,8 @@
           "handler": "round16",
           "op": "activate_discover_dr",
           "trigger": "activate",
-          "cost": 2
+          "cost": 2,
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -61249,9 +61253,7 @@
       "card_types": [
         "机械"
       ],
-      "keywords": [
-        "DIVINE_SHIELD"
-      ],
+      "keywords": [],
       "effects": [
         {
           "handler": "round16",
@@ -61287,9 +61289,7 @@
       "card_types": [
         "机械"
       ],
-      "keywords": [
-        "DIVINE_SHIELD"
-      ],
+      "keywords": [],
       "effects": [
         {
           "handler": "round16",
@@ -61327,8 +61327,7 @@
         "机械"
       ],
       "keywords": [
-        "TAUNT",
-        "DIVINE_SHIELD"
+        "TAUNT"
       ],
       "effects": [
         {
@@ -61364,14 +61363,14 @@
         "机械"
       ],
       "keywords": [
-        "TAUNT",
-        "DIVINE_SHIELD"
+        "TAUNT"
       ],
       "effects": [
         {
           "handler": "round16",
           "op": "damage_taken_guard",
-          "trigger": "passive"
+          "trigger": "passive",
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -61511,7 +61510,8 @@
         {
           "handler": "round16",
           "op": "spell_on_self_sanctify",
-          "trigger": "passive"
+          "trigger": "passive",
+          "amount": 2
         }
       ],
       "implemented": true,
@@ -62858,7 +62858,7 @@
           "op": "activate_curse",
           "trigger": "activate",
           "cost": 0,
-          "coins": 2
+          "coins": 4
         }
       ],
       "implemented": true,
@@ -83061,8 +83061,14 @@
     "cc9ea2db4ab00807191fc31b0481a1df469f51fbf87b9e267f07ec381ed3cfd5",
     "bc32a16666afdd648eeb1960d26a1cf00a8db915217ad5f169c8d0804f42cacc",
     "f5107c5415a194a5ef99678a55436109970eb8ad71c7a3b5b00c4605bfedddcb",
+    "0e2ace77705035f60e98b5f8149b9eec0698fc7e70d56f25467c2def749146bc",
+    "83e7efa25d3b40eef71f574e78f86aa1b01581b9a75eeb15b133f6c87d6eb4ad",
+    "4bb369e9b5809762d907da0edb25adf7de849e87d4092670e83755feee24f625",
+    "4f79d41d7525d2c857f6bf472034ffd7fe2938c8e36acf33313751b4601db7a0",
+    "5693abb156b80a6d7daa5abd0780a15a76bf2a0ae982e5bddc7e19a85fe6f42a",
     "6664c2d89db44720614e5917c219aafae598b5deafcdc61b5883133c01b90e09",
-    "4dec034d2c05ff1e81e83c24e3ce81f95c8fdc9ab5587bf4061899a48f7b4d5f"
+    "4dec034d2c05ff1e81e83c24e3ce81f95c8fdc9ab5587bf4061899a48f7b4d5f",
+    "7513a8e479383b7bf51b4481275a3681a3ff2799e1367953fdf10cd1b4722b91"
   ],
   "build_version": "15.1.0",
   "version": "round15.1.0-v77",

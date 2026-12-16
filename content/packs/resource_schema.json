@@ -2562,7 +2562,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合结束：按金色随从数量强化邻位攻击",
+          "default": "回合结束：相邻随从攻击力 +2，每有一个己方金色随从多结算一次",
           "nullable": true
         },
         "attack": {
@@ -2592,7 +2592,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合结束：按金色随从数量强化邻位攻击",
+          "default": "回合结束：相邻随从攻击力 +4，每有一个己方金色随从多结算一次",
           "nullable": true
         },
         "attack": {
@@ -2682,7 +2682,7 @@
         },
         "text": {
           "type": "string",
-          "default": "战吼：推进宝箱奖励",
+          "default": "战吼：获得宝箱，已有则提前1回合开启",
           "nullable": true
         },
         "attack": {
@@ -2712,7 +2712,7 @@
         },
         "text": {
           "type": "string",
-          "default": "战吼：推进宝箱奖励（结算2次）",
+          "default": "战吼：获得宝箱，已有则提前2回合开启",
           "nullable": true
         },
         "attack": {
@@ -4842,7 +4842,7 @@
         },
         "text": {
           "type": "string",
-          "default": "亡语：推进宝箱奖励",
+          "default": "亡语：获得宝箱，已有则提前1回合开启",
           "nullable": true
         },
         "attack": {
@@ -4872,7 +4872,7 @@
         },
         "text": {
           "type": "string",
-          "default": "亡语：推进宝箱奖励（结算2次）",
+          "default": "亡语：获得宝箱，已有则提前2回合开启",
           "nullable": true
         },
         "attack": {
@@ -7182,7 +7182,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。交战时移除对方关键词",
+          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。进击时移除攻击目标的额外关键词",
           "nullable": true
         },
         "attack": {
@@ -7212,7 +7212,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。交战时移除对方关键词",
+          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。进击时移除攻击目标的额外关键词",
           "nullable": true
         },
         "attack": {
@@ -7782,7 +7782,7 @@
         },
         "text": {
           "type": "string",
-          "default": "每花5币，己方海盗随从攻击 +2",
+          "default": "每花5币，己方海盗随从 +3/+1",
           "nullable": true
         },
         "attack": {
@@ -7812,7 +7812,7 @@
         },
         "text": {
           "type": "string",
-          "default": "每花5币，己方海盗随从攻击 +2（结算2次）",
+          "default": "每花5币，己方海盗随从 +3/+1（结算2次）",
           "nullable": true
         },
         "attack": {
@@ -7902,7 +7902,7 @@
         },
         "text": {
           "type": "string",
-          "default": "横扫：普通攻击也会伤及目标左右的随从",
+          "default": "顺劈也会伤及目标左右的随从，烈毒只作用于主目标",
           "nullable": true
         },
         "attack": {
@@ -7932,7 +7932,7 @@
         },
         "text": {
           "type": "string",
-          "default": "横扫：普通攻击也会伤及目标左右的随从",
+          "default": "顺劈也会伤及目标左右的随从，烈毒只作用于主目标",
           "nullable": true
         },
         "attack": {
@@ -9162,7 +9162,7 @@
         },
         "text": {
           "type": "string",
-          "default": "强化最左侧手牌随从",
+          "default": "你对它施法时，手中最左侧随从 +9/+9",
           "nullable": true
         },
         "attack": {
@@ -9192,7 +9192,7 @@
         },
         "text": {
           "type": "string",
-          "default": "强化最左侧手牌随从",
+          "default": "你对它施法时，手中最左侧随从 +18/+18",
           "nullable": true
         },
         "attack": {
@@ -10062,7 +10062,7 @@
         },
         "text": {
           "type": "string",
-          "default": "被施法后店内随从 +2/+2",
+          "default": "你对它施法时，本局店内随从 +1/+1",
           "nullable": true
         },
         "attack": {
@@ -10092,7 +10092,7 @@
         },
         "text": {
           "type": "string",
-          "default": "被施法后店内随从 +4/+4",
+          "default": "你对它施法时，本局店内随从 +2/+2",
           "nullable": true
         },
         "attack": {
@@ -11082,7 +11082,7 @@
         },
         "text": {
           "type": "string",
-          "default": "花费铸币推进宝箱进度",
+          "default": "每花5币获得宝箱，已有则提前1回合开启",
           "nullable": true
         },
         "attack": {
@@ -11112,7 +11112,7 @@
         },
         "text": {
           "type": "string",
-          "default": "花费铸币推进宝箱进度（结算2次）",
+          "default": "每花5币获得宝箱，已有则提前2回合开启",
           "nullable": true
         },
         "attack": {
@@ -11742,7 +11742,7 @@
         },
         "text": {
           "type": "string",
-          "default": "进击：本局宝石增益额外 +1/+2",
+          "default": "进击：本局宝石增益额外 +1/+1",
           "nullable": true
         },
         "attack": {
@@ -11772,7 +11772,7 @@
         },
         "text": {
           "type": "string",
-          "default": "进击：本局宝石增益额外 +2/+4",
+          "default": "进击：本局宝石增益额外 +2/+2",
           "nullable": true
         },
         "attack": {
@@ -12042,7 +12042,7 @@
         },
         "text": {
           "type": "string",
-          "default": "施法时强化手中鱼人 +3/+3",
+          "default": "对鱼人施法时，手中和场上的鱼人 +3/+4",
           "nullable": true
         },
         "attack": {
@@ -12072,7 +12072,7 @@
         },
         "text": {
           "type": "string",
-          "default": "施法时强化手中鱼人 +6/+6",
+          "default": "对鱼人施法时，手中和场上的鱼人 +6/+8",
           "nullable": true
         },
         "attack": {
@@ -12822,7 +12822,7 @@
         },
         "text": {
           "type": "string",
-          "default": "被法术选中后追加多种族强化",
+          "default": "你对它施法时，由它施放多种族强化 ×1",
           "nullable": true
         },
         "attack": {
@@ -12852,7 +12852,7 @@
         },
         "text": {
           "type": "string",
-          "default": "被法术选中后追加多种族强化",
+          "default": "你对它施法时，由它施放多种族强化 ×2",
           "nullable": true
         },
         "attack": {
@@ -13362,7 +13362,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发现后：己方海盗 +1/+1，打出过金色随从会提高增益",
+          "default": "发现后：其他己方海盗 +2/+2，打出过金色随从会提高增益",
           "nullable": true
         },
         "attack": {
@@ -13392,7 +13392,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发现后：己方海盗 +2/+2，打出过金色随从会提高增益",
+          "default": "发现后：其他己方海盗 +4/+4，打出过金色随从会提高增益",
           "nullable": true
         },
         "attack": {
@@ -13722,7 +13722,7 @@
         },
         "text": {
           "type": "string",
-          "default": "亡语：本局宝石增益额外 +2/+1。战吼：本局宝石增益额外 +2/+1",
+          "default": "亡语：本局宝石增益额外 +1/+1。战吼：本局宝石增益额外 +1/+1",
           "nullable": true
         },
         "attack": {
@@ -13752,7 +13752,7 @@
         },
         "text": {
           "type": "string",
-          "default": "亡语：本局宝石增益额外 +4/+2。战吼：本局宝石增益额外 +4/+2",
+          "default": "亡语：本局宝石增益额外 +2/+2。战吼：本局宝石增益额外 +2/+2",
           "nullable": true
         },
         "attack": {
@@ -14022,7 +14022,7 @@
         },
         "text": {
           "type": "string",
-          "default": "打出低星随从后自身 +3/+4",
+          "default": "打出不超过3星的牌后，己方场上的鱼人 +4/+4",
           "nullable": true
         },
         "attack": {
@@ -14052,7 +14052,7 @@
         },
         "text": {
           "type": "string",
-          "default": "打出低星随从后自身 +6/+8",
+          "default": "打出不超过3星的牌后，己方场上的鱼人 +8/+8",
           "nullable": true
         },
         "attack": {
@@ -15526,7 +15526,7 @@
         },
         "text": {
           "type": "string",
-          "default": "变换指定随从并保留已有属性",
+          "default": "随机变成高一星的随从，保留攻血，最高到本局星级上限",
           "nullable": true
         },
         "cost": {
@@ -15988,7 +15988,7 @@
         },
         "text": {
           "type": "string",
-          "default": "之后每次刷新，随机店内随从 +8/+8",
+          "default": "之后每次刷新，随机店内随从 +9/+9",
           "nullable": true
         },
         "cost": {
@@ -16098,7 +16098,7 @@
         },
         "text": {
           "type": "string",
-          "default": "令指定友军吞食2个店内随从",
+          "default": "令指定友军吞食2个店内随从，继承攻血和额外关键词",
           "nullable": true
         },
         "cost": {
@@ -20962,7 +20962,7 @@
         },
         "text": {
           "type": "string",
-          "default": "强化吞食的恶魔",
+          "default": "恶魔吞食时额外 +5/+5，并继承被吞食者的额外关键词",
           "nullable": true
         },
         "cost": {
@@ -21226,7 +21226,7 @@
         },
         "text": {
           "type": "string",
-          "default": "获得时及每回合开始：推进宝箱奖励",
+          "default": "获得时及每回合开始：获得宝箱，已有则提前2回合开启",
           "nullable": true
         },
         "cost": {
@@ -21644,7 +21644,7 @@
         },
         "text": {
           "type": "string",
-          "default": "打出随从后：强化最左侧手牌随从",
+          "default": "打出随从后：你对它施法时，手中最左侧随从 +3/+3",
           "nullable": true
         },
         "cost": {
@@ -23976,7 +23976,7 @@
         },
         "text": {
           "type": "string",
-          "default": "打出随从后：强化最左侧手牌随从",
+          "default": "打出随从后：你对它施法时，手中最左侧随从 +6/+6",
           "nullable": true
         },
         "cost": {
@@ -33960,7 +33960,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。击杀时：强化最左侧手牌随从",
+          "default": "圣盾（抵挡一次伤害）。击杀时：你对它施法时，手中最左侧随从 +4/+4",
           "nullable": true
         },
         "tier": {
@@ -33998,7 +33998,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。击杀时：强化最左侧手牌随从",
+          "default": "圣盾（抵挡一次伤害）。击杀时：你对它施法时，手中最左侧随从 +8/+8",
           "nullable": true
         },
         "tier": {
@@ -36392,7 +36392,7 @@
         },
         "text": {
           "type": "string",
-          "default": "横扫：普通攻击也会伤及目标左右的随从。进击：给金色友军圣盾",
+          "default": "顺劈也会伤及目标左右的随从，烈毒只作用于主目标。进击：给金色友军圣盾",
           "nullable": true
         },
         "tier": {
@@ -36430,7 +36430,7 @@
         },
         "text": {
           "type": "string",
-          "default": "横扫：普通攻击也会伤及目标左右的随从。进击：给金色友军圣盾",
+          "default": "顺劈也会伤及目标左右的随从，烈毒只作用于主目标。进击：给金色友军圣盾",
           "nullable": true
         },
         "tier": {
@@ -42664,7 +42664,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（2币）：发现亡语随从",
+          "default": "发动（2币）：每轮限一次，发现亡语随从 ×1，本随从复制所选亡语直到下轮",
           "nullable": true
         },
         "attack": {
@@ -42694,7 +42694,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（2币）：发现亡语随从",
+          "default": "发动（2币）：每轮限一次，发现亡语随从 ×2，本随从复制所选亡语直到下轮",
           "nullable": true
         },
         "attack": {
@@ -43084,7 +43084,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。回合末按友军破盾次数给全队 +1/+1",
+          "default": "友军破盾时全队立即 +1/+1，每次磁力吸附再提高 +1/+1",
           "nullable": true
         },
         "attack": {
@@ -43114,7 +43114,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。回合末按友军破盾次数给全队 +2/+2",
+          "default": "友军破盾时全队立即 +2/+2，每次磁力吸附再提高 +2/+2",
           "nullable": true
         },
         "attack": {
@@ -43144,7 +43144,7 @@
         },
         "text": {
           "type": "string",
-          "default": "嘲讽（优先受击）。圣盾（抵挡一次伤害）。受伤后给另一友军圣盾",
+          "default": "嘲讽（优先受击）。被攻击时给其他1名友军加盾",
           "nullable": true
         },
         "attack": {
@@ -43174,7 +43174,7 @@
         },
         "text": {
           "type": "string",
-          "default": "嘲讽（优先受击）。圣盾（抵挡一次伤害）。受伤后给另一友军圣盾",
+          "default": "嘲讽（优先受击）。被攻击时给其他2名友军加盾",
           "nullable": true
         },
         "attack": {
@@ -43264,7 +43264,7 @@
         },
         "text": {
           "type": "string",
-          "default": "对自身施法后追加圣盾加攻法术",
+          "default": "对自身施法后追加圣盾加攻法术 ×1",
           "nullable": true
         },
         "attack": {
@@ -43294,7 +43294,7 @@
         },
         "text": {
           "type": "string",
-          "default": "对自身施法后追加圣盾加攻法术",
+          "default": "对自身施法后追加圣盾加攻法术 ×2",
           "nullable": true
         },
         "attack": {
@@ -43564,7 +43564,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（1币）：下次购物与升级酒馆的费用各减1币",
+          "default": "发动（1币）：当前酒馆中每张牌降价1币",
           "nullable": true
         },
         "attack": {
@@ -43594,7 +43594,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（1币）：下次购物与升级酒馆的费用各减2币",
+          "default": "发动（1币）：当前酒馆中每张牌降价2币",
           "nullable": true
         },
         "attack": {
@@ -44044,7 +44044,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合结束：己方元素随从 +3/+3，每种不同的额外关键词多结算一次",
+          "default": "回合结束：己方元素随从 +3/+3，全队每种额外关键词多结算一次",
           "nullable": true
         },
         "attack": {
@@ -44074,7 +44074,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合结束：己方元素随从 +3/+3，每种不同的额外关键词多结算一次（结算2次）",
+          "default": "回合结束：己方元素随从 +3/+3，全队每种额外关键词多结算一次（结算2次）",
           "nullable": true
         },
         "attack": {
@@ -44614,7 +44614,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（0币）：消灭另一友方亡灵，换取2币",
+          "default": "发动（0币）：消灭另一友方亡灵，换取4币",
           "nullable": true
         },
         "attack": {
@@ -44884,7 +44884,7 @@
         },
         "text": {
           "type": "string",
-          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，给畸变怪复生",
+          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，最左侧1个畸变怪获得复生，持续至下回合",
           "nullable": true
         },
         "attack": {
@@ -44914,7 +44914,7 @@
         },
         "text": {
           "type": "string",
-          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，给畸变怪复生",
+          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，最左侧2个畸变怪获得复生，持续至下回合",
           "nullable": true
         },
         "attack": {
@@ -49396,7 +49396,7 @@
         },
         "text": {
           "type": "string",
-          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，给畸变怪复生",
+          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，最左侧1个畸变怪获得复生，持续至下回合",
           "nullable": true
         },
         "tier": {
@@ -49434,7 +49434,7 @@
         },
         "text": {
           "type": "string",
-          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，给畸变怪复生",
+          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，最左侧2个畸变怪获得复生，持续至下回合",
           "nullable": true
         },
         "tier": {
@@ -50308,7 +50308,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（2币）：发现亡语随从",
+          "default": "发动（2币）：每轮限一次，发现亡语随从 ×1，本随从复制所选亡语直到下轮",
           "nullable": true
         },
         "tier": {
@@ -50346,7 +50346,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（2币）：发现亡语随从",
+          "default": "发动（2币）：每轮限一次，发现亡语随从 ×2，本随从复制所选亡语直到下轮",
           "nullable": true
         },
         "tier": {
@@ -51720,7 +51720,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合结束：己方元素随从 +3/+3，每种不同的额外关键词多结算一次",
+          "default": "回合结束：己方元素随从 +3/+3，全队每种额外关键词多结算一次",
           "nullable": true
         },
         "tier": {
@@ -51758,7 +51758,7 @@
         },
         "text": {
           "type": "string",
-          "default": "回合结束：己方元素随从 +3/+3，每种不同的额外关键词多结算一次（结算2次）",
+          "default": "回合结束：己方元素随从 +3/+3，全队每种额外关键词多结算一次（结算2次）",
           "nullable": true
         },
         "tier": {
@@ -52210,7 +52210,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。回合末按友军破盾次数给全队 +1/+1",
+          "default": "友军破盾时全队立即 +1/+1，每次磁力吸附再提高 +1/+1",
           "nullable": true
         },
         "tier": {
@@ -52248,7 +52248,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。回合末按友军破盾次数给全队 +2/+2",
+          "default": "友军破盾时全队立即 +2/+2，每次磁力吸附再提高 +2/+2",
           "nullable": true
         },
         "tier": {
@@ -52286,7 +52286,7 @@
         },
         "text": {
           "type": "string",
-          "default": "嘲讽（优先受击）。圣盾（抵挡一次伤害）。受伤后给另一友军圣盾",
+          "default": "嘲讽（优先受击）。被攻击时给其他1名友军加盾",
           "nullable": true
         },
         "tier": {
@@ -52324,7 +52324,7 @@
         },
         "text": {
           "type": "string",
-          "default": "嘲讽（优先受击）。圣盾（抵挡一次伤害）。受伤后给另一友军圣盾",
+          "default": "嘲讽（优先受击）。被攻击时给其他2名友军加盾",
           "nullable": true
         },
         "tier": {
@@ -52438,7 +52438,7 @@
         },
         "text": {
           "type": "string",
-          "default": "对自身施法后追加圣盾加攻法术",
+          "default": "对自身施法后追加圣盾加攻法术 ×1",
           "nullable": true
         },
         "tier": {
@@ -52476,7 +52476,7 @@
         },
         "text": {
           "type": "string",
-          "default": "对自身施法后追加圣盾加攻法术",
+          "default": "对自身施法后追加圣盾加攻法术 ×2",
           "nullable": true
         },
         "tier": {
@@ -53198,7 +53198,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（1币）：下次购物与升级酒馆的费用各减1币",
+          "default": "发动（1币）：当前酒馆中每张牌降价1币",
           "nullable": true
         },
         "tier": {
@@ -53236,7 +53236,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（1币）：下次购物与升级酒馆的费用各减2币",
+          "default": "发动（1币）：当前酒馆中每张牌降价2币",
           "nullable": true
         },
         "tier": {
@@ -53844,7 +53844,7 @@
         },
         "text": {
           "type": "string",
-          "default": "发动（0币）：消灭另一友方亡灵，换取2币",
+          "default": "发动（0币）：消灭另一友方亡灵，换取4币",
           "nullable": true
         },
         "tier": {
@@ -55170,7 +55170,7 @@
         },
         "text": {
           "type": "string",
-          "default": "战吼：推进宝箱奖励。亡语：推进宝箱奖励。进击：推进宝箱奖励",
+          "default": "战吼：获得宝箱，已有则提前1回合开启。亡语：获得宝箱，已有则提前1回合开启。进击：获得宝箱，已有则提前1回合开启",
           "nullable": true
         },
         "tier": {
@@ -55208,7 +55208,7 @@
         },
         "text": {
           "type": "string",
-          "default": "战吼：推进宝箱奖励。亡语：推进宝箱奖励。进击：推进宝箱奖励",
+          "default": "战吼：获得宝箱，已有则提前2回合开启。亡语：获得宝箱，已有则提前2回合开启。进击：获得宝箱，已有则提前2回合开启",
           "nullable": true
         },
         "tier": {
@@ -56110,7 +56110,7 @@
         },
         "text": {
           "type": "string",
-          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，给畸变怪复生",
+          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，最左侧1个畸变怪获得复生",
           "nullable": true
         },
         "tier": {
@@ -56148,7 +56148,7 @@
         },
         "text": {
           "type": "string",
-          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，给畸变怪复生",
+          "default": "复生（阵亡后再上场一次）。发动（0币）：随机弃一张手牌，最左侧2个畸变怪获得复生",
           "nullable": true
         },
         "tier": {
@@ -65702,7 +65702,7 @@
         },
         "text": {
           "type": "string",
-          "default": "战斗开始：自身攻血 ×2。横扫：普通攻击也会伤及目标左右的随从",
+          "default": "战斗开始：自身攻血 ×2。顺劈也会伤及目标左右的随从，烈毒只作用于主目标",
           "nullable": true
         },
         "attack": {
@@ -65740,7 +65740,7 @@
         },
         "text": {
           "type": "string",
-          "default": "战斗开始：自身攻血 ×3。横扫：普通攻击也会伤及目标左右的随从",
+          "default": "战斗开始：自身攻血 ×3。顺劈也会伤及目标左右的随从，烈毒只作用于主目标",
           "nullable": true
         },
         "attack": {

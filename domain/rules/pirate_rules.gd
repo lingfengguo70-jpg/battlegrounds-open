@@ -81,7 +81,7 @@ static func spent(engine,p: Dictionary,n: int) -> void:
    c["pirate_spent"]=int(c.get("pirate_spent",0))+n
    while int(c.pirate_spent)>=int(e.threshold):
     c.pirate_spent-=int(e.threshold)
-    if e.op=="spend_box":lockbox(engine,p,int(e.repeat),1,c)
+    if e.op=="spend_box":lockbox(engine,p,int(e.repeat),int(e.advance),c)
     elif e.op=="spend_bounty":bounties(engine,p,int(e.amount),c)
     else:buff_board(engine,p,e,c)
  engine.trinket_effects(p,"payment")
@@ -140,7 +140,7 @@ static func transform_gold(engine,c: Dictionary) -> void:
  engine.reprint_stats(engine.state.players[int(c.owner)])
 static func evolve_pool(engine,p: Dictionary,c: Dictionary) -> Array:
  if c.is_empty():return []
- var d=engine.content.get_def(c.def_id)
+ var d=engine.play_definition(c)
  if d.get("kind","")!="minion" or int(d.tier)>=7:return []
  var tier=mini(int(d.tier)+1,engine.max_tavern_tier(p))
  return engine.generation_candidates(p,{"tier":tier},{}).filter(func(id):return not engine.content.get_def(id).golden and engine.content.get_def(id).base_id!=d.base_id and (tier<7 or c not in p.shop or int(engine.state.pool.get(id,0))>0))
@@ -167,8 +167,9 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
   "discover_spell":engine.resolve_discovery(p,engine.Naga.spell_pool(engine,p),"pirate_spell",int(e.amount),source)
   "neighbors_gold":
    var board=U.board(engine,p);var index=board.find(c);var n=1+board.filter(func(x):return engine.content.get_def(x.def_id).golden).size()
-   for i in [index-1,index+1]:
-    if index>=0 and i>=0 and i<board.size():engine.buff(board[i],int(e.attack)*n,0)
+   for unused in n:
+    for i in [index-1,index+1]:
+     if index>=0 and i>=0 and i<board.size():engine.buff(board[i],int(e.attack),0)
   "board_buff","bounty_buff":buff_board(engine,p,e,source)
   "ballad":
    var t=engine.effect_target
@@ -236,6 +237,8 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
     else:
      engine.return_pool(c)
      c.erase("attached_pool")
+    engine.Creation.clear_form(c)
+    c.erase("learned_spell")
     c.erase("parrot_damage");c.erase("parrot_done");c.erase("pirate_spent");c.erase("pirate_obtained")
     c.def_id=id;c.pool_base=id;c.pool_copies=copies;c.triple_receipt=false;c.gold_route="";c.enhanced_reborn_available=false;c.extra_keywords=[];c.erase("reborn_base_health");c.erase("shaker_round");c.erase("removed_keywords");c.modifiers=old_mods
     c.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1
@@ -243,11 +246,8 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
     engine.Naga.recruit_entered(engine,p,c)
     engine.reprint_stats(p)
   "seafood":
-   var keywords=[]
-   for member in U.board(engine,p):
-    for k in engine.keywords(member):
-     if k in engine.R133.WORDS and k not in keywords:keywords.append(k)
-   var n=1+keywords.size();var v=A.value(engine.current_spell,e,p)
+   var n=1+engine.R133.distinct_bonus_keywords(engine,U.board(engine,p))
+   var v=A.value(engine.current_spell,e,p)
    for unused in n:engine.buff(c,v.x,v.y)
   "left_buff":
    if not U.board(engine,p).is_empty():

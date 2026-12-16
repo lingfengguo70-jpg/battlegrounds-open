@@ -451,7 +451,7 @@ func add_keyword(card: Dictionary,keyword: String,duration: String="permanent") 
 	elif duration=="permanent":
 		if keyword not in card.extra_keywords: card.extra_keywords.append(keyword)
 	else: card.modifiers.append({"keyword":keyword,"duration":duration})
-	if not gained or keyword not in R133.WORDS and keyword not in ["STEALTH","POISONOUS","SUPER_WINDFURY"]:return
+	if not gained or keyword not in R133.WORDS:return
 	if not combat_context.is_empty() and not combat_unit:return
 	var player=Undead.board_player(self,int(card.owner))
 	if card not in Undead.board(self,player) or int(card.get("health",1))<=0:return
@@ -753,6 +753,8 @@ func resolve_acquisition_choice(p: Dictionary,choice: Dictionary,index: int) -> 
 			R13Items.selected(self,p,choice,choice.options[i])
 			if choice.kind==StarCraft.FIXED_ZERG_CHOICE:StarCraft.fix_zerg(self,choice.options[i])
 			discovery_snapshot=choice.options[i].duplicate(true)
+			if choice.kind=="chameleon_discovery":
+				R16.copy_discovered_deathrattle(self,p,int(choice.source_instance),choice.options[i])
 			if choice.kind=="mech_magnetic" and choice.damage_source.has("magnetic_discovery_target"):
 				attach_discovered_mech(p,choice.options[i],choice.damage_source)
 			else:
@@ -1595,7 +1597,7 @@ func cast(p: Dictionary,spell: Dictionary,target: Dictionary,start_repeat: int=0
 				Dragons.on_tavern_spell(self,p)
 				Aberrations.on_tavern_spell(self,p)
 		if player_cast:Kwnum.on_spell_on_self(self,p,target);R16.on_spell_on_self(self,p,target,spell);Kwnum.on_board_full(self,p)
-		if not target.is_empty() and find_index(casting_board,int(target.instance_id))>=0: run_effects(p,target,"targeted_spell")
+		if player_cast and not target.is_empty() and find_index(casting_board,int(target.instance_id))>=0:run_effects(p,target,"targeted_spell")
 		if player_cast:Naga.spell_resolved(self,p,spell,target);Fish.spell_resolved(self,p,target)
 		if player_cast:Quilboar.player_cast(self,p,spell,target)
 		R13Items.after_spell(self,p,spell,target,friendly_cast)
@@ -1883,8 +1885,8 @@ func advance_discovery_queue(p: Dictionary) -> void:
 	while not p.choices.is_empty():
 		var choice=p.choices[0]
 		if int(automatic.get("player_id",-1))==int(p.id) and choice.get("automatic_source",{}).get("token","")!=automatic.token:return
-		var gold_target_choice=choice.kind in ["round13_gold_target",Buddies.SCOUT_CHOICE]
-		if gold_target_choice:
+		var recheck_options=choice.kind in ["round13_gold_target",Buddies.SCOUT_CHOICE,"r13_replace"]
+		if recheck_options:
 			var legal=Choices.eligible(self,p,choice)
 			if not legal.is_empty():
 				if legal.size()!=choice.options.size():
@@ -1894,7 +1896,7 @@ func advance_discovery_queue(p: Dictionary) -> void:
 					Choices.enqueue(self,p,updated,choice)
 				return
 		var invalid_evolution=choice.kind=="timewarp_evolution" and not TimewarpSpells.prepare_evolution_choice(self,p,choice)
-		if gold_target_choice or invalid_evolution or (choice.kind==Zerus.CHOICE and Zerus.source(self,p,choice).is_empty()):
+		if recheck_options or invalid_evolution or (choice.kind==Zerus.CHOICE and Zerus.source(self,p,choice).is_empty()):
 			for card in Choices.reserved_cards(choice):return_pool(card)
 			p.choices.pop_front()
 			emit("DiscoveryTargetMissing",int(p.id),{"kind":choice.kind,"session_id":choice.get("session_id","")})
@@ -2507,6 +2509,19 @@ func run_ai_turn(pid: int) -> Dictionary:
 	report.choices=choices
 	return report
 
+# Late rewards may open a wheel or a choice after all seats finished shopping.
+func advance_ai_recruit_end() -> Dictionary:
+	if state.players.any(func(p):return R134.pending(p)):
+		return act(0,"wheel_advance")
+	for player in state.players:
+		if not player.alive or player.choices.is_empty():continue
+		var index=ai_choice_index(player)
+		if index<0:return {"accepted":false,"error_code":"NO_LEGAL_CHOICE","player_id":player.id}
+		var result=act(int(player.id),"choose",{"session_id":player.choices[0].session_id,"index":index}).duplicate()
+		result["player_id"]=player.id
+		return result
+	return act(0,"end")
+
 func run_ai_match(max_steps: int=10000,retry_action_budget: bool=false) -> Dictionary:
 	state["ai_retry_action_budget"]=retry_action_budget
 	var report={"status":"finished","seed":int(state.get("seed",0)),"steps":0,"rounds":0,"rejected_commands":0,"ai_actions":0,"ai_choices":0,"seat_actions":{},"seat_choices":{},"seat_rejections":{},"reason":"","seat_stalls":[]}
@@ -2514,7 +2529,22 @@ func run_ai_match(max_steps: int=10000,retry_action_budget: bool=false) -> Dicti
 	while state.phase!="finished" and int(report.steps)<max_steps:
 		report.steps=int(report.steps)+1
 		var phase=str(state.phase)
-		if phase=="recruit":
+		if phase=="recruit" and state.has("recruit_end_pending"):
+			var step=advance_ai_recruit_end()
+			var seat=str(step.get("player_id",0))
+			if not step.accepted:
+				report.status="aborted"
+				report.reason=step.error_code
+				if report.reason=="NO_LEGAL_CHOICE":
+					report.seat_stalls.append({"player_id":int(seat),"reason":report.reason})
+				else:
+					report.rejected_commands+=1
+					report.seat_rejections[seat]=int(report.seat_rejections.get(seat,0))+1
+				break
+			if step.has("player_id"):
+				report.ai_choices+=1
+				report.seat_choices[seat]=int(report.seat_choices.get(seat,0))+1
+		elif phase=="recruit":
 			var host_report={"actions":0,"choices":0,"rejected":0,"stalled":false,"reason":"","last_action":{},"rejection":{}}
 			if state.players[0].alive:
 				host_report=run_ai_turn(0)
@@ -2619,6 +2649,14 @@ func eliminate_players(dying: Array,rank: int,origin: String) -> void:
 	for p in dying:
 		eliminate_player(p,rank,origin)
 		rank-=1
+func settle_champion(alive: Array) -> void:
+	if alive.size()==1:alive[0].rank=1
+	# If everyone went out together, the elimination order has already assigned first place.
+	state.champion=-1
+	for p in state.players:
+		if int(p.rank)==1:
+			state.champion=int(p.id)
+			break
 func settle_recruit_deaths() -> void:
 	if state.phase!="recruit":return
 	var dying=state.players.filter(func(p):return int(p.health)<=0 and int(p.rank)==0)
@@ -2629,8 +2667,7 @@ func settle_recruit_deaths() -> void:
 	var alive=state.players.filter(func(p):return p.alive)
 	var human_died=dying.any(func(p):return int(p.id)==0)
 	if (human_died and not bool(state.get("ai_battle",false))) or alive.size()<=1:
-		state.champion=int(alive[0].id) if alive.size()==1 else -1
-		if alive.size()==1:alive[0].rank=1
+		settle_champion(alive)
 		state["match_over"]=true;state.phase="finished"
 		state.erase("recruit_end_pending")
 		stop_auto_chain("PLAYER_ELIMINATED");state.erase("confirmation")
@@ -2649,7 +2686,10 @@ func finish_recruit_end() -> void:
 		if not p.alive:continue
 		if not p.choices.is_empty() and p.choices[0].kind in gold_target_choices:advance_discovery_queue(p)
 		# Turn-end effects or another seat's elimination can leave choices after the AI has acted.
-		if int(p.id)>0 and not p.choices.is_empty() and (p.choices[0].kind in gold_target_choices or R132.cat_copy(p.choices[0])):
+		if int(p.id)==0 or p.choices.is_empty():continue
+		var choice=p.choices[0]
+		var solo_power=choice.kind=="r132_power" and not state.get("ai_battle",false)
+		if choice.kind in gold_target_choices or R132.cat_copy(choice) or solo_power:
 			settle_start_choices(p)
 	if state.has("confirmation") or state.players.any(func(p):return p.alive and not p.choices.is_empty()):return
 	var saved_depth=settlement_depth;settlement_depth=0
@@ -2687,9 +2727,7 @@ func resolve_round() -> void:
 	Pairing.capture(self)
 	state.phase="combat"
 	emit("RecruitEnded",0)
-	var living=[]
-	for p in state.players:
-		if p.alive: living.append(int(p.id))
+	var living=state.players.filter(func(p):return p.alive)
 	var frozen_plan=state.pairing_plan.duplicate(true)
 	var results=[]
 	var playback_frames=[]
@@ -2736,17 +2774,11 @@ func resolve_round() -> void:
 		var armor_loss=mini(int(p.armor),damage)
 		p.armor-=armor_loss; p.health-=damage-armor_loss
 		emit("HeroDamaged",int(pid),{"damage":damage})
-	eliminate_players(state.players.filter(func(p):return p.alive and int(p.health)<=0),living.size(),"combat_damage")
+	eliminate_players(living.filter(func(p):return int(p.health)<=0),living.size(),"combat_damage")
 	state.results=results
-	var alive=[]
-	for p in state.players:
-		if p.alive: alive.append(p.id)
-	if not bool(state.get("ai_battle",false)) and not bool(state.players[0].alive):
-		state.champion=-1
-		state["match_over"]=true
-	elif alive.size()<=1:
-		state.champion=alive[0] if alive.size()==1 else -1
-		if alive.size()==1: state.players[int(alive[0])].rank=1
+	var alive=living.filter(func(p):return p.alive)
+	if alive.size()<=1 or (not bool(state.get("ai_battle",false)) and not state.players[0].alive):
+		settle_champion(alive)
 		state["match_over"]=true
 	if bool(state.get("match_over",false)):
 		stop_auto_chain("MATCH_OVER")
@@ -2987,6 +3019,8 @@ func restore(data: Dictionary) -> String:
 		restore_merged_minion_stock(legal_stock)
 		migrate_minion_references(state)
 	for player in state.players:
+		# Older saves deferred Hammer Hero's combat buff to the next recruit phase.
+		player.erase("r16_shield_events")
 		# Older saves did not retain the start-of-turn cap. Keep them loadable;
 		# the next turn records the exact cap before any start effects or bonus coins.
 		if not player.has("turn_start_coin_cap"):player["turn_start_coin_cap"]=mini(int(state.round)+2,10)+int(player.cap_bonus)
@@ -2997,6 +3031,7 @@ func restore(data: Dictionary) -> String:
 		player["undead_health"]=int(player.get("undead_health",0))
 		for zone in [player.hand,player.board,player.shop,player.pending_rewards]:
 			for card in zone:
+				Creation.repair_evolution(self,card)
 				if card.has("discard_growth") and not card.has("abn_deity_growth"):card["abn_deity_growth"]=floori(float(card.discard_growth)/2.0)
 				if card.has("mission") and saved_content_hash==content.content_hash:
 					Kwnum.refresh_mission_reward(self,card)

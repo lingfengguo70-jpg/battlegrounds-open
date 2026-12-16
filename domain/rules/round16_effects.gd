@@ -99,14 +99,6 @@ static func add(p: Dictionary,key: String,amount: int=1) -> void:
 static func add_spell_bonus(p: Dictionary,v: Vector2i) -> void:
 	var cur=p.get("spell_bonus_initial",Vector2i.ZERO)
 	p["spell_bonus_initial"]=Vector2i(int(cur.x)+v.x,int(cur.y)+v.y)
-static func distinct_bonus_keywords(engine,p: Dictionary,tribe: String="") -> int:
-	var seen={}
-	for c in U.board(engine,p):
-		if tribe!="" and not U.tribe(engine,c,tribe):continue
-		for k in engine.keywords(c):
-			if k not in engine.R133.WORDS and k not in ["STEALTH","POISONOUS"]:continue
-			seen[k]=true
-	return seen.size()
 static func keywords_of(engine,c: Dictionary) -> Array:
 	return engine.keywords(c).filter(func(k):return k not in ["BATTLECRY","DEATHRATTLE"])
 static func summon_token(engine,p: Dictionary,id: String,amount: int,source: Dictionary={}) -> void:
@@ -186,7 +178,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bo
 		"blessed_attack":
 			var gain=Attributes.value(engine.current_spell,e,p)
 			for t in U.board(engine,p).duplicate():
-				if "DIVINE_SHIELD" in engine.keywords(t):bump(engine,t,gain.x,gain.y)
+				if int(t.get("health",1))>0 and "DIVINE_SHIELD" in engine.R133.bonus_words(engine,t):bump(engine,t,gain.x,gain.y)
 		"eot_self_grow_apply":
 			# Echoing Roar: the targeted minion gains "At end of turn, +A/+H".
 			if not target.is_empty():target["attached_effects"]=target.get("attached_effects",[])+[{"handler":"round16","op":"eot_self_grow","trigger":"passive","attack":int(e.get("attack",3)),"health":int(e.get("health",3))}]
@@ -258,7 +250,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bo
 			var tgt=target if (not target.is_empty() and U.tribe(engine,target,"野猪人")) else (boars[0] if not boars.is_empty() else {})
 			if tgt.is_empty():return true
 			var step=2 if (not source.is_empty() and engine.content.get_def(str(source.get("def_id",""))).get("golden",false)) else 1
-			var reps=int(e.get("amount",2))+distinct_bonus_keywords(engine,p)*step
+			var reps=int(e.get("amount",2))+engine.R133.distinct_bonus_keywords(engine,U.board(engine,p))*step
 			preload("res://domain/rules/quilboar_rules.gd").auto_gems(engine,p,tgt,reps,source)
 		"other_board_gems":
 			other_board_gems(engine,p,source,int(e.amount))
@@ -281,9 +273,10 @@ static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bo
 			for unused in int(e.get("amount",2)):
 				var bcard=engine.make_card(bounties[RNG.next(engine.state.streams,"effects",bounties.size())],int(p.id));bcard["shop_price"]=int(e.get("cost",1));p.shop.append(bcard)
 		"damage_taken_guard":
-			# Defensive Mech: give another friendly minion Divine Shield.
-			var others=U.board(engine,p).filter(func(x):return int(x.get("instance_id",-1))!=int(target.get("instance_id",-2)) and int(x.get("health",1))>0)
-			if not others.is_empty():engine.add_keyword(others[RNG.next(engine.state.streams,"effects",others.size())],"DIVINE_SHIELD","next_turn")
+			var others=U.board(engine,p).filter(func(x):return int(x.instance_id)!=int(target.instance_id) and int(x.get("health",1))>0)
+			for unused in mini(int(e.get("amount",1)),others.size()):
+				var ally=others.pop_at(RNG.next(engine.state.streams,"effects",others.size()))
+				engine.add_keyword(ally,"DIVINE_SHIELD")
 		"keep_divine_shield":
 			if target.is_empty():return true
 			for d in U.board(engine,p):
@@ -392,6 +385,8 @@ static func on_attack_resolved(engine,p: Dictionary,attacker: Dictionary,target:
 			c["attack_count"]=int(c.get("attack_count",0))+1
 			if int(c["attack_count"])%maxi(1,int(e.get("threshold",1)))==0:summon_token(engine,p,SKELETON,int(e.get("amount",2)),c)
 static func on_attacked(engine,p: Dictionary,card: Dictionary) -> void:
+	for guard in tracked(engine,card,"damage_taken_guard"):
+		engine.effect(p,guard,card,card)
 	var effects:=tracked(engine,card,"attacked_random_spell")
 	if effects.is_empty():return
 	var pool: Array=engine.content.pool("spell",engine.state.enabled_tribes).filter(func(id):
@@ -425,7 +420,8 @@ static func on_spell_on_self(engine,p: Dictionary,target: Dictionary,spell: Dict
 			c.ooze_cast_count+=1
 			for unused in int(e.amount):engine.receive_card(p,engine.make_card(str(e.id),int(p.id)),c)
 		for e in tracked(engine,c,"spell_on_self_sanctify"):
-			if int(c.get("instance_id",-1))==int(target.get("instance_id",-2)) and engine.content.definitions.has("BG33_817"):engine.cast(p,engine.content.get_def("BG33_817").duplicate(true),{})
+			for unused in int(e.get("amount",1)):
+				engine.cast(p,engine.content.get_def("BG33_817"),{})
 		for e in tracked(engine,c,"event_buy_spell"):
 			# Gritty Headhunter: after each Army-of-the-Dead cast, all your Undead gain +3/+2.
 			if str(e.get("watch_tribe",""))!="" and not (str(e.get("watch_tribe","")) in types):continue
@@ -459,19 +455,20 @@ static func on_bonus_keyword(engine,p: Dictionary,c: Dictionary,keyword: String)
 static func on_divine_shield_lost(engine,p: Dictionary,c: Dictionary) -> void:
 	add(p,"shields_lost",1)
 	preload("res://domain/rules/timewarp_minion_effects.gd").on_divine_shield_lost(engine,p,c)
-	for body in U.board(engine,p):
-		if int(body.get("health",1))<=0:continue
-		if not tracked(engine,body,"lost_shield_aggro").is_empty():p["r16_shield_events"]=int(p.get("r16_shield_events",0))+1
+	var allies=U.board(engine,p).filter(func(ally):return int(ally.get("health",1))>0)
+	for body in allies:
+		for e in tracked(engine,body,"lost_shield_aggro"):
+			var ramp=int(body.get("r16_ramp",0))
+			for ally in allies:bump(engine,ally,int(e.attack)+ramp,int(e.health)+ramp)
 		for e in tracked(engine,body,"lost_shield_global"):
 			# Brightside: your Tavern spells give minions +A/+H extra this game, per lost shield.
 			add_spell_bonus(p,Vector2i(int(e.get("attack",0)),int(e.get("health",0))))
-# Hardened Hero ramp: each magnetic attach raises the per-lost-shield bonus by 1.
+# Each attachment improves future shield losses on this copy.
 static func on_magnetic_attached(engine,p: Dictionary) -> void:
-	if U.is_combat(engine):return
 	for body in U.board(engine,p):
-		if not tracked(engine,body,"lost_shield_aggro").is_empty():
-			var rstep=2 if engine.content.get_def(str(body.get("def_id",""))).get("golden",false) else 1
-			body["r16_ramp"]=int(body.get("r16_ramp",0))+rstep
+		if int(body.get("health",1))<=0:continue
+		for e in tracked(engine,body,"lost_shield_aggro"):
+			body["r16_ramp"]=int(body.get("r16_ramp",0))+int(e.attack)
 static func on_discard(engine,p: Dictionary,card: Dictionary) -> void:
 	if not U.is_combat(engine):
 		for watcher in U.board(engine,p):
@@ -588,23 +585,15 @@ static func on_minion_turn_end(engine,p: Dictionary,selected: Dictionary={}) -> 
 			if not pool.is_empty():
 				for unused in int(e.get("amount",1))*repeats:_get_named(engine,p,pool[RNG.next(engine.state.streams,"effects",pool.size())],1,c)
 		for e in tracked(engine,c,"eot_tribe_keyword_grow"):
-			# Chorus: +A/+H to each body of the tribe, repeated once per distinct keyword your tribe has.
 			var tribe=str(e.get("tribe",""))
 			if tribe=="":continue
 			for unused in repeats*int(e.get("repeat",1)):
-				var n=1+distinct_bonus_keywords(engine,p,tribe)
+				var n=1+engine.R133.distinct_bonus_keywords(engine,U.board(engine,p))
 				for t in U.board(engine,p).duplicate():
-					if U.tribe(engine,t,tribe):
+					if int(t.get("health",1))>0 and U.tribe(engine,t,tribe):
 						for repetition in n:bump(engine,t,int(e.get("attack",0)),int(e.get("health",0)))
 		for e in tracked(engine,c,"eot_per_type_grow"):
 			for unused in repeats:per_type_grow(engine,p,c,e)
-		for e in tracked(engine,c,"lost_shield_aggro"):
-			# Hardened Hero: +A/+H to every minion for each lost friendly Divine Shield (then reset).
-			var lost=int(p.get("r16_shield_events",0))
-			if lost>0:
-				var ramp=int(c.get("r16_ramp",0));var amt=int(e.get("attack",0))+ramp;var hm=int(e.get("health",0))+ramp
-				for t in U.board(engine,p).duplicate():bump(engine,t,amt*lost,hm*lost)
-				p["r16_shield_events"]=0
 		for e in tracked(engine,c,"event_any_keyword"):
 			var kind=str(e.get("kind",""))
 			if kind=="keywords":
@@ -726,6 +715,10 @@ static func same_type_discover_pool(engine,p: Dictionary,target: Dictionary,sour
 	)
 
 static func activation_discover_pool(engine,p: Dictionary,source: Dictionary,spec: Dictionary) -> Array:
+	if spec.op=="activate_discover_dr":
+		return engine.discovery_candidates(p,{"deathrattle":true},source).filter(func(id):
+			return not engine.content.get_def(id).get("golden",false) and int(engine.state.pool.get(id,0))>0
+		)
 	if spec.op=="activate_discover_magnetic":
 		return engine.discovery_candidates(p,{"tribe":"机械"},source).filter(func(id):
 			var definition=engine.content.get_def(id)
@@ -738,6 +731,19 @@ static func activation_discover_pool(engine,p: Dictionary,source: Dictionary,spe
 	var ids: Array=engine.Timewarp.stock_minions(engine,size).filter(func(id):return engine.Timewarp.eligible_minion(engine,p,id,offer_kind))
 	if not spec.minions_only:ids.append_array(engine.Timewarp.stock_spells(engine,size))
 	return ids.filter(func(id):return engine.Timewarp.stored_cost(engine,id)==int(spec.chronum))
+
+static func copy_discovered_deathrattle(engine,p: Dictionary,source_id: int,card: Dictionary) -> void:
+	var index=engine.find_index(p.board,source_id)
+	if index<0:return
+	var source=p.board[index]
+	var copied=engine.Triggers.deathrattle_effects(engine,card)
+	if copied.is_empty():return
+	# A single Deathrattle can have multiple rows. Show its origin once per pick.
+	copied[0]["copied_deathrattle_id"]=card.def_id
+	for effect in copied:
+		effect["expires_round"]=int(engine.state.round)+1
+	source.get_or_add("attached_effects",[]).append_array(copied)
+	engine.emit("DeathrattleCopied",int(p.id),{"watcher":source_id,"from":card.instance_id})
 
 static func discardable_hand(engine,p: Dictionary) -> Array:
 	return p.hand.filter(func(card):return str(card.def_id)!="BG36_520t" and not engine.CardLock.locked(engine,p,card))
@@ -784,7 +790,7 @@ static func activate_query(engine,p: Dictionary,source: Dictionary) -> Dictionar
 	if op=="activate_teach_spell":
 		var legal=not engine.R135.spells(engine,p).is_empty()
 		return {"available":legal,"targets":[-1] if legal else [],"reason":"" if legal else "NO_LEGAL_CANDIDATE"}
-	if op in ["activate_discover_timewarp","activate_discover_magnetic"]:
+	if op in ["activate_discover_dr","activate_discover_timewarp","activate_discover_magnetic"]:
 		var legal=not activation_discover_pool(engine,p,source,fx[0]).is_empty()
 		return {"available":legal,"targets":[-1] if legal else [],"reason":"" if legal else "NO_LEGAL_CANDIDATE"}
 	if op=="activate_plain_copy":
@@ -808,7 +814,7 @@ static func activate_query(engine,p: Dictionary,source: Dictionary) -> Dictionar
 	if op=="activate_ritual":
 		var undead=p.board.filter(func(c):return int(c.instance_id)!=self_id and U.tribe(engine,c,"亡灵") and int(c.get("health",1))>0)
 		return {"available":not undead.is_empty(),"targets":undead.map(func(c):return int(c.instance_id)),"reason":"" if not undead.is_empty() else "NO_LEGAL_TARGET"}
-	return {"available":true,"targets":[],"reason":""}
+	return {"available":true,"targets":[-1],"reason":""}
 static func activate(engine,p: Dictionary,target: Dictionary,e: Dictionary,source: Dictionary={}) -> String:
 	if source.is_empty():source=engine.effect_source
 	match str(e.get("op","")):
@@ -882,16 +888,18 @@ static func activate(engine,p: Dictionary,target: Dictionary,e: Dictionary,sourc
 		"activate_discover_same_type":
 			var pool=same_type_discover_pool(engine,p,target,source)
 			engine.resolve_discovery(p,pool,"timewarped_amalgam",int(e.amount),source,false,-1,true)
-		"activate_discover_timewarp","activate_discover_magnetic":
+		"activate_discover_dr","activate_discover_timewarp","activate_discover_magnetic":
 			var pool=activation_discover_pool(engine,p,source,e)
 			if pool.is_empty():return "NO_LEGAL_CANDIDATE"
-			var stock: bool=e.op=="activate_discover_magnetic"
-			engine.resolve_discovery(p,pool,"timewarp_activate_discovery",int(e.amount),source,false,-1,stock)
+			var kind="chameleon_discovery" if e.op=="activate_discover_dr" else "timewarp_activate_discovery"
+			var stock: bool=e.op!="activate_discover_timewarp"
+			engine.resolve_discovery(p,pool,kind,int(e.amount),source,false,-1,stock)
 		"activate_curse":
 			if target.is_empty():return "TARGET_REQUIRED"
 			U.recruit_destroy(engine,p,target);engine.gain_coins(p,int(e.get("coins",2)))
 		"activate_shop_cost":
-			var discount=int(e.get("amount",1));p["shop_discount"]=int(p.get("shop_discount",0))+discount;p.upgrade_cost=maxi(0,int(p.upgrade_cost)-discount)
+			for card in p.shop:
+				card["banker_discount"]=int(card.get("banker_discount",0))+int(e.amount)
 		"activate_global_buff":add_spell_bonus(p,Vector2i(int(e.get("attack",1)),int(e.get("health",2))))
 		"activate_spell_twice":
 			# Dragon Lord: queue two copies of the named spell for the next turn end.
@@ -921,7 +929,7 @@ static func activate(engine,p: Dictionary,target: Dictionary,e: Dictionary,sourc
 			if p.hand.is_empty():return "HAND_EMPTY"
 			engine.Aberrations.discard_random(engine,p,1)
 			for minion in engine.Aberrations.board_aberrations(engine,p).slice(0,int(e.get("amount",1))):
-				if "REBORN" not in engine.keywords(minion):engine.add_keyword(minion,"REBORN",str(e.get("duration","next_turn")))
+				engine.add_keyword(minion,"REBORN",str(e.get("duration","next_turn")))
 		"activate_random_keywords":
 			# Temple Keeper: another minion gains N random bonus keywords until next turn.
 			if target.is_empty():return "TARGET_REQUIRED"

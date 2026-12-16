@@ -87,7 +87,7 @@ static func hurt(engine,p: Dictionary,amount: int,source: Dictionary={}) -> void
 				item.void_hits-=3;item["void_bonus"]=int(item.get("void_bonus",2))+2;grow_shop(engine,p,2,2,"permanent","void")
 	if rewind:p.health=before_health;p.armor=before_armor;engine.emit("HeroDamageRewound",int(p.id),{"health":before_health,"armor":before_armor})
 	
-	if int(p.health)<=0:p.alive=false
+	if int(p.health)<=0 and not U.is_combat(engine):p.alive=false
 static func payment(engine,p: Dictionary,d: Dictionary) -> Dictionary:
 	for item in p.trinkets:
 		if not specs(engine,item,"eye").is_empty() and int(item.get("eye_purchases",0))%4==3:return {"life":true,"item":item,"quota":"eye"}
@@ -253,17 +253,17 @@ static func refill(engine,p: Dictionary,keep: bool,notify: bool=true,tribe: Stri
 	if refreshed:engine.R133.refreshed(engine,p)
 	else:engine.R133.shop_sync(engine,p)
 	return refreshed
-static func consume(engine,p: Dictionary,c: Dictionary,eaten: Dictionary,multiplier: int=1,take_keywords: bool=false,fill: bool=true,bonus_keywords_only: bool=false) -> bool:
+static func consume_bonuses(engine,p: Dictionary,consumer: Dictionary,food: Dictionary,take_keywords: bool) -> void:
+	var claw=U.tribe(engine,consumer,"恶魔") and has(engine,p,"claw")
+	if claw:engine.buff(consumer,5,5,"permanent","claw")
+	if claw or take_keywords:
+		for word in engine.R133.bonus_words(engine,food):engine.add_keyword(consumer,word)
+static func consume(engine,p: Dictionary,c: Dictionary,eaten: Dictionary,multiplier: int=1,take_keywords: bool=false,fill: bool=true) -> bool:
 	if eaten.is_empty() or engine.find_index(p.shop,int(eaten.instance_id))<0 or str(engine.content.get_def(eaten.def_id).get("kind",""))!="minion":return false
 	var consumed=engine.stats(eaten)
 	var value=engine.Elementals.Gain.from_source(engine,p,consumed*multiplier,{},c)
 	engine.buff(c,value.x,value.y,"permanent","consume")
-	if take_keywords:
-		for k in engine.keywords(eaten):
-			if not bonus_keywords_only or k in engine.R133.WORDS:engine.add_keyword(c,k)
-	if U.tribe(engine,c,"恶魔") and has(engine,p,"claw"):
-		engine.buff(c,5,5,"permanent","claw")
-		for k in engine.keywords(eaten):engine.add_keyword(c,k)
+	consume_bonuses(engine,p,c,eaten,take_keywords)
 	p.shop.erase(eaten);engine.return_pool(eaten)
 	engine.emit("ShopMinionConsumed",int(p.id),{"source_instance":c.instance_id,"target":eaten.instance_id,"attack":value.x,"health":value.y,"consumed_attack":consumed.x,"consumed_health":consumed.y,"keywords":take_keywords,"consumed_snapshot":eaten.duplicate(true),"consumer_snapshot":c.duplicate(true)})
 	if engine.content.get_def(c.def_id).get("base_id","")=="BG34_500":preload("res://domain/rules/elemental_trinkets.gd").consumed(engine,p,c,value)
@@ -274,6 +274,7 @@ static func consume_friendly(engine,p: Dictionary,source: Dictionary,victim: Dic
 	p.board.erase(victim)
 	engine.return_pool(victim)
 	engine.buff(source,consumed.x*multiplier,consumed.y*multiplier,"permanent","consume")
+	consume_bonuses(engine,p,source,victim,false)
 	engine.gain_coins(p,coins)
 	engine.emit("FriendlyMinionConsumed",int(p.id),{"source_instance":source.instance_id,"target":victim.instance_id,"consumed_attack":consumed.x,"consumed_health":consumed.y,"consumed_snapshot":victim.duplicate(true)})
 static func eat_random(engine,p: Dictionary,c: Dictionary,n: int,multiplier: int=1,keys: bool=false) -> void:
@@ -405,14 +406,14 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 		"gauntlet":grow_shop(engine,p,3,3,"permanent","gauntlet");fill_local(engine,p)
 		"eat_spell":eat_random(engine,p,c,n,1,e.get("keywords",false))
 		"consume_friendly":consume_friendly(engine,p,c,engine.effect_target,int(e.multiplier),int(e.coins))
-		"consume_tavern_target":consume(engine,p,c,engine.effect_target,int(e.multiplier),true,true,true)
+		"consume_tavern_target":consume(engine,p,c,engine.effect_target,int(e.multiplier),true)
 		"resilient_demon":
 			engine.buff(engine.effect_target,0,int(e.health))
 			engine.add_keyword(engine.effect_target,"RESILIENT")
 		"sell_for_stats_and_keywords":
 			var sold=engine.effect_target
 			var gain=engine.stats(sold)*int(e.multiplier)
-			var words=engine.keywords(sold).filter(func(word):return word in engine.R133.WORDS)
+			var words=engine.R133.bonus_words(engine,sold)
 			if engine.sell_card(p,sold):
 				engine.buff(c,gain.x,gain.y)
 				for word in words:engine.add_keyword(c,word)

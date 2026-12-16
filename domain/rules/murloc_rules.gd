@@ -12,13 +12,12 @@ static func pick(engine,a: Array) -> Variant:
 	return null if a.is_empty() else a[RNG.next(engine.state.streams,"effects",a.size())]
 static func hand(engine,p: Dictionary,tribe: String="") -> Array:
 	return p.hand.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and (tribe=="" or U.tribe(engine,c,tribe)))
-static func left(engine,p: Dictionary,a: int,h: int,tribe: String="") -> void:
-	var cards=hand(engine,p,tribe)
+static func left(engine,p: Dictionary,a: int,h: int) -> void:
+	var cards=hand(engine,p)
 	if not cards.is_empty():engine.buff(cards[0],a,h)
 static func fish_buff(engine,p: Dictionary,source: Dictionary,a: int,h: int,exclude: bool=false) -> void:
 	for c in U.board(engine,p):
 		if U.tribe(engine,c,"鱼人") and (not exclude or int(c.instance_id)!=int(source.get("instance_id",-1))):engine.buff(c,a,h)
-	left(engine,p,a,h,"鱼人")
 static func quota(engine,c: Dictionary,key: String,limit: int) -> int:
 	return maxi(0,limit-(int(c.get(key+"_used",0)) if int(c.get(key+"_round",-1))==int(engine.state.round) else 0))
 static func use_quota(engine,c: Dictionary,key: String) -> void:
@@ -33,7 +32,7 @@ static func copy(engine,p: Dictionary,c: Dictionary,original: bool=false) -> Dic
 		return engine.make_card(id,int(p.id))
 	var result=c.duplicate(true);result.instance_id=int(engine.state.next_instance);engine.state.next_instance+=1
 	if result.erase("automaton_counted") and not result.has("keywords"):engine.printed_stats(result)
-	result.pool_copies=0;result["attached_pool"]=[];result.erase("shop_price");result.erase("shop_price_source")
+	result.pool_copies=0;result["attached_pool"]=[];leave_shop(result)
 	engine.qualify_gold_copy(result,"murloc_copy")
 	return result
 static func generated(engine,p: Dictionary,c: Dictionary) -> void:
@@ -88,11 +87,12 @@ static func purchase_quote(engine,p: Dictionary,c: Dictionary,normal: int) -> Di
 	if d.get("kind","")=="minion" and int(p.get("battlecry_discount_purchases",0))>0 and engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="battlecry"):
 		result=maxi(0,result-1)
 	if d.get("is_tavern_spell",false):result=maxi(0,result-int(p.get("r134",{}).get("discount",0)))
-	# R16 Activate (the rogue bank clerk) cheapens every shop card while its pile lasts.
+	result=maxi(0,result-int(c.get("banker_discount",0)))
+	# Preserve the purchase discount recorded by older saves.
 	var discount=maxi(0,int(p.get("shop_discount",0)))
 	return {"cost":maxi(0,result-discount),"uses_shop_discount":discount>0}
 static func leave_shop(c: Dictionary) -> void:
-	c.erase("shop_price");c.erase("shop_price_source")
+	c.erase("shop_price");c.erase("shop_price_source");c.erase("banker_discount")
 static func sold(engine,p: Dictionary) -> void:
 	if not engine.has_power(p,"TB_BaconShop_HP_056"):return
 	p["flurgl_sales"]=int(p.get("flurgl_sales",0))+1
@@ -364,10 +364,7 @@ static func execute(engine,p: Dictionary,e: Dictionary,c: Dictionary) -> bool:
 			for unused in mini(int(e.amount),options.size()):var target=pick(engine,options);options.erase(target);engine.add_keyword(target,"VENOMOUS")
 		"warband_keyword_buff":
 			var allies=U.board(engine,p).filter(func(v):return int(v.get("health",1))>0)
-			var words={}
-			for ally in allies:
-				for word in engine.R133.bonus_words(engine,ally):words[word]=true
-			for unused in 1+words.size():
+			for unused in 1+engine.R133.distinct_bonus_keywords(engine,allies):
 				for ally in allies:
 					if int(ally.instance_id)!=int(c.instance_id):engine.buff(ally,int(e.attack),int(e.health))
 		"random_bonus_keywords":

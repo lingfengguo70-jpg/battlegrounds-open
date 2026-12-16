@@ -26,13 +26,13 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 6932,
-      "sha256": "c2876a3ad214bbd94d9ab90310e6de675f561c3bb8a5db27e9eadf56a1f06263"
+      "bytes": 4381,
+      "sha256": "afaeb7542197c35078345e308fe87a153a57c746b856fd9fc757a1c53b07e052"
     },
     {
       "path": "README.md",
-      "bytes": 4641,
-      "sha256": "a996f9433db2e4c3cf0f45e9b04ab1e407a32f14b02815c2f47a3fafc60aa5a0"
+      "bytes": 4131,
+      "sha256": "ca6602cdab463f9967182b76817c1fbdcee92d78f27050435fe6e69e14119ad3"
     },
     {
       "path": "RESOURCE_PACKS.md",
@@ -5631,8 +5631,8 @@
     },
     {
       "path": "content/packs/catalog.json",
-      "bytes": 1997534,
-      "sha256": "7513a8e479383b7bf51b4481275a3681a3ff2799e1367953fdf10cd1b4722b91"
+      "bytes": 1998040,
+      "sha256": "d58dad79ef254efc36b51abf532e15d132fab1794c2fab7f8e124880163ce105"
     },
     {
       "path": "content/packs/hero_power_ui_bindings.json",
@@ -5641,8 +5641,8 @@
     },
     {
       "path": "content/packs/resource_schema.json",
-      "bytes": 2150935,
-      "sha256": "8fdfb73ca7c0d30663ab808ec20850d0ae51e8c46afd0a6e9c68d6d555f11b36"
+      "bytes": 2152039,
+      "sha256": "2674edf16a8093229f904863a1e0792c2a614570cd36c2e03eea7bd13d171aff"
     },
     {
       "path": "content/packs/round132_sources.json",
@@ -5701,8 +5701,8 @@
     },
     {
       "path": "domain/rules/aberration_rules.gd",
-      "bytes": 26367,
-      "sha256": "ba86d181df4c9c4a19c2d8f0397b9c06caa78ac4d021dff9e18c0180b30fcd27"
+      "bytes": 26282,
+      "sha256": "56f1b2a5e036a832f1cdb46ef599acd8fa507f13054d1cf10e2144f6ee51c39a"
     },
     {
       "path": "domain/rules/aberration_rules.gd.uid",
@@ -5771,8 +5771,8 @@
     },
     {
       "path": "domain/rules/choice_automation.gd",
-      "bytes": 6964,
-      "sha256": "bfa0abca6ad8d57872ee4bfe8b1098bd36ef58c4a8931cd587dfa7a2156c9e6e"
+      "bytes": 7250,
+      "sha256": "81f2cb331d051a81b01cb86c01a5e4772b6fb86354d27d1dd9eb282002cdc835"
     },
     {
       "path": "domain/rules/choice_automation.gd.uid",
@@ -5801,8 +5801,8 @@
     },
     {
       "path": "domain/rules/combat_service.gd",
-      "bytes": 32826,
-      "sha256": "b7456b0d6f03a1614982afbcc1121ede57402b79a0d41471663e0d848100217d"
+      "bytes": 32259,
+      "sha256": "e6658b7dbe021b2c16abf7cc79503cd04e3e100ce51674e697bd2af31204f2b6"
     },
     {
       "path": "domain/rules/combat_service.gd.uid",
@@ -5851,8 +5851,8 @@
     },
     {
       "path": "domain/rules/demon_rules.gd",
-      "bytes": 29677,
-      "sha256": "dc74a29927ddb7a8b58439ccca7fa24b3cc0faf4df48b7b7802b549fb15519bc"
+      "bytes": 29785,
+      "sha256": "4c867302b374b88945aad3bff029e31065d255e65adef99c155956d76897d6de"
     },
     {
       "path": "domain/rules/demon_rules.gd.uid",
@@ -5941,8 +5941,8 @@
     },
     {
       "path": "domain/rules/kwnum_rules.gd",
-      "bytes": 19544,
-      "sha256": "fbbe40b7e0159ee0032a306ac2ef12003a6ae84f6c00cbe1bff59ae98a49114e"
+      "bytes": 19484,
+      "sha256": "ca1301f9d5344c491c0632878b785a40d12c02d436e7ca885bcfa72eb97bbbaa"
     },
     {
       "path": "domain/rules/kwnum_rules.gd.uid",
@@ -5951,8 +5951,8 @@
     },
     {
       "path": "domain/rules/match_engine.gd",
-      "bytes": 217747,
-      "sha256": "6d25a5459df86afb0bf0bb87c8b6ce8ab07ddbd96005b939899027ecdc0bee31"
+      "bytes": 219310,
+      "sha256": "77b2e7832d26da5398cf5d85cfb884bfa3ee6b70b5fed77d3147500c58fc83a7"
     },
     {
       "path": "domain/rules/match_engine.gd.uid",
@@ -5961,8 +5961,8 @@
     },
     {
       "path": "domain/rules/mech_rules.gd",
-      "bytes": 20422,
-      "sha256": "60b38401be3a6696fb3f170a84f653921f5c87d50da44a34bfac05d0e1df1522"
+      "bytes": 20276,
+      "sha256": "b9283edc76b7010cf6617392db3f0ef4410f2d0fdc8c79ac91eab87818be1ba6"
     },
     {
       "path": "domain/rules/mech_rules.gd.uid",
@@ -5971,8 +5971,8 @@
     },
     {
       "path": "domain/rules/murloc_rules.gd",
-      "bytes": 28913,
-      "sha256": "0c4e00fefd1761498e8f514d52ca19c40044bca88715ac2c0cb4263226b5e4ab"
+      "bytes": 28803,
+      "sha256": "49179f0cdde820ca1f5bb953b8f8ecc35979ebefcaf4f3fcbb6f839ef2622ccb"
     },
     {
       "path": "domain/rules/murloc_rules.gd.uid",
@@ -5981,8 +5981,8 @@
     },
     {
       "path": "domain/rules/naga_rules.gd",
-      "bytes": 24315,
-      "sha256": "e4e8e06d2e298636933dd1b20ed416b7b2015cb9eaca9ae249cba54040f3e2eb"
+      "bytes": 24316,
+      "sha256": "8b8c78f2a5f46bdc4a3b4f57c713ddd9e655ba8469ef3b1d90a78ed33b1c5619"
     },
     {
       "path": "domain/rules/naga_rules.gd.uid",
@@ -5991,8 +5991,8 @@
     },
     {
       "path": "domain/rules/pirate_rules.gd",
-      "bytes": 21168,
-      "sha256": "e19d1f1fd1d26e18b07f520aec8be732149f3c89581a056f3fe89805d9ce84dc"
+      "bytes": 21141,
+      "sha256": "a5c5480409c6e19e1cc564ba83fdd7b1c0caada799e0f04ebcecad28b4f04460"
     },
     {
       "path": "domain/rules/pirate_rules.gd.uid",
@@ -6011,8 +6011,8 @@
     },
     {
       "path": "domain/rules/quilboar_rules.gd",
-      "bytes": 27979,
-      "sha256": "d06b57a3bf74953c3d4227905ebdc17b797cb992ca868c2cc24ce436abd6ab9f"
+      "bytes": 27941,
+      "sha256": "1da5e4dc89e407602595481a80f600f1d5fdabc942c7f003254529b4e236f08f"
     },
     {
       "path": "domain/rules/quilboar_rules.gd.uid",
@@ -6041,8 +6041,8 @@
     },
     {
       "path": "domain/rules/round132_powers.gd",
-      "bytes": 72781,
-      "sha256": "0a42ad42a587d16ca727885e52413da03491cc21c29eb20c28ac4a49230a74f1"
+      "bytes": 72751,
+      "sha256": "abe44edcf17e98ed094913c4c1b5c84880be8634adb0c3f8765edeca3e895607"
     },
     {
       "path": "domain/rules/round132_powers.gd.uid",
@@ -6061,8 +6061,8 @@
     },
     {
       "path": "domain/rules/round133_rules.gd",
-      "bytes": 14795,
-      "sha256": "4c5e616a9fcde1145c873e4dcbe3ceaeaf371d029aa0e9a2570b8c7f22a7425b"
+      "bytes": 15011,
+      "sha256": "7cc3dbf1e3381f8504e7e215f3914c715d05aa4241fff70976be23f8019c1ec1"
     },
     {
       "path": "domain/rules/round133_rules.gd.uid",
@@ -6091,8 +6091,8 @@
     },
     {
       "path": "domain/rules/round135_quests.gd",
-      "bytes": 29172,
-      "sha256": "55723f6491ff270f4cdd0a089fd9ea3fbc18216165e3170509f20b8bba027752"
+      "bytes": 29194,
+      "sha256": "e894c7a502a866fa4d4ccb229ec95455f018c55efea132354129cf4b311bf9ab"
     },
     {
       "path": "domain/rules/round135_quests.gd.uid",
@@ -6131,8 +6131,8 @@
     },
     {
       "path": "domain/rules/round13_trinkets.gd",
-      "bytes": 24353,
-      "sha256": "57daed03182af13be9d6e29c202e6fdb7891fd24b1026a84003a4b07f7026821"
+      "bytes": 24284,
+      "sha256": "4cb9b0700f4cfb10b2194d7a284c4f0d303b171b746c872489b985ee5c63c4fe"
     },
     {
       "path": "domain/rules/round13_trinkets.gd.uid",
@@ -6151,8 +6151,8 @@
     },
     {
       "path": "domain/rules/round16_effects.gd",
-      "bytes": 59764,
-      "sha256": "b8d824e665a2ced54a3e0adf11e0aeb570efbcc62fea2c7c240f4a3e35a77c9a"
+      "bytes": 59893,
+      "sha256": "c0262f6be4c29ec705bd0e06a805087773ba717c9ced3d0c1175f469b9698d8d"
     },
     {
       "path": "domain/rules/round16_effects.gd.uid",
@@ -6321,8 +6321,8 @@
     },
     {
       "path": "domain/rules/timewarp_spells.gd",
-      "bytes": 30993,
-      "sha256": "b79e27bd84ca5f6b6745a68ff826291d447c8502b9b3b37f2c57f7c9fefc7b98"
+      "bytes": 31012,
+      "sha256": "9c354f39daefc8e28f3e83967ea1307eccd79036dd49ac165b033463ec050dce"
     },
     {
       "path": "domain/rules/timewarp_spells.gd.uid",
@@ -6371,8 +6371,8 @@
     },
     {
       "path": "domain/rules/undead_creation.gd",
-      "bytes": 15624,
-      "sha256": "afd53a64c5baa4f68fa84b044ed082d3821c9bd8e62668625762fb1d26590d1a"
+      "bytes": 16270,
+      "sha256": "58bfeea6188984ed5bb24012f54486a1baa80ec4c0fc2d0725fb0ac9ef97224d"
     },
     {
       "path": "domain/rules/undead_creation.gd.uid",
@@ -6381,8 +6381,8 @@
     },
     {
       "path": "domain/rules/undead_rules.gd",
-      "bytes": 19431,
-      "sha256": "a7c701941f2b7bfaabb92751d5b0643ff869257c80b86e77a89ebe7215af0b6c"
+      "bytes": 19521,
+      "sha256": "694d72b05f35c3c8af89dda16c3356e9bace1cef007a10e1b9dff5350a2c7694"
     },
     {
       "path": "domain/rules/undead_rules.gd.uid",
@@ -6411,8 +6411,8 @@
     },
     {
       "path": "resource_contract/fields.json",
-      "bytes": 2150935,
-      "sha256": "8fdfb73ca7c0d30663ab808ec20850d0ae51e8c46afd0a6e9c68d6d555f11b36"
+      "bytes": 2152039,
+      "sha256": "2674edf16a8093229f904863a1e0792c2a614570cd36c2e03eea7bd13d171aff"
     },
     {
       "path": "resource_contract/images.json",
@@ -6511,8 +6511,8 @@
     },
     {
       "path": "ui/dynamic_state_presentation.gd",
-      "bytes": 20457,
-      "sha256": "0d06209b8c2b389aca83ff17ffbaa512dcd6df78cd18e5e69d67227cf271cfb6"
+      "bytes": 20680,
+      "sha256": "b0e86a25a98a57d0a576a925e6c7161890ba690900001ec0ce4548b316d40232"
     },
     {
       "path": "ui/dynamic_state_presentation.gd.uid",
@@ -6561,8 +6561,8 @@
     },
     {
       "path": "ui/keyword_fx_state.gd",
-      "bytes": 10266,
-      "sha256": "8b0d236bb3c071d00d8870eae9fccdc82c9a12faa93afb11b02d3ee36afe4c78"
+      "bytes": 10205,
+      "sha256": "a3429ceb57893351a3e8d0678459e35d6dcece9dfa0409d10865aaf120b30fee"
     },
     {
       "path": "ui/keyword_fx_state.gd.uid",
@@ -6641,8 +6641,8 @@
     },
     {
       "path": "ui/pirate_presentation.gd",
-      "bytes": 4299,
-      "sha256": "b8c701bdde82b25ca3553d16466336d3753fd4c2bb4bc22753357a628d0f5bbd"
+      "bytes": 4292,
+      "sha256": "9d99f5e29a56aeee5d02767c92c829feed48aedde682630c5df3ddb163dc97d1"
     },
     {
       "path": "ui/pirate_presentation.gd.uid",
@@ -6791,8 +6791,8 @@
     },
     {
       "path": "ui/tavern_screen.gd",
-      "bytes": 124625,
-      "sha256": "f0181ed9b6005d05ad868d6d8829c3a41641b8c7d1447863e2e308776c4a13c6"
+      "bytes": 124637,
+      "sha256": "edfce05ab6623216657e4e8406d3e500a4531a2abb8fee3f4eb27de3a537d588"
     },
     {
       "path": "ui/tavern_screen.gd.uid",
