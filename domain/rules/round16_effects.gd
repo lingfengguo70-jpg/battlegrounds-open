@@ -134,6 +134,29 @@ static func _get_named(engine,p: Dictionary,id: String,amount: int,source: Dicti
 	for unused in amount:engine.receive_card(p,engine.make_card(id,int(p.id)),source)
 static func record(p: Dictionary,key: String,amount: int=1) -> void:
 	p[key]=int(p.get(key,0))+amount
+# Each slot holds the total reduction for that upcoming Battlecry purchase.
+static func add_fighter_discount(discounts: Array,purchases: int) -> void:
+	for index in purchases:
+		if index==discounts.size():discounts.append(0)
+		discounts[index]+=1
+
+static func restore_fighter_discounts(engine,p: Dictionary) -> void:
+	var remaining=int(p.get("battlecry_discount_purchases",0))
+	if remaining<=0:return
+	# Old saves stored only the total. Recover the split when the last board accounts for it.
+	var discounts=[]
+	var total=0
+	for id in p.get("last_combat_minion_ids",[]):
+		for spec in engine.content.get_def(id).get("effects",[]):
+			if spec.get("op","")=="eot_next_battlecry_discount":
+				add_fighter_discount(discounts,int(spec.amount))
+				total+=int(spec.amount)
+	if remaining!=total:
+		discounts.resize(remaining)
+		discounts.fill(1)
+	p["battlecry_discounts"]=discounts
+	p.erase("battlecry_discount_purchases")
+
 static func _add_ritual(engine,target: Dictionary) -> void:
 	if not target.has("attached_effects"):target["attached_effects"]=[]
 	target.attached_effects.append({"handler":"summon","trigger":"deathrattle","id":SKELETON,"amount":2})
@@ -164,7 +187,8 @@ static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bo
 		"per_type_grow":per_type_grow(engine,p,source,e)
 		"copy_keywords":copy_keywords(engine,p,source,target)
 		"spell_bonus_global":add_spell_bonus(p,Vector2i(int(e.get("attack",0)),int(e.get("health",0))))
-		"eot_next_battlecry_discount":p["battlecry_discount_purchases"]=int(p.get("battlecry_discount_purchases",0))+int(e.amount)
+		"eot_next_battlecry_discount":
+			add_fighter_discount(p.get_or_add("battlecry_discounts",[]),int(e.amount))
 		"cocktail":cocktail(engine,target)
 		"discover_tribe":discover_tribe(engine,p,e,source)
 		"undead_ritual":
@@ -505,14 +529,16 @@ static func on_spend(engine,p: Dictionary,amount: int) -> void:
 			while int(w.spend_coins)>=step:
 				w.spend_coins=int(w.spend_coins)-step
 				grant_temporary_keywords(engine,w,2 if engine.content.get_def(w.def_id).golden else 1)
-# Turn start. Bargain Hunter: 2 random shop cards cost 1 less.
+# Store the reduction on the offer. A player's next-purchase bonus can change before buying it.
+static func discount_offer(card: Dictionary,amount: int) -> void:
+	card["banker_discount"]=int(card.get("banker_discount",0))+amount
 static func on_turn_start(engine,p: Dictionary) -> void:
 	if U.is_combat(engine):return
 	for w in U.board(engine,p):
 		for e in tracked(engine,w,"shop_discount2_start"):
-			var shop=p.shop.filter(func(c):return int(c.get("shop_price",-1))<0)
-			var order=RNG.shuffle(shop,engine.state.streams,"effects")
-			for i in mini(int(e.get("amount",2)),order.size()):order[i]["shop_price"]=int(engine.Naga.power_cost(engine,p,engine.content.get_def(str(order[i].get("def_id","")))))-int(e.get("discount",1))
+			var order=RNG.shuffle(p.shop,engine.state.streams,"effects")
+			for card in order.slice(0,int(e.amount)):
+				discount_offer(card,int(e.discount))
 static func on_hero_damage(engine,p: Dictionary,amount: int) -> void:
 	if U.is_combat(engine):return
 	p["hero_damage_total"]=int(p.get("hero_damage_total",0))+maxi(0,amount)
@@ -899,7 +925,7 @@ static func activate(engine,p: Dictionary,target: Dictionary,e: Dictionary,sourc
 			U.recruit_destroy(engine,p,target);engine.gain_coins(p,int(e.get("coins",2)))
 		"activate_shop_cost":
 			for card in p.shop:
-				card["banker_discount"]=int(card.get("banker_discount",0))+int(e.amount)
+				discount_offer(card,int(e.amount))
 		"activate_global_buff":add_spell_bonus(p,Vector2i(int(e.get("attack",1)),int(e.get("health",2))))
 		"activate_spell_twice":
 			# Dragon Lord: queue two copies of the named spell for the next turn end.

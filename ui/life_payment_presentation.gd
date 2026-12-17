@@ -19,7 +19,7 @@ static func payment(engine,f: Dictionary) -> Dictionary:
 		if f.get("rewind",false):notes.append(ExternalText.phrase("life_payment_presentation.4c8477e464b9", "说明待补充"))
 	elif f.get("free",false):notes.append(ExternalText.phrase("life_payment_presentation.a0633135bbaa", "说明待补充"))
 	if not f.get("available",true):notes.append({"NOT_ENOUGH_HEALTH":ExternalText.ui("ui_life_payment_presentation.payment.c8bb68f4b439", "生命和护甲不足"),"NOT_ENOUGH_COINS":ExternalText.ui("ui_life_payment_presentation.payment.05107fb17ce5", "铸币不足"),"HAND_FULL":ExternalText.ui("ui_life_payment_presentation.payment.6d85d4649732", "手牌已满"),"MANDATORY_CHOICE":ExternalText.ui("ui_life_payment_presentation.payment.ef084e3642e6", "请先完成当前选择"),"WRONG_PHASE":ExternalText.ui("ui_life_payment_presentation.payment.4baf28c76cea", "当前阶段不可操作")}.get(f.get("reason",""),str(f.get("reason",""))))
-	return {"text":text,"detail":detail,"tooltip":"\n".join(notes),"warm":life and amount>0,"life":life,"available":bool(f.get("available",false))}
+	return {"text":text,"cost":cost,"detail":detail,"tooltip":"\n".join(notes),"warm":life and amount>0,"life":life,"available":bool(f.get("available",false))}
 static func risk(f: Dictionary) -> Dictionary:
 	if not f.get("active",false):return {"text":"","tooltip":"","warm":false}
 	var parts=[];var notes=[];var immune=bool(f.immune)

@@ -212,7 +212,7 @@ static func use(engine,p: Dictionary,args: Dictionary) -> String:
 				engine.enqueue_choice(p,{"kind":"r132_cookie","options":options,"inputs":s.progress.cookie_inputs.duplicate(true),"generated_tier":int(p.tier)});s.progress.cookie_inputs=[]
 		"BG22_HERO_000p_Alt":
 			engine.Powers.release_ammo(engine,s.progress)
-			p.shop.erase(target);engine.R133.strip(target);s.progress["ammo"]={"card":target.duplicate(true),"epoch":s.epoch,"consumed":false}
+			p.shop.erase(target);engine.Fish.leave_shop(target);engine.R133.strip(target);s.progress["ammo"]={"card":target.duplicate(true),"epoch":s.epoch,"consumed":false}
 			for buddy in p.board.duplicate():
 				for spec in engine.Buddies.specs(engine,buddy,"ammo_copy"):
 					for unused in int(spec.amount):engine.receive_card(p,original(engine,p,target),buddy)
@@ -765,11 +765,14 @@ static func event(engine,event: Dictionary) -> void:
 		frost_shop(engine,p)
 		StarCraft.on_shop_refresh(engine,p)
 static func frost_shop(engine,p: Dictionary) -> void:
-	if not engine.has_power(p,"BG22_HERO_004p") or p.shop.size()>=7:return
+	if not engine.has_power(p,"BG22_HERO_004p") or p.shop.size()>=engine.Demons.stock_capacity(engine,p):return
 	var pool=p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion")
 	if pool.is_empty():return
-	var tier=pool.reduce(func(v,c):return maxi(v,int(engine.content.get_def(c.def_id).tier)),0);pool=pool.filter(func(c):return int(engine.content.get_def(c.def_id).tier)==tier)
-	var target=pool[engine.RNG.next(engine.state.streams,"effects",pool.size())];var copy=full_copy(engine,p,target)
+	var tier=pool.reduce(func(v,c):return maxi(v,int(engine.play_definition(c).tier)),0)
+	pool=pool.filter(func(c):return int(engine.play_definition(c).tier)==tier)
+	var target=pool[engine.RNG.next(engine.state.streams,"effects",pool.size())]
+	var copy=full_copy(engine,p,target)
+	engine.Fish.copy_shop_state(target,copy)
 	target["frozen_card"]=true;copy["frozen_card"]=true;p.shop.append(copy)
 	var bonus=engine.Buddies.total(engine,p.board,"frost_stats")*int(p.tier)
 	if bonus>0:

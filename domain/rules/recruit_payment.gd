@@ -40,21 +40,24 @@ static func buy(engine,p: Dictionary,c: Dictionary) -> Dictionary:
 	var base_cost=engine.Naga.power_cost(engine,p,d)
 	if base_cost>0 and d.kind=="minion" and engine.Mechs.mech(engine,c) and engine.Mechs.magnetic(engine,c.def_id) and engine.R13Items.has(engine,p,"BG35_MagicItem_743"):
 		base_cost=2
-	var quote=engine.Fish.purchase_quote(engine,p,c,base_cost)
+	var battlecry: bool=d.kind=="minion" and engine.Triggers.has_battlecry(engine,c)
+	var quote=engine.Fish.purchase_quote(engine,p,c,base_cost,battlecry)
 	var cost=int(quote.cost)
 	if d.get("is_tavern_spell",false) and not plan.life:
-		var discount=int(p.get("timewarp_next_tavern_spell_discount",0))
+		var discount=int(p.get("next_spell_discount",0))+int(p.get("timewarp_next_tavern_spell_discount",0))
+		discount+=int(p.get("r134",{}).get("discount",0))+int(engine.R135.has(engine,p,"BG28_Reward_500"))
+		if engine.has_handler(p,"tae") and int(p.get("tavern_bought",0))%3==2:cost=0
 		if Attributes.grants_minion_stats(engine,d):discount+=Timewarped.stat_spell_discount(engine,p)
 		cost=maxi(0,cost-discount)
-	elif not plan.life and d.kind=="minion" and cost>0:
-		if engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="battlecry"):
-			cost=maxi(0,cost-Timewarped.battlecry_minion_discount(engine,p))
+	elif not plan.life and battlecry and cost>0:
+		cost=maxi(0,cost-Timewarped.battlecry_minion_discount(engine,p))
 	var uses_aranna_free=false
-	if not plan.life and d.kind=="minion" and cost>0 and engine.has_power(p,"TB_BaconShop_HP_065t2") and int(p.get("aranna_free_round",-1))!=int(engine.state.round):
+	if not plan.life and d.kind=="minion" and engine.has_power(p,"TB_BaconShop_HP_065t2") and int(p.get("aranna_free_round",-1))!=int(engine.state.round):
 		cost=0;uses_aranna_free=true
 	var cruiser_free: bool=not plan.life and d.has("battlecruiser_upgrade") and engine.StarCraft.first_upgrade_free(engine,p)
 	if cruiser_free:cost=0
 	var result=common(engine,p,cost,plan,gate);result["kind"]="buy";result["free"]=cost==0
+	result["battlecry"]=battlecry
 	result["uses_cruiser_free"]=cruiser_free
 	result["uses_shop_discount"]=quote.uses_shop_discount and not uses_aranna_free and not cruiser_free
 	result["uses_aranna_free"]=uses_aranna_free

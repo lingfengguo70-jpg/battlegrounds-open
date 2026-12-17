@@ -26,13 +26,13 @@
     },
     {
       "path": "README.en.md",
-      "bytes": 4381,
-      "sha256": "afaeb7542197c35078345e308fe87a153a57c746b856fd9fc757a1c53b07e052"
+      "bytes": 5091,
+      "sha256": "1f877ade5c3d7a66b405ae6ecbd0b7ca2f7003499c8f91bdb43c00d89a46c751"
     },
     {
       "path": "README.md",
-      "bytes": 4131,
-      "sha256": "ca6602cdab463f9967182b76817c1fbdcee92d78f27050435fe6e69e14119ad3"
+      "bytes": 4734,
+      "sha256": "a09f85d44382b7729a41e8d3025b8c37d888bd1e79459f6849c3665555192e38"
     },
     {
       "path": "RESOURCE_PACKS.md",
@@ -5641,8 +5641,8 @@
     },
     {
       "path": "content/packs/resource_schema.json",
-      "bytes": 2152039,
-      "sha256": "2674edf16a8093229f904863a1e0792c2a614570cd36c2e03eea7bd13d171aff"
+      "bytes": 2152139,
+      "sha256": "da3fabc970552c5ff74cd7e2c5ff73d1297b4d483daab659f13da3104d0da838"
     },
     {
       "path": "content/packs/round132_sources.json",
@@ -5851,8 +5851,8 @@
     },
     {
       "path": "domain/rules/demon_rules.gd",
-      "bytes": 29785,
-      "sha256": "4c867302b374b88945aad3bff029e31065d255e65adef99c155956d76897d6de"
+      "bytes": 30093,
+      "sha256": "eda7a0d208ad7bc960a858fd43f4d5ed420c723a0a6a4e1614532c2cfb8e3a67"
     },
     {
       "path": "domain/rules/demon_rules.gd.uid",
@@ -5951,8 +5951,8 @@
     },
     {
       "path": "domain/rules/match_engine.gd",
-      "bytes": 219310,
-      "sha256": "77b2e7832d26da5398cf5d85cfb884bfa3ee6b70b5fed77d3147500c58fc83a7"
+      "bytes": 219281,
+      "sha256": "28461610760e0aa54a416462ef512c6606468eab9a1ef04d484b65a4773467e6"
     },
     {
       "path": "domain/rules/match_engine.gd.uid",
@@ -5971,8 +5971,8 @@
     },
     {
       "path": "domain/rules/murloc_rules.gd",
-      "bytes": 28803,
-      "sha256": "49179f0cdde820ca1f5bb953b8f8ecc35979ebefcaf4f3fcbb6f839ef2622ccb"
+      "bytes": 29032,
+      "sha256": "04edec6fac26f2c3b8c6034aaba03da005486bd334ac60b92671cb8d9c6a4829"
     },
     {
       "path": "domain/rules/murloc_rules.gd.uid",
@@ -5981,8 +5981,8 @@
     },
     {
       "path": "domain/rules/naga_rules.gd",
-      "bytes": 24316,
-      "sha256": "8b8c78f2a5f46bdc4a3b4f57c713ddd9e655ba8469ef3b1d90a78ed33b1c5619"
+      "bytes": 23834,
+      "sha256": "bb70811cc94c41de0f99e0ed8452b1f364a7099af2d7a3a6afba84dbed3ddac6"
     },
     {
       "path": "domain/rules/naga_rules.gd.uid",
@@ -6021,8 +6021,8 @@
     },
     {
       "path": "domain/rules/recruit_payment.gd",
-      "bytes": 5837,
-      "sha256": "fa185091e1cd192b7a2062123f5e0ab8c15a9dec63c56478cde837d832186aa5"
+      "bytes": 6064,
+      "sha256": "1e7705e4a98cd2257bc80192633e3a8a9b0917e3c98e9a0b59feecac9d0dd983"
     },
     {
       "path": "domain/rules/recruit_payment.gd.uid",
@@ -6041,8 +6041,8 @@
     },
     {
       "path": "domain/rules/round132_powers.gd",
-      "bytes": 72751,
-      "sha256": "abe44edcf17e98ed094913c4c1b5c84880be8634adb0c3f8765edeca3e895607"
+      "bytes": 72849,
+      "sha256": "02f2c2e456d59601d573266a0f132a09aa2f5e372dd123b1ec9ee1369c882f2c"
     },
     {
       "path": "domain/rules/round132_powers.gd.uid",
@@ -6151,8 +6151,8 @@
     },
     {
       "path": "domain/rules/round16_effects.gd",
-      "bytes": 59893,
-      "sha256": "c0262f6be4c29ec705bd0e06a805087773ba717c9ced3d0c1175f469b9698d8d"
+      "bytes": 60745,
+      "sha256": "71419a9c9698680c4fbe7de59c4e50f40e3d0cbd1a7e0b89a2328808ab90714a"
     },
     {
       "path": "domain/rules/round16_effects.gd.uid",
@@ -6161,8 +6161,8 @@
     },
     {
       "path": "domain/rules/round7_heroes.gd",
-      "bytes": 5096,
-      "sha256": "93f5f05686b9c9089e514bfa42470c6e3ce7439a9267ce42b77a2a618f4ae805"
+      "bytes": 5007,
+      "sha256": "955faf4e3d43cb2377abbe298d29745f71bdab6f4a2261d6eed1b803872c3e95"
     },
     {
       "path": "domain/rules/round7_heroes.gd.uid",
@@ -6301,8 +6301,8 @@
     },
     {
       "path": "domain/rules/timewarp_minion_effects.gd",
-      "bytes": 61230,
-      "sha256": "bfc92e8b535d92539e65cd3270b3c2560b03ea0d208ae2120dff129c575146cc"
+      "bytes": 61503,
+      "sha256": "8724129690f884e81e6174935b756d7ff564655d23053ff224a7e84b96ae4a44"
     },
     {
       "path": "domain/rules/timewarp_minion_effects.gd.uid",
@@ -6321,8 +6321,8 @@
     },
     {
       "path": "domain/rules/timewarp_spells.gd",
-      "bytes": 31012,
-      "sha256": "9c354f39daefc8e28f3e83967ea1307eccd79036dd49ac165b033463ec050dce"
+      "bytes": 30925,
+      "sha256": "c3a6ddaffc15dd78ef92ca6e53ee09dc3e3b158183fc6642ddcb1dceecb9d2cd"
     },
     {
       "path": "domain/rules/timewarp_spells.gd.uid",
@@ -6411,8 +6411,8 @@
     },
     {
       "path": "resource_contract/fields.json",
-      "bytes": 2152039,
-      "sha256": "2674edf16a8093229f904863a1e0792c2a614570cd36c2e03eea7bd13d171aff"
+      "bytes": 2152139,
+      "sha256": "da3fabc970552c5ff74cd7e2c5ff73d1297b4d483daab659f13da3104d0da838"
     },
     {
       "path": "resource_contract/images.json",
@@ -6581,8 +6581,8 @@
     },
     {
       "path": "ui/life_payment_presentation.gd",
-      "bytes": 4214,
-      "sha256": "c0a16695ea0037dd99cc772762da1962535663ea908aefd7631e2bda4dcd6354"
+      "bytes": 4226,
+      "sha256": "27e725e4892a08345de00e762db407455190e2549812c7e7c2045eb7e32baa3d"
     },
     {
       "path": "ui/life_payment_presentation.gd.uid",
@@ -6781,8 +6781,8 @@
     },
     {
       "path": "ui/tavern_card.gd",
-      "bytes": 18177,
-      "sha256": "fa42479b8b03b5f713977f33cfb4b23ce6d19004fad18b99a95ddfc5274f4d77"
+      "bytes": 18210,
+      "sha256": "0e8491f499e73c7987d73c6f0d5e9dd7d8b74ba225d1e965ac2b25d8df2ea449"
     },
     {
       "path": "ui/tavern_card.gd.uid",

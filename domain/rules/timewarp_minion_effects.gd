@@ -850,6 +850,10 @@ static func _extra_tavern_stock(engine, p: Dictionary, kept_instances: Array) ->
 			effects.append(spec)
 	if effects.is_empty():
 		return
+	# Varden resolves after these offers, so reserve the slot for the copy.
+	var limit: int = engine.Demons.stock_capacity(engine, p)
+	if engine.has_power(p, "BG22_HERO_004p") and p.shop.any(func(c): return engine.content.get_def(c.def_id).kind == "minion"):
+		limit -= 1
 	# Extra offers take newly rolled ordinary minion slots when the shop is full.
 	var replaceable: Array = []
 	for card in p.shop:
@@ -859,7 +863,7 @@ static func _extra_tavern_stock(engine, p: Dictionary, kept_instances: Array) ->
 			replaceable.append(card)
 	for spec in effects:
 		for unused in int(spec.amount):
-			var full: bool = p.shop.size() >= 7
+			var full: bool = p.shop.size() >= limit
 			if full and replaceable.is_empty():
 				return
 			var offer: Dictionary

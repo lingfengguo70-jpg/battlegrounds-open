@@ -56,7 +56,7 @@ static func spells(engine,p: Dictionary,n: int,cost: int=-1,source: Dictionary={
 	for unused in n:
 		var id=pick(engine,options)
 		if id!=null:engine.receive_card(p,engine.make_card(id,int(p.id)),source)
-static func bought(engine,p: Dictionary,c: Dictionary) -> void:
+static func bought(engine,p: Dictionary,c: Dictionary,battlecry: bool) -> void:
 	var d=engine.content.get_def(c.def_id)
 	if engine.has_power(p,"BG20_HERO_242p"):
 		p["guff_progress"]=int(p.get("guff_progress",0))+int(d.get("tier",0))
@@ -69,7 +69,7 @@ static func bought(engine,p: Dictionary,c: Dictionary) -> void:
 		for item in p.trinkets:
 			for e in specs(engine,item,"typewriter"):
 				if int(item.get("typewriter_used",0))<int(e.amount):item["typewriter_used"]=int(item.get("typewriter_used",0))+1;engine.receive_card(p,copy(engine,p,c),item)
-			if d.effects.any(func(e):return e.get("trigger","")=="battlecry") and not specs(engine,item,"warcry_free").is_empty() and quota(engine,item,"warcry",2)>0:use_quota(engine,item,"warcry")
+			if battlecry and not specs(engine,item,"warcry_free").is_empty() and quota(engine,item,"warcry",2)>0:use_quota(engine,item,"warcry")
 	if d.get("is_tavern_spell",false):
 		for source in p.board.duplicate()+p.trinkets.duplicate():
 			for e in specs(engine,source,"teach"):
@@ -77,22 +77,29 @@ static func bought(engine,p: Dictionary,c: Dictionary) -> void:
 				use_quota(engine,source,"teach")
 				var apprentice=engine.make_card("BG33_890t",int(p.id));apprentice["learned_spell"]=d.id
 				engine.receive_card(p,apprentice,engine.Acquisition.context(engine,source,"apprentice"))
-static func purchase_quote(engine,p: Dictionary,c: Dictionary,normal: int) -> Dictionary:
+static func purchase_quote(engine,p: Dictionary,c: Dictionary,normal: int,battlecry: bool) -> Dictionary:
 	var d=engine.content.get_def(c.get("def_id",""))
 	if d.get("kind","")=="minion" and p.get("r134",{}).get("buy_two",false) and normal>0:normal=2
-	if d.get("kind","")=="minion" and d.get("effects",[]).any(func(e):return e.get("trigger","")=="battlecry"):
+	if battlecry:
 		for item in p.trinkets:
 			if not specs(engine,item,"warcry_free").is_empty() and quota(engine,item,"warcry",2)>0:return {"cost":0,"uses_shop_discount":false}
 	var result=0 if normal==0 else int(c.get("shop_price",normal))
-	if d.get("kind","")=="minion" and int(p.get("battlecry_discount_purchases",0))>0 and engine.Triggers.effects(engine,c).any(func(e):return e.get("trigger","")=="battlecry"):
-		result=maxi(0,result-1)
-	if d.get("is_tavern_spell",false):result=maxi(0,result-int(p.get("r134",{}).get("discount",0)))
+	if battlecry:
+		result-=int(p.get("next_battlecry_discount",0))
+		var discounts: Array=p.get("battlecry_discounts",[])
+		if not discounts.is_empty():result-=int(discounts[0])
 	result=maxi(0,result-int(c.get("banker_discount",0)))
 	# Preserve the purchase discount recorded by older saves.
 	var discount=maxi(0,int(p.get("shop_discount",0)))
 	return {"cost":maxi(0,result-discount),"uses_shop_discount":discount>0}
+const SHOP_FIELDS=["shop_price","shop_price_source","banker_discount","frozen_card"]
+static func copy_shop_state(source: Dictionary,target: Dictionary) -> void:
+	for key in SHOP_FIELDS:
+		if source.has(key):target[key]=source[key]
 static func leave_shop(c: Dictionary) -> void:
-	c.erase("shop_price");c.erase("shop_price_source");c.erase("banker_discount")
+	for key in SHOP_FIELDS:c.erase(key)
+	# Extra slots belong to the offer, never to a purchased or copied minion.
+	for key in ["buddy_extra_offer","buddy_offer_source","bait","mug","toki_guarantee","whistle_copy","r134_extra"]:c.erase(key)
 static func sold(engine,p: Dictionary) -> void:
 	if not engine.has_power(p,"TB_BaconShop_HP_056"):return
 	p["flurgl_sales"]=int(p.get("flurgl_sales",0))+1
@@ -212,6 +219,7 @@ static func special_shop(engine,p: Dictionary,mode: String) -> void:
 	p.shop=[];p.frozen=false
 	var n=mini(7,int(engine.content.rules.shop_sizes[int(p.tier)-1])+1)
 	if engine.Demons.has(engine,p,"gauntlet"):n=7
+	if mode=="battlecry" and engine.has_power(p,"BG22_HERO_004p"):n=mini(n,6)
 	for unused in n:
 		var c={}
 		if mode=="spell":c=engine.Demons.draw_spell(engine,p)

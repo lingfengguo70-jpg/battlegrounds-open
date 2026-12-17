@@ -44,12 +44,8 @@ static func power_cost(engine,p: Dictionary,d: Dictionary) -> int:
   if fixed!=-1:return fixed
   if engine.has_power(p,"TB_BaconShop_HP_014"):return 2
   if engine.Pirates.has_item(engine,p,"first_free") and ("海盗" in d.get("card_types",[]) or "全部种族" in d.get("card_types",[])) and int(p.get("pirate_buy_round",0))!=int(engine.state.round):return 0
-  var base=2 if engine.has_power(p,"TB_BaconShop_HP_054") or engine.R135.has(engine,p,"BG27_Reward_811") else 3
-  # Preserve the amount stored by legacy one-purchase discounts.
-  if int(p.get("next_battlecry_discount",0))>0 and d.get("effects",[]).any(func(e):return e.get("trigger","")=="battlecry"):return maxi(0,base-int(p.get("next_battlecry_discount",0)))
-  return base
- if engine.has_handler(p,"tae") and int(p.get("tavern_bought",0))%3==2:return 0
- return maxi(0,int(d.get("cost",0))-int(p.get("next_spell_discount",0))-(1 if d.get("is_tavern_spell",false) and engine.R135.has(engine,p,"BG28_Reward_500") else 0))
+  return 2 if engine.has_power(p,"TB_BaconShop_HP_054") or engine.R135.has(engine,p,"BG27_Reward_811") else 3
+ return int(d.get("cost",0))
 static func aura(engine,p: Dictionary) -> Vector2i:
  var value=Vector2i.ZERO
  for item in p.trinkets:

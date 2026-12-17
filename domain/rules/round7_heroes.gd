@@ -27,11 +27,9 @@ static func use(engine,p: Dictionary,args: Dictionary) -> String:
   engine.buff(target,0 if p.get("inge_health",false) else int(p.tier),int(p.tier) if p.get("inge_health",false) else 0)
  else:return "POWER_NOT_IMPLEMENTED"
  engine.consume_power(p,false,target);engine.emit("HeroPowerUsed",int(p.id),{"hero":p.hero_id,"power_id":engine.power_definition(p).id});return ""
-static func bought(engine,p: Dictionary,d: Dictionary) -> void:
- if d.get("is_tavern_spell",false):
-  if engine.has_handler(p,"tae"):p["tavern_bought"]=int(p.get("tavern_bought",0))+1
-  p["next_spell_discount"]=0
- if engine.has_handler(p,"brann_buy") and not p.get("brann_granted",false) and d.kind=="minion" and d.effects.any(func(e):return e.get("trigger","")=="battlecry"):
+static func bought(engine,p: Dictionary,d: Dictionary,battlecry: bool) -> void:
+ if d.get("is_tavern_spell",false) and engine.has_handler(p,"tae"):p["tavern_bought"]=int(p.get("tavern_bought",0))+1
+ if battlecry and engine.has_handler(p,"brann_buy") and not p.get("brann_granted",false):
   p["brann_buys"]=int(p.get("brann_buys",0))+1
   if int(p.brann_buys)>=4:
    p["brann_granted"]=true;engine.receive_card(p,engine.make_card("BG_LOE_077",int(p.id)),engine.content.get_def(p.hero_id))

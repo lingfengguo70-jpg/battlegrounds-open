@@ -14,6 +14,9 @@ The built-in content uses card IDs, placeholder artwork and Chinese gameplay sum
 
 ## December 17, 2026 update
 
+- **Future Fighter** now stacks. Two regular copies reduce the next Battlecry minion's cost by 2 Gold. One golden copy reduces each of the next two by 1 Gold. Discounted minions show the payable price.
+- **Twice as Nice** now lets you thaw all individual offers by freezing and unfreezing the Tavern. Keeping the entire row without a refresh no longer creates an extra copy. Tier 6 and 7 refills leave room for a copy, and copies from Chillmere Mosaic also cost 1 Gold.
+- **Shop discounts** from multiple Hostile Hagglers stack. The Battlecry trinket recognizes crafted Undead with Battlecry. Buying a Tavern spell with Health preserves the next spell's Gold discount.
 - **Cunning Chameleon** now activates directly for 2 Gold once per turn. It discovers a Deathrattle minion and copies its Deathrattle until the next turn. The golden version offers two successive picks. You can save between picks. An empty pool costs no Gold.
 - **Evolution** now uses the actual Tier of a crafted Undead and preserves its stats. Loading a save clears obsolete components that could block the new minion’s ability.
 - **Trinkets** from random replacements now follow the seasonal rotation. Saved Mystery Cube offers skip retired options.
@@ -41,7 +44,7 @@ This branch stores saves and installed packs in its own `battlegrounds-open-s15-
 
 ## Verification and licensing
 
-The development project passed 84 regression suites with 22,018 checks in Godot 4.7.2. Separate public-source checks covered import, startup, card effects, rotation and loading saves from the previous S15 commit. Some trigger interactions are inferred from published rules and simulators.
+The development project passed 84 regression suites with 22,340 checks in Godot 4.7.2. Separate checks covered quotes, charges and undo for 257 minions and 73 spells with two Future Fighters, plus public build import, startup and loading previous saves. Some trigger interactions are inferred from published rules and simulators.
 
 This free, unofficial project uses artwork from the upstream public manifest. Players supply their own external resources. Blizzard Entertainment has no affiliation with this project. Third-party rights remain with their owners. Redistribution of new implementations and data is still under review. Please direct S15 issues to this fork.
 

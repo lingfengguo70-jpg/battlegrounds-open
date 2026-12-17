@@ -176,6 +176,11 @@ static func fill_local(engine,p: Dictionary) -> void:
 	engine.R133.shop_sync(engine,p)
 static func sort_shop(engine,p: Dictionary) -> void:
 	p.shop=p.shop.filter(func(c):return engine.content.get_def(str(c.get("def_id",""))).get("kind","")=="minion" and not c.get("bait",false) and not c.get("mug",false))+p.shop.filter(func(c):return engine.content.get_def(str(c.get("def_id",""))).get("kind","")!="minion")+p.shop.filter(func(c):return c.get("mug",false))+p.shop.filter(func(c):return c.get("bait",false))
+# Buddy offers and Battlecruiser upgrades have their own slots beyond the ordinary seven.
+static func stock_capacity(engine,p: Dictionary) -> int:
+	var buddies=p.shop.filter(func(c):return c.has("buddy_extra_offer")).size()
+	var upgrade=p.shop.any(func(c):return engine.content.get_def(c.def_id).has("battlecruiser_upgrade"))
+	return 7+buddies+int(upgrade)
 static func refill(engine,p: Dictionary,keep: bool,notify: bool=true,tribe: String="",preserve_individual: bool=false,reason: String="ordinary") -> bool:
 	# Only automatic setup/start stock excludes new fodder. Keep refresh effects
 	# and pending fodder counters independent of this stock-generation choice.
@@ -193,11 +198,13 @@ static func refill(engine,p: Dictionary,keep: bool,notify: bool=true,tribe: Stri
 		for c in p.shop:
 			if c not in frost:engine.return_pool(c)
 		p.shop=frost;keep=true
-		for c in frost:c.erase("frozen_card")
-	if not keep and (engine.has_power(p,"BG22_HERO_004p") or engine.has_power(p,"TB_BaconShop_HP_062")) and count+1>=7:count-=1
+	for c in frost:c.erase("frozen_card")
+	# Reserve the copy slot even when individual Frozen offers survived the refresh.
+	if engine.has_power(p,"BG22_HERO_004p"):
+		count=mini(count,6 if special else 5-extras)
+	elif not keep and engine.has_power(p,"TB_BaconShop_HP_062") and count+1>=7:count-=1
 	if engine.has_power(p,"TB_BaconShop_HP_014"):count=maxi(0,count-1)
-	var buddy_slots=p.shop.filter(func(c):return c.has("buddy_extra_offer")).size() if keep else 0
-	var shop_limit=7+buddy_slots+int(p.shop.any(func(c):return engine.content.get_def(c.def_id).has("battlecruiser_upgrade"))) if keep else 7
+	var shop_limit=stock_capacity(engine,p) if keep else 7
 	if keep:
 		if requested_refresh and notify and not special and fodder_allowed:
 			var food=due(p);var room=maxi(0,count-p.shop.filter(func(c):return str(engine.content.get_def(c.def_id).get("kind",""))=="minion" and not c.has("buddy_extra_offer")).size());var shown=mini(room,food);p["fodder_overflow"]=food-shown

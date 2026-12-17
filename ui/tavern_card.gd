@@ -199,8 +199,7 @@ func _draw() -> void:
 		if golden:draw_style_box(BTheme.style("golden_nameplate"),name_area)
 		else:draw_style_box(host.box(BTheme.PANEL,Color("81999d"),3),name_area)
 		line(d.name,name_area.grow(-2),minion_geometry().name_font,Color("241c0d") if golden else BTheme.TEXT)
-	if zone=="shop" and (payment_notice.get("life",false) or card.has("shop_price")):
-		
+	if zone=="shop" and (payment_notice.life or card.has("shop_price") or (d.kind=="minion" and payment_notice.cost!=3)):
 		var warm=bool(payment_notice.warm)
 		draw_style_box(host.box(Color("61231e") if warm else Color("263e46"),Color("ed8272") if warm else Color("86bfd0"),4),Rect2(3,31,size.x-6,20))
 		line(payment_notice.text,Rect2(4,32,size.x-8,18),13,Color("fff1e9") if warm else Color("ceefff"))

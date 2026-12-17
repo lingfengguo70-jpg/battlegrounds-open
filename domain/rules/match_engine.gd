@@ -507,6 +507,7 @@ func receive_card(p: Dictionary,card: Dictionary,source: Dictionary={},discovere
 	# Copies and returns to hand are new deliveries. Only drain_rewards redelivers.
 	card.erase("timewarp_hand");card.erase("timewarp_queued")
 	var ticket_fact=R133.capture(self,p,card)
+	Fish.leave_shop(card)
 	R133.strip(card)
 	Fish.generated(self,p,card)
 	Naga.generated(self,p,card)
@@ -988,7 +989,11 @@ func _apply_command(p: Dictionary,kind: String,args: Dictionary) -> String:
 		finish_recruit_end();return ""
 	if recruit_skipped(p) and kind not in ["freeze","choose"]:return "RECRUIT_SKIPPED"
 	if kind=="freeze":
-		p.frozen=not p.frozen; emit("FreezeChanged",int(p.id)); return ""
+		p.frozen=not p.frozen
+		if not p.frozen:
+			for offer in p.shop:offer.erase("frozen_card")
+		emit("FreezeChanged",int(p.id))
+		return ""
 	if kind=="upgrade":
 		if int(p.tier)>=max_tavern_tier(p): return "MAX_TIER"
 		if int(p.coins)<int(p.upgrade_cost): return "NOT_ENOUGH_COINS"
@@ -1231,7 +1236,6 @@ func _buy_from_shop(p: Dictionary,args: Dictionary) -> String:
 	var payment=Payment.buy(self,p,card)
 	if not payment.available:return str(payment.reason)
 	var d=play_definition(card)
-	var battlecry_purchase=d.kind=="minion" and Triggers.effects(self,card).any(func(e):return e.get("trigger","")=="battlecry")
 	var cost=int(payment.cost)
 	var payment_plan=payment.plan
 	var life_payment=payment_plan.life
@@ -1244,7 +1248,9 @@ func _buy_from_shop(p: Dictionary,args: Dictionary) -> String:
 	else:
 		if p.coins<cost: return "NOT_ENOUGH_COINS"
 		p.coins-=cost
-		if d.get("is_tavern_spell",false):p.erase("timewarp_next_tavern_spell_discount")
+		if d.get("is_tavern_spell",false):
+			p["next_spell_discount"]=0
+			p.erase("timewarp_next_tavern_spell_discount")
 	if payment.uses_shop_discount:p["shop_discount"]=int(p.shop_discount)-1
 	if payment.get("uses_aranna_free",false):p["aranna_free_round"]=int(state.round)
 	if payment.get("uses_cruiser_free",false):p["cruiser_free_round"]=int(state.round)
@@ -1266,16 +1272,16 @@ func _buy_from_shop(p: Dictionary,args: Dictionary) -> String:
 		if has_handler(p,"hogg") and Undead.tribe(self,card,"海盗"):gain_coins(p,1)
 	R13.bought(self,p,card)
 	check_triples(p)
-	Heroes7.bought(self,p,d)
+	Heroes7.bought(self,p,d,payment.battlecry)
 	emit("CardBought",int(p.id),{"id":card.def_id,"instance_id":card.instance_id,"kind":d.kind,"types":purchased_types,"keywords":purchased_keywords,"attack":purchased_stats.x,"health":purchased_stats.y,"cost":cost,"base_cost":d.get("cost",3),"tier":d.get("tier",0)})
 	if d.kind=="minion":trinket_effects(p,"minion_bought",card)
-	Fish.bought(self,p,card);R13Items.bought(self,p)
+	Fish.bought(self,p,card,payment.battlecry);R13Items.bought(self,p)
 	trinket_effects(p,"tavern_buy",card)
 	Demons.bought(self,p,payment_plan)
 	Kwnum.on_bought(self,p,card);Aberrations.on_bought(self,p,card);Deities.on_bought(self,p,card);S15.bought(self,p,d)
-	if battlecry_purchase:
+	if payment.battlecry:
 		if int(p.get("next_battlecry_discount",0))>0:p["next_battlecry_discount"]=0
-		if int(p.get("battlecry_discount_purchases",0))>0:p["battlecry_discount_purchases"]-=1
+		if not p.get("battlecry_discounts",[]).is_empty():p.battlecry_discounts.pop_front()
 	check_triples(p); return ""
 func max_tavern_tier(p: Dictionary) -> int:
 	return 7 if p.get("tavern_seven_unlocked",false) else 6
@@ -2826,9 +2832,7 @@ func advance_round_start() -> void:
 				if c.has("attached_effects"):
 					c.attached_effects=c.attached_effects.filter(func(e):return not e.has("expires_round") or int(e.expires_round)>int(state.round))
 			Quilboar.turn_start(self,p);p["corrosion_bonus"]=0
-			# Frost also copies at turn start without a refresh. A real refill
-			# already resolved it through ShopRefreshed, so never do both.
-			if not refill_shop(p,p.frozen,true,true,"turn_start"):R132.frost_shop(self,p)
+			refill_shop(p,p.frozen,true,true,"turn_start")
 			TimewarpSpells.on_turn_start(self,p)
 			check_triples(p);drain_rewards(p);trigger(p,"turn_start",{});trigger(p,"spellcraft",{})
 			trinket_effects(p,"turn_start",{},{},"other_start");Heroes7.start(self,p);Demons.turn_start(self,p);R136Slots.start(self,p)
@@ -3009,6 +3013,7 @@ func restore(data: Dictionary) -> String:
 				player["ball_sold_count"]=n
 			else:player["ball_sold_count"]=0
 		player.erase("ball_attack");player.erase("ball_health")
+		R16.restore_fighter_discounts(self,player)
 	data=normalize_numbers(data)
 	undo_history.clear()
 	persistence_epoch+=1;persistence_cache={}
@@ -3031,6 +3036,7 @@ func restore(data: Dictionary) -> String:
 		player["undead_health"]=int(player.get("undead_health",0))
 		for zone in [player.hand,player.board,player.shop,player.pending_rewards]:
 			for card in zone:
+				if not is_same(zone,player.shop):Fish.leave_shop(card)
 				Creation.repair_evolution(self,card)
 				if card.has("discard_growth") and not card.has("abn_deity_growth"):card["abn_deity_growth"]=floori(float(card.discard_growth)/2.0)
 				if card.has("mission") and saved_content_hash==content.content_hash:
