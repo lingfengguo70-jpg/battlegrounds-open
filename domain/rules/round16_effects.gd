@@ -159,7 +159,7 @@ static func restore_fighter_discounts(engine,p: Dictionary) -> void:
 
 static func _add_ritual(engine,target: Dictionary) -> void:
 	if not target.has("attached_effects"):target["attached_effects"]=[]
-	target.attached_effects.append({"handler":"summon","trigger":"deathrattle","id":SKELETON,"amount":2})
+	target.attached_effects.append({"handler":"summon","trigger":"deathrattle","id":SKELETON,"amount":1})
 
 # ------------------------------------------------------------------ stats from counters
 # A row with op "hero_damage_stat" has +A/+H for every Hero Health point lost this game.
@@ -240,7 +240,6 @@ static func execute(engine,p: Dictionary,e: Dictionary,target: Dictionary) -> bo
 			if engine.content.definitions.has(id):
 				for unused in int(e.get("amount",1)):engine.receive_card(p,engine.make_card(id,int(p.id)),source)
 		"ritual_give":
-			# Unholy Ritual: give the targeted Undead a Deathrattle summoning two 1/1 Skeletons.
 			if target.is_empty() or not U.tribe(engine,target,"亡灵"):return true
 			_add_ritual(engine,target)
 		"get_invocation":
@@ -392,7 +391,8 @@ static func cocktail(engine,target: Dictionary) -> void:
 	engine.buff(target,2,2);engine.buff(target,2,2)
 # discover_tribe: Discover one minion of the row's tribe.
 static func discover_tribe(engine,p: Dictionary,e: Dictionary,source: Dictionary) -> void:
-	var spec={"tribe":str(e.get("tribe",""))}
+	var spec={}
+	if not str(e.get("tribe","")).is_empty():spec["tribe"]=str(e.tribe)
 	if e.has("tier"):spec["tier"]=int(e.get("tier"))
 	var pool=engine.discovery_candidates(p,spec,source)
 	if pool.is_empty():return

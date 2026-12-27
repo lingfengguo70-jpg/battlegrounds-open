@@ -91,7 +91,7 @@ static func summon(engine,p: Dictionary,id: String,index: int=-1,taunt: bool=fal
 	return c
 static func behemoth_attack(c: Dictionary,e: Dictionary) -> int:
 	# Pre-triple summons each add the normal bonus. Only subsequent ones use the golden rate.
-	return 2*(int(c.get("behemoth_inherited",0))+int(e.scale)*(1+int(c.get("behemoth_count",0))))
+	return 3*(int(c.get("behemoth_inherited",0))+int(e.scale)*(1+int(c.get("behemoth_count",0))))
 static func summoned(engine,p: Dictionary,c: Dictionary) -> void:
 	if U.is_combat(engine) and engine.has_handler(p,"sprout"):engine.buff(c,1,2);engine.add_keyword(c,"TAUNT")
 	if not beast(engine,c):return

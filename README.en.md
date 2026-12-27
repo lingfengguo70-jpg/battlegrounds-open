@@ -12,6 +12,14 @@ Play offline against seven AI opponents or watch an eight-player AI match. This 
 
 The built-in content uses card IDs, placeholder artwork and Chinese gameplay summaries. Hover over a card in the Tavern or encyclopedia for its effects. You can start playing immediately.
 
+## December 27, 2026 update · v79
+
+This update applies selected solo changes to the 37.2 baseline. It is not a complete 37.2.2 implementation. The source includes placeholders and built-in summaries, not external packs or their stat profiles.
+
+- Recruitment lasts 145 seconds. Pausing preserves fractional seconds, and each round starts with a fresh timer.
+- Adjusted minion tiers, keyword removal on attack, summons from added Deathrattles and growth after combining minions. Tier-only Discover no longer filters by an empty minion type.
+- Updated 15 Timewarped Tavern prices, removed bonus offer weights for new cards and aligned regular and golden price displays.
+
 ## December 17, 2026 update
 
 - **Future Fighter** now stacks. Two regular copies reduce the next Battlecry minion's cost by 2 Gold. One golden copy reduces each of the next two by 1 Gold. Discounted minions show the payable price.
@@ -34,17 +42,17 @@ The built-in content uses card IDs, placeholder artwork and Chinese gameplay sum
 | Wheel history | Select 转盘 in the Tavern to inspect results, multipliers and stat transfers. |
 | Saves | The game saves after mandatory start-of-turn choices resolve. You can also save manually during recruitment. |
 
-New solo matches using a matching 37.2 numeric profile use an updated recruitment strategy for all seven opponents. It weighs triples and team synergy. Default values, text-only packs, older saves and spectator mode use the previous strategy.
+v79 uses the baseline AI recruitment strategy. The model trained for the previous numeric profile is not enabled.
 
 ## Resource packs and saves
 
 Keep your own licensed resource pack outside the project. Under **资源包** (Resource Packs), select **安装资源包…** (Install) and open its `pack.json`. Only one pack can be active at a time. [Resource pack format](RESOURCE_PACKS.md)
 
-This branch stores saves and installed packs in its own `battlegrounds-open-s15-draft` user directory. On Windows, open `%APPDATA%\battlegrounds-open-s15-draft` in File Explorer. **Keep the same numeric profile when resuming an earlier save.** Changing text or images alone preserves the numeric profile.
+This branch stores saves and installed packs in its own `battlegrounds-open-s15-draft` user directory. On Windows, open `%APPDATA%\battlegrounds-open-s15-draft` in File Explorer. **Back up your saves before upgrading.** v79 cannot resume v78 matches. Use the original project version and resource pack to continue an older match. Changing text or images alone preserves the numeric profile.
 
 ## Verification and licensing
 
-The development project passed 84 regression suites with 22,340 checks in Godot 4.7.2. Separate checks covered quotes, charges and undo for 257 minions and 73 spells with two Future Fighters, plus public build import, startup and loading previous saves. Some trigger interactions are inferred from published rules and simulators.
+The v79 development project passed 84 regression suites with 22,794 checks in Godot 4.7.2 using default and external resource profiles. These results do not certify the public source archive. Some trigger interactions are inferred from published rules and simulators.
 
 This free, unofficial project uses artwork from the upstream public manifest. Players supply their own external resources. Blizzard Entertainment has no affiliation with this project. Third-party rights remain with their owners. Redistribution of new implementations and data is still under review. Please direct S15 issues to this fork.
 

@@ -42,7 +42,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -53,7 +53,7 @@
           "cost": 1,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -64,7 +64,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -75,7 +75,7 @@
           "cost": 1,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -86,7 +86,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -97,7 +97,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -110,7 +110,7 @@
           "offer_types": [
             "恶魔"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -123,7 +123,7 @@
           "offer_types": [
             "元素"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -136,7 +136,7 @@
           "offer_types": [
             "海盗"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -147,7 +147,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -160,7 +160,7 @@
           "offer_types": [
             "鱼人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -173,7 +173,7 @@
           "offer_types": [
             "野兽"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -186,7 +186,7 @@
           "offer_types": [
             "海盗"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -199,7 +199,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -212,7 +212,7 @@
           "offer_types": [
             "野兽"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -225,7 +225,7 @@
           "offer_types": [
             "亡灵"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -236,7 +236,7 @@
           "cost": 1,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -247,7 +247,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -260,7 +260,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -273,7 +273,7 @@
           "offer_types": [
             "鱼人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -281,12 +281,12 @@
           "content_id": "BG37_Giant_520",
           "canonical_id": "BG37_Giant_520",
           "external_id": "BG37_Giant_520",
-          "cost": 1,
+          "cost": 2,
           "tier": 3,
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -299,7 +299,7 @@
           "offer_types": [
             "元素"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -307,12 +307,12 @@
           "content_id": "BG37_Giant_305",
           "canonical_id": "BG37_Giant_305",
           "external_id": "BG37_Giant_305",
-          "cost": 2,
+          "cost": 1,
           "tier": 3,
           "offer_types": [
             "恶魔"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -323,7 +323,7 @@
           "cost": 1,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -336,7 +336,7 @@
           "offer_types": [
             "野猪人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -349,7 +349,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -360,7 +360,7 @@
           "cost": 1,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -368,12 +368,12 @@
           "content_id": "BG37_Giant_306",
           "canonical_id": "BG37_Giant_306",
           "external_id": "BG37_Giant_306",
-          "cost": 2,
+          "cost": 1,
           "tier": 3,
           "offer_types": [
             "龙"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -386,7 +386,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -399,7 +399,7 @@
           "offer_types": [
             "野兽"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -407,12 +407,12 @@
           "content_id": "BG37_Giant_816",
           "canonical_id": "BG37_Giant_816",
           "external_id": "BG37_Giant_816",
-          "cost": 1,
+          "cost": 2,
           "tier": 3,
           "offer_types": [
             "野猪人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -425,7 +425,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -436,7 +436,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -447,7 +447,7 @@
           "cost": 2,
           "tier": 3,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -455,12 +455,12 @@
           "content_id": "BG37_Giant_307",
           "canonical_id": "BG37_Giant_307",
           "external_id": "BG37_Giant_307",
-          "cost": 1,
+          "cost": 2,
           "tier": 3,
           "offer_types": [
             "龙"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -468,12 +468,12 @@
           "content_id": "BG37_Giant_525",
           "canonical_id": "BG37_Giant_525",
           "external_id": "BG37_Giant_525",
-          "cost": 2,
+          "cost": 1,
           "tier": 3,
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -486,7 +486,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -1083,7 +1083,7 @@
           "content_id": "KW_TW_TIMEWARPED_GEOMANCER",
           "canonical_id": "BG34_Giant_305",
           "external_id": "BG34_Giant_305",
-          "cost": 2,
+          "cost": 1,
           "tier": 3,
           "offer_types": [
             "野猪人"
@@ -1165,7 +1165,7 @@
           "content_id": "KW_TW_TIMEWARPED_WHELP_SMUGGLER",
           "canonical_id": "BG34_Giant_064",
           "external_id": "BG34_Giant_064",
-          "cost": 2,
+          "cost": 1,
           "tier": 3,
           "offer_types": [
             "龙"
@@ -1181,10 +1181,10 @@
           "content_id": "BG37_Giant_900",
           "canonical_id": "BG37_Giant_900",
           "external_id": "BG37_Giant_900",
-          "cost": 2,
+          "cost": 1,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1195,7 +1195,7 @@
           "cost": 2,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1208,7 +1208,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1221,7 +1221,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1234,7 +1234,7 @@
           "offer_types": [
             "野兽"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1247,7 +1247,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1260,7 +1260,7 @@
           "offer_types": [
             "海盗"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1273,7 +1273,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1286,7 +1286,7 @@
           "offer_types": [
             "海盗"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1299,7 +1299,7 @@
           "offer_types": [
             "野猪人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1312,7 +1312,7 @@
           "offer_types": [
             "龙"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1325,7 +1325,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1338,7 +1338,7 @@
           "offer_types": [
             "野猪人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -1349,7 +1349,7 @@
           "cost": 1,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1357,12 +1357,12 @@
           "content_id": "BG37_Giant_402",
           "canonical_id": "BG37_Giant_402",
           "external_id": "BG37_Giant_402",
-          "cost": 2,
+          "cost": 1,
           "tier": 5,
           "offer_types": [
             "龙"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1375,7 +1375,7 @@
           "offer_types": [
             "野猪人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1388,7 +1388,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1402,7 +1402,7 @@
             "野兽",
             "亡灵"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1415,7 +1415,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1429,7 +1429,7 @@
           "offer_types": [
             "海盗"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1442,7 +1442,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1453,7 +1453,7 @@
           "cost": 1,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1466,7 +1466,7 @@
           "offer_types": [
             "恶魔"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1479,7 +1479,7 @@
           "offer_types": [
             "龙"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1490,7 +1490,7 @@
           "cost": 3,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1498,13 +1498,13 @@
           "content_id": "BG37_Giant_831",
           "canonical_id": "BG37_Giant_831",
           "external_id": "BG37_Giant_831",
-          "cost": 2,
+          "cost": 1,
           "tier": 5,
           "offer_types": [
             "恶魔",
             "元素"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1517,7 +1517,7 @@
           "offer_types": [
             "亡灵"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1528,7 +1528,7 @@
           "cost": 1,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1541,7 +1541,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -1552,7 +1552,7 @@
           "cost": 1,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1565,7 +1565,7 @@
           "offer_types": [
             "野兽"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1578,7 +1578,7 @@
           "offer_types": [
             "机械"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1591,7 +1591,7 @@
           "offer_types": [
             "亡灵"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1604,7 +1604,7 @@
           "offer_types": [
             "鱼人"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1617,7 +1617,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -1641,7 +1641,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1654,7 +1654,7 @@
           "offer_types": [
             "恶魔"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1662,12 +1662,12 @@
           "content_id": "BG37_Giant_830",
           "canonical_id": "BG37_Giant_830",
           "external_id": "BG37_Giant_830",
-          "cost": 1,
+          "cost": 2,
           "tier": 5,
           "offer_types": [
             "元素"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1678,7 +1678,7 @@
           "cost": 1,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1689,7 +1689,7 @@
           "cost": 1,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1702,7 +1702,7 @@
           "offer_types": [
             "畸变怪"
           ],
-          "offer_weight": 200
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -1713,7 +1713,7 @@
           "cost": 2,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "spell",
@@ -1724,7 +1724,7 @@
           "cost": 2,
           "tier": 5,
           "offer_types": [],
-          "offer_weight": 120
+          "offer_weight": 100
         },
         {
           "card_type": "minion",
@@ -2243,7 +2243,7 @@
           "content_id": "KW_TW_TIMEWARPED_SUBSTRATE",
           "canonical_id": "BG34_PreMadeChamp_032",
           "external_id": "BG34_PreMadeChamp_032",
-          "cost": 2,
+          "cost": 1,
           "tier": 5,
           "offer_types": [
             "元素"
@@ -2328,7 +2328,7 @@
           "content_id": "KW_TW_TIMEWARPED_WARGHOUL",
           "canonical_id": "BG34_Giant_331",
           "external_id": "BG34_Giant_331",
-          "cost": 1,
+          "cost": 2,
           "tier": 5,
           "offer_types": [
             "亡灵"
@@ -2388,7 +2388,7 @@
           "content_id": "KW_TW_TIMEWARPED_GOLDRINN",
           "canonical_id": "BG34_Giant_362",
           "external_id": "BG34_Giant_362",
-          "cost": 1,
+          "cost": 2,
           "tier": 5,
           "offer_types": [
             "野兽"

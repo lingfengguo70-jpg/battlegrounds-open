@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "pack_id": "battlegrounds-o",
-  "rules_version": "s15.1.0-v78",
+  "rules_version": "s15.1.0-v79",
   "mode": "validation_pool",
   "definitions": {
     "BG34_Giant_324t": {
@@ -42310,7 +42310,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_GEOMANCER"
     },
     "KW_TW_TIMEWARPED_GEOMANCER_G": {
@@ -42348,7 +42348,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_GEOMANCER_G"
     },
     "KW_TW_TIMEWARPED_GREENSKEEPER": {
@@ -43786,7 +43786,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "id": "KW_TW_TIMEWARPED_SENSEI"
     },
     "KW_TW_TIMEWARPED_SENSEI_G": {
@@ -43820,7 +43820,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "id": "KW_TW_TIMEWARPED_SENSEI_G"
     },
     "KW_TW_TIMEWARPED_SHADOWDANCER": {
@@ -44263,7 +44263,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_WHELP_SMUGGLER"
     },
     "KW_TW_TIMEWARPED_WHELP_SMUGGLER_G": {
@@ -44296,7 +44296,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_WHELP_SMUGGLER_G"
     },
     "KW_TW_TIMEWARPED_WINNER": {
@@ -45923,7 +45923,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_LIL_QUILBOAR"
     },
     "KW_TW_TIMEWARPED_LIL_QUILBOAR_G": {
@@ -45960,7 +45960,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_LIL_QUILBOAR_G"
     },
     "KW_TW_TIMEWARPED_MOLTEN_ROCK": {
@@ -47394,7 +47394,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_SUBSTRATE"
     },
     "KW_TW_TIMEWARPED_SUBSTRATE_G": {
@@ -47430,7 +47430,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "id": "KW_TW_TIMEWARPED_SUBSTRATE_G"
     },
     "KW_TW_TIMEWARPED_SUMMONER": {
@@ -47809,7 +47809,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "id": "KW_TW_TIMEWARPED_WARGHOUL"
     },
     "KW_TW_TIMEWARPED_WARGHOUL_G": {
@@ -47844,7 +47844,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "id": "KW_TW_TIMEWARPED_WARGHOUL_G"
     },
     "KW_TW_TIMEWARPED_GOLDRINN": {
@@ -50199,7 +50199,7 @@
       "golden_id": "KW_S15_83A9A320_G",
       "name": "KW_S15_83A9A320",
       "kind": "minion",
-      "tier": 4,
+      "tier": 5,
       "card_types": [
         "全部种族"
       ],
@@ -50233,7 +50233,7 @@
       "golden_id": "KW_S15_83A9A320_G",
       "name": "KW_S15_83A9A320_G",
       "kind": "minion",
-      "tier": 4,
+      "tier": 5,
       "card_types": [
         "全部种族"
       ],
@@ -51895,7 +51895,7 @@
       "golden_id": "KW_S15_B6F14839_G",
       "name": "KW_S15_B6F14839",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "card_types": [
         "机械"
       ],
@@ -51928,7 +51928,7 @@
       "golden_id": "KW_S15_B6F14839_G",
       "name": "KW_S15_B6F14839_G",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "card_types": [
         "机械"
       ],
@@ -54123,7 +54123,7 @@
       "golden_id": "KW_S15_82A4F196_G",
       "name": "KW_S15_82A4F196",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "card_types": [
         "畸变怪"
       ],
@@ -54159,7 +54159,7 @@
       "golden_id": "KW_S15_82A4F196_G",
       "name": "KW_S15_82A4F196_G",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "card_types": [
         "畸变怪"
       ],
@@ -55488,8 +55488,8 @@
       "golden": false,
       "name": "BG32_336",
       "kind": "minion",
-      "tier": 4,
-      "attack": 4,
+      "tier": 3,
+      "attack": 3,
       "health": 3,
       "text": "",
       "card_types": [
@@ -55529,8 +55529,8 @@
       "golden": true,
       "name": "BG32_336_G",
       "kind": "minion",
-      "tier": 4,
-      "attack": 8,
+      "tier": 3,
+      "attack": 6,
       "health": 6,
       "text": "",
       "card_types": [
@@ -56372,8 +56372,8 @@
       "name": "BG35_432",
       "kind": "minion",
       "tier": 2,
-      "attack": 3,
-      "health": 2,
+      "attack": 4,
+      "health": 3,
       "text": "",
       "card_types": [
         "野猪人"
@@ -56408,8 +56408,8 @@
       "name": "BG35_432_G",
       "kind": "minion",
       "tier": 2,
-      "attack": 6,
-      "health": 4,
+      "attack": 8,
+      "health": 6,
       "text": "",
       "card_types": [
         "野猪人"
@@ -58141,7 +58141,7 @@
       "golden": false,
       "name": "BG_SICKLY_OOZE",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "attack": 2,
       "health": 4,
       "text": "",
@@ -58175,7 +58175,7 @@
       "golden": true,
       "name": "BG_SICKLY_OOZE_G",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "attack": 4,
       "health": 8,
       "text": "",
@@ -61175,7 +61175,7 @@
       "golden": false,
       "name": "BG_PROTOTYPE_BUILDER",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "attack": 1,
       "health": 1,
       "text": "",
@@ -61210,7 +61210,7 @@
       "golden": true,
       "name": "BG_PROTOTYPE_BUILDER_G",
       "kind": "minion",
-      "tier": 3,
+      "tier": 4,
       "attack": 2,
       "health": 2,
       "text": "",
@@ -63346,7 +63346,7 @@
       "golden": false,
       "name": "BG_TEMPLE_KEEPER",
       "kind": "minion",
-      "tier": 4,
+      "tier": 5,
       "attack": 3,
       "health": 5,
       "text": "",
@@ -63382,7 +63382,7 @@
       "golden": true,
       "name": "BG_TEMPLE_KEEPER_G",
       "kind": "minion",
-      "tier": 4,
+      "tier": 5,
       "attack": 6,
       "health": 10,
       "text": "",
@@ -65252,7 +65252,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -65291,7 +65291,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -65397,7 +65397,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -65433,7 +65433,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -65683,7 +65683,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -65721,7 +65721,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -65913,7 +65913,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -65957,7 +65957,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -66146,7 +66146,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -66181,7 +66181,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -66216,7 +66216,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -66251,7 +66251,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -66365,7 +66365,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -66405,7 +66405,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -67304,7 +67304,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -67339,7 +67339,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -68084,7 +68084,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -68121,7 +68121,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 2,
+      "chronum_cost": 1,
       "season": "S15",
       "patch": "37.2"
     },
@@ -68886,7 +68886,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -68927,7 +68927,7 @@
       "generated_only": true,
       "unique_golden_shop": false,
       "timewarp": true,
-      "chronum_cost": 1,
+      "chronum_cost": 2,
       "season": "S15",
       "patch": "37.2"
     },
@@ -74735,7 +74735,7 @@
       "id": "BG31_HERO_811",
       "kind": "hero",
       "health": 30,
-      "armor": 14,
+      "armor": 18,
       "initial_power_id": "BG31_HERO_811p",
       "power_cost": 6,
       "associated_pool_tribes": [],
@@ -74819,7 +74819,7 @@
       "id": "BG31_HERO_801",
       "kind": "hero",
       "health": 30,
-      "armor": 16,
+      "armor": 20,
       "initial_power_id": "BG31_HERO_801p",
       "power_cost": 0,
       "associated_pool_tribes": [

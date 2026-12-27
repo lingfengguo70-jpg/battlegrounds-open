@@ -1,4 +1,5 @@
 extends RefCounted
+const RECRUIT_DURATION_MS := 145000
 const Pairing=preload("res://domain/rules/round143_pairing.gd")
 const ExternalText = preload("res://domain/resources/external_content.gd")
 const StartRewards=preload("res://domain/rules/round_start_rewards.gd")
@@ -226,7 +227,7 @@ func start(seed_value: int,hero_id: String="BG32_HERO_001",previous_solo_warband
 	persistence_epoch+=1;persistence_cache={}
 	undo_history.clear()
 	state={"schema_version":1,"rules_version":content.pack.rules_version,"content_hash":content.content_hash,"numeric_profile_hash":content.numeric_profile_hash,"seed":seed_value,
-		"revision":0,"round":1,"phase":"recruit","remaining_ms":150000,"paused":false,"next_instance":1,"event_seq":0,
+		"revision":0,"round":1,"phase":"recruit","remaining_ms":RECRUIT_DURATION_MS,"paused":false,"next_instance":1,"event_seq":0,
 		"round_start_autosave":{"round":1,"status":"pending"},
 		"enabled_tribes":content.rules.validation_tribes.duplicate(),"global_tribes":content.rules.validation_tribes.duplicate(),"streams":{},"players":[],"pool":{},"results":[],"ghosts":[],"champion":-1,"effect_queue":[]}
 	if not previous_solo_warband.is_empty():state["previous_solo_warband"]=previous_solo_warband.duplicate(true)
@@ -2798,7 +2799,7 @@ func next_round() -> void:
 	if state.get("match_over",false):
 		for player in state.players:player["post_battle_rewards"]=[]
 		state.phase="finished";return
-	state.round+=1;state.phase="recruit";state.remaining_ms=150000
+	state.round+=1;state.phase="recruit";state.remaining_ms=RECRUIT_DURATION_MS
 	for player in state.players: reprint_stats(player)
 	state["round_start_autosave"]={"round":int(state.round),"status":"pending"}
 	# Freeze before start effects/forced discoveries can query or reveal the rival.

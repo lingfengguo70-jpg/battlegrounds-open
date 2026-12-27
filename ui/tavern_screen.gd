@@ -378,7 +378,10 @@ func load_game() -> void:
 	autosave_enabled=true
 	game=MatchEngine.new(registry)
 	var error=game.load_from(save_path)
-	if error=="NUMERIC_PROFILE_MISMATCH":status_message=ExternalText.ui("resource_packs.save_mismatch","此存档的资源包数值不同。请安装对应资源包后继续，或重新开局。");menu();return
+	if error in ["CONTENT_VERSION_MISMATCH", "RULES_VERSION_MISMATCH", "NUMERIC_PROFILE_MISMATCH"]:
+		status_message=ExternalText.ui("resource_packs.version_mismatch", "存档与当前规则或数值不一致。请换回保存时的游戏版本与资源包，或另开新局。")
+		menu()
+		return
 	if error!="": status_message=ExternalText.ui("ui_tavern_screen.load_game.afe99b8dbae6", "无法继续：")+error; menu(); return
 	last_warband_saved=game.state.phase=="finished" or not game.state.players[0].alive
 	in_match=true; frame_index=0;frame_accumulator=0;tick_accumulator=0;playback_skipped=false;battle_return_remaining=-1.0; selected_spell=-1; selected_board=-1; power_target=false
@@ -619,13 +622,14 @@ func _process(delta: float) -> void:
 		if sale_hint:sale_hint.text=ExternalText.ui("ui_tavern_screen._process.245366921f3a", "轮盘未结束 · 可跳过动画后出售") if game.R134.sale_blocked(game.state.players[0]) else ExternalText.ui("ui_tavern_screen._process.cff22d746683", "拖动场上随从至此出售")
 		if not game.state.paused and (game.state.get("r134_end_requested",false) or game.state.players.any(func(p):return game.R134.pending(p))):
 			if advance_recruit_clock("wheel_advance"):return
-		tick_accumulator+=delta
-		if tick_accumulator>=1.0:
-			tick_accumulator=0
-			if not game.state.paused and advance_recruit_clock("tick",{"ms":1000}):return
+		if not game.state.paused:tick_accumulator+=delta
+		while not game.state.paused and tick_accumulator>=1.0:
+			tick_accumulator-=1.0
+			if advance_recruit_clock("tick",{"ms":1000}):return
 			if is_instance_valid(timer_label): timer_label.text=timer_text()
 			if int(game.state.remaining_ms)<=0:
 				if game.state.players[0].choices.is_empty(): command("end")
+				break
 	elif game.state.phase=="combat" and not game.state.paused:
 		if battle_return_remaining>=0.0:
 			battle_return_remaining=maxf(0.0,battle_return_remaining-delta)
@@ -762,6 +766,7 @@ func act_with_playback(kind: String,payload: Dictionary) -> Dictionary:
 	var was_recruiting=game.state.phase=="recruit"
 	var response=game.act(0,kind,payload)
 	if response.accepted and was_recruiting and game.state.phase=="combat":
+		tick_accumulator=0.0
 		playback_skipped=false;battle_return_remaining=-1.0;frame_accumulator=0;frame_index=0;combat_presentation={}
 	return response
 func advance_recruit_clock(kind: String,payload: Dictionary={}) -> bool:

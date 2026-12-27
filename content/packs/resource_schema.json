@@ -7182,7 +7182,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。进击时移除攻击目标的额外关键词",
+          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。进击时移除目标的嘲讽、复生和坚韧",
           "nullable": true
         },
         "attack": {
@@ -7212,7 +7212,7 @@
         },
         "text": {
           "type": "string",
-          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。进击时移除攻击目标的额外关键词",
+          "default": "圣盾（抵挡一次伤害）。风怒（连续攻击两次）。进击时移除目标的嘲讽、复生和坚韧",
           "nullable": true
         },
         "attack": {
@@ -46381,7 +46381,7 @@
             1,
             7
           ],
-          "default": 4
+          "default": 3
         },
         "attack": {
           "type": "integer",
@@ -46389,7 +46389,7 @@
             0,
             1000000
           ],
-          "default": 4
+          "default": 3
         },
         "health": {
           "type": "integer",
@@ -46419,7 +46419,7 @@
             1,
             7
           ],
-          "default": 4
+          "default": 3
         },
         "attack": {
           "type": "integer",
@@ -46427,7 +46427,7 @@
             0,
             1000000
           ],
-          "default": 8
+          "default": 6
         },
         "health": {
           "type": "integer",
@@ -47323,7 +47323,7 @@
             0,
             1000000
           ],
-          "default": 3
+          "default": 4
         },
         "health": {
           "type": "integer",
@@ -47331,7 +47331,7 @@
             1,
             1000000
           ],
-          "default": 2
+          "default": 3
         }
       }
     },
@@ -47361,7 +47361,7 @@
             0,
             1000000
           ],
-          "default": 6
+          "default": 8
         },
         "health": {
           "type": "integer",
@@ -47369,7 +47369,7 @@
             1,
             1000000
           ],
-          "default": 4
+          "default": 6
         }
       }
     },
@@ -49253,7 +49253,7 @@
             1,
             7
           ],
-          "default": 3
+          "default": 4
         },
         "attack": {
           "type": "integer",
@@ -49291,7 +49291,7 @@
             1,
             7
           ],
-          "default": 3
+          "default": 4
         },
         "attack": {
           "type": "integer",
@@ -52143,7 +52143,7 @@
             1,
             7
           ],
-          "default": 3
+          "default": 4
         },
         "attack": {
           "type": "integer",
@@ -52181,7 +52181,7 @@
             1,
             7
           ],
-          "default": 3
+          "default": 4
         },
         "attack": {
           "type": "integer",
@@ -54186,7 +54186,7 @@
         },
         "text": {
           "type": "string",
-          "default": "为目标附加亡语，阵亡时召唤骷髅",
+          "default": "为目标附加亡语，阵亡时召唤一个骷髅",
           "nullable": true
         },
         "cost": {
@@ -54369,7 +54369,7 @@
             1,
             7
           ],
-          "default": 4
+          "default": 5
         },
         "attack": {
           "type": "integer",
@@ -54407,7 +54407,7 @@
             1,
             7
           ],
-          "default": 4
+          "default": 5
         },
         "attack": {
           "type": "integer",
@@ -64887,7 +64887,7 @@
             0,
             1000
           ],
-          "default": 14
+          "default": 18
         }
       }
     },
@@ -64983,7 +64983,7 @@
             0,
             1000
           ],
-          "default": 16
+          "default": 20
         }
       }
     },

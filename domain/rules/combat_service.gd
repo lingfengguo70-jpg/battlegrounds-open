@@ -451,7 +451,7 @@ static func fight(engine,a: Dictionary,b: Dictionary) -> Dictionary:
 
 
 static func remove_bonus_keywords(engine,target: Dictionary) -> void:
-	var words=engine.R133.WORDS+["SUPER_WINDFURY"]
+	var words=["TAUNT", "REBORN", "RESILIENT"]
 	for word in words:target.keywords.erase(word)
 	target.extra_keywords=target.extra_keywords.filter(func(word):return engine.KeywordAlias.to_tag(word) not in words)
 	target.modifiers=target.modifiers.filter(func(modifier):return not modifier.has("keyword") or engine.KeywordAlias.to_tag(modifier.keyword) not in words)
@@ -459,7 +459,6 @@ static func remove_bonus_keywords(engine,target: Dictionary) -> void:
 	for word in words:
 		if word not in removed:removed.append(word)
 	target["removed_keywords"]=removed
-	target.shield=false;target.venom=false;target.erase("shield_budget")
 
 static func strike(engine,players: Array,boards: Array,capacities: Array,side: int,attacker: Dictionary,target: Dictionary,repeat_index: int=0,attacks: int=1) -> Dictionary:
 	engine.Secrets133.attacked(engine,players,boards,capacities,side,attacker,target)
